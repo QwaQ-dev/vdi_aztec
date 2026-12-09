@@ -17,7 +17,7 @@ func (*coinmarketcap) Name() string  { return "coinmarketcap" }
 func (*coinmarketcap) Env() []string { return []string{"COINMARKETCAP_API"} }
 
 type cmcEntry struct {
-	CmcRank *int `json: "cmc_rank"`
+	Cmcrank *int `json: "cmc_rank"`
 	Quote   struct {
 		USD struct {
 			Price       *float64 `json:"price"`
@@ -40,7 +40,7 @@ func (*coinmarketcap) FetchPrices(ctx context.Context, symbols []string) (map[st
 		Data map[string]json.RawMessage `json:"data"`
 	}
 
-	err = getJson(ctx, "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?"+q.Encode(), map[string]string{"CMC_PRO_API_KEY": key}, &resp)
+	err = getJson(ctx, "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?"+q.Encode(), map[string]string{"X-CMC_PRO_API_KEY": key}, &resp)
 	if err != nil {
 		return nil, err
 	}
@@ -67,8 +67,8 @@ func (*coinmarketcap) FetchPrices(ctx context.Context, symbols []string) (map[st
 				continue
 			}
 			rank := math.MaxInt
-			if e.CmcRank != nil {
-				rank = *e.CmcRank
+			if e.Cmcrank != nil {
+				rank = *e.Cmcrank
 			}
 			if best == nil || rank < bestRank {
 				best, bestRank = e, rank
