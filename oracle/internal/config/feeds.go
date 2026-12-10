@@ -23,7 +23,7 @@ type Feed struct {
 	MinSources      int
 }
 
-func CryptoFeed(id, coingeckoID, cmcSymbol string) Feed {
+func CryptoFeed(id, coingeckoID, cmcSymbol, bybitSymbol string) Feed {
 	return Feed{
 		ID:       id,
 		Group:    Crypto,
@@ -31,6 +31,7 @@ func CryptoFeed(id, coingeckoID, cmcSymbol string) Feed {
 		Sources: map[string]string{
 			"coingecko":     coingeckoID,
 			"coinmarketcap": cmcSymbol,
+			"bybit":         bybitSymbol,
 		},
 		DeviationPct:    0.5,
 		Heartbeat:       time.Hour,
@@ -41,6 +42,6 @@ func CryptoFeed(id, coingeckoID, cmcSymbol string) Feed {
 }
 
 var Feeds = []Feed{
-	CryptoFeed("BTC/USD", "bitcoin", "BTC"),
-	CryptoFeed("ETH/USD", "ethereum", "ETH"),
+	CryptoFeed("BTC/USD", "bitcoin", "BTC", "BTCUSDT"),
+	CryptoFeed("ETH/USD", "ethereum", "ETH", "ETHUSDT"),
 }
