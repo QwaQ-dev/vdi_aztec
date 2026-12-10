@@ -20,12 +20,13 @@ const (
 )
 
 type Result struct {
-	FeedID    string
-	Status    Status
-	Price     float64
-	SpreadPct float64
-	Used      []string
-	Note      string
+	FeedID     string
+	Status     Status
+	Price      float64
+	SpreadPct  float64
+	ObservedAt int64
+	Used       []string
+	Note       string
 }
 
 func Aggregate(f config.Feed, quotes []Labeled, now time.Time) Result {
@@ -71,8 +72,12 @@ func Aggregate(f config.Feed, quotes []Labeled, now time.Time) Result {
 	res.Status = OK
 	res.Price = mathx.Median(p)
 	res.SpreadPct = (slices.Max(p) - slices.Min(p)) / res.Price * 100
+	res.ObservedAt = live[0].Timestamp
 	for _, q := range live {
 		res.Used = append(res.Used, q.Provider)
+		if q.Timestamp < res.ObservedAt {
+			res.ObservedAt = q.Timestamp
+		}
 	}
 
 	return res
