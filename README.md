@@ -1,135 +1,297 @@
 # VDI for Aztec
 
 **Verifiable external data for private Aztec contracts.**
-A Go oracle signs price attestations. A Noir library verifies them inside the contract. Nothing is trusted except the operator's key and the contract's own checks.
 
-![status](https://img.shields.io/badge/status-early%20development-orange)
-![aztec](https://img.shields.io/badge/Aztec-6.0.0-6D28D9)
-![license](https://img.shields.io/badge/license-MIT-blue)
+A Go oracle signs price attestations. A Noir library verifies them inside the contract. The client and capsule are untrusted: all security-critical checks happen on-chain.
 
-> **Not audited. Not for production.** This is a proof of concept built in the open. Interfaces and the attestation format will change.
+![Status](https://img.shields.io/badge/status-early%20development-orange)
+![Aztec](https://img.shields.io/badge/Aztec-6.0.0-6D28D9)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+> **Not audited. Not for production.**
+>
+> VDI is an experimental proof of concept. Interfaces and protocol versions may evolve.
 
 ---
 
 ## Why
 
-Aztec contracts can run private and public logic, but they cannot call an API. A DeFi app that needs the ETH/USD price, an FX rate or the result of a Web2 request has to get that data from somewhere, and the contract must be able to check that it is real.
+Aztec contracts support private and public execution, but they cannot directly call external APIs.
 
-L1 to L2 messaging delivers messages between Ethereum and Aztec, but it does not prove where the data came from. VDI targets that gap: it proves **origin and integrity**, not just delivery.
+Applications that depend on external data -  ETH/USD prices, exchange rates, or Web2 information -  need a way to bring that data into a transaction while preserving verifiability.
 
-The pattern is not new. Signed "open-oracle" data pulled into a transaction is how Pyth and RedStone work, and an Aztec-specific sketch exists in
-[Using capsules for private storage-less open-oracles](https://forum.aztec.network/t/using-capsules-for-private-storage-less-open-oracles/5369) (2024).
-This project is an open implementation of that idea on the current Aztec toolchain, including the off-chain side.
+L1-to-L2 messaging delivers messages between Ethereum and Aztec, but delivery alone does not establish the origin or integrity of the data.
 
-## How it works
+VDI addresses this gap by providing cryptographically verifiable external data for private Aztec contracts.
+
+The design follows the signed open-oracle pattern used by projects such as Pyth and RedStone, building on the Aztec-specific concept described in the 2024 forum post:
+
+[Using capsules for private storage-less open-oracles](https://forum.aztec.network/t/using-capsules-for-private-storage-less-open-oracles/5369)
+
+The goal is to implement this architecture using the current Aztec toolchain, including the off-chain oracle infrastructure.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    A["Binance / Coinbase / Kraken"] --> B["Go Oracle<br/>collect, validate, median, sign"]
-    B --> C["Signed attestation<br/>(REST API)"]
-    C --> D["TypeScript client<br/>(untrusted)"]
-    D --> E["Capsule<br/>(PXE storage)"]
-    E --> F["Noir verification<br/>(constrained)"]
-    F --> G["Aztec contract<br/>uses the price"]
+    A["External Sources"] --> B["Go Oracle"]
+    B --> C["Aggregation and Validation"]
+    C --> D["Attestation Signing"]
+    D --> E["REST API"]
+    E --> F["TypeScript Client"]
+    F --> G["Capsule / PXE"]
+    G --> H["Noir Verification"]
+    H --> I["Aztec Contract"]
 ```
 
-1. The **Go oracle** fetches ETH/USD from several exchanges, checks the spread, takes the median and signs a canonically encoded attestation.
-2. A **TypeScript client** fetches the attestation and places it in a capsule of the consuming contract.
-3. The contract reads it with `capsules::load` and **verifies everything in Noir**: signature, trusted operator key, asset, decimals, freshness.
+### Data flow
 
-The client is not trusted. Capsule operations are unconstrained, so every check that matters happens inside the contract.
+1. **Collection:** The Go oracle fetches ETH/USD prices from multiple external sources.
+2. **Aggregation:** Sources are validated, outliers are filtered, and the median price is calculated.
+3. **Attestation:** The oracle encodes the result using the canonical binary format and signs its digest.
+4. **Delivery:** A TypeScript client retrieves the signed attestation and places it into a contract capsule.
+5. **Verification:** The Aztec contract loads the capsule and verifies the attestation using Noir.
+6. **Consumption:** The contract uses the verified price in its application logic.
 
-## Attestation format (draft)
+The client and capsule are untrusted. A malicious client cannot modify the price, change the asset, or bypass signature verification without invalidating the attestation.
 
-```json
-{
-  "version": 1,
-  "asset": "ETH-USD",
-  "value": "320000000000",
-  "decimals": 8,
-  "observed_at": 1796640000,
-  "issued_at": 1796640003,
-  "valid_until": 1796640060,
-  "round_id": 10042,
-  "source_count": 3,
-  "operator_set_id": 1,
-  "signature": "0x..."
-}
-```
+## Attestation Protocol
 
-This is an example, not a specification. The signature is computed over a **canonical binary encoding**, never over a JSON string, so that Go, TypeScript and Noir agree byte for byte. The encoding and shared test vectors will live in [`spec/`](spec/).
+VDI uses a versioned binary attestation format.
 
-## Security goals
+**Current protocol: Attestation v1 (draft).**
 
-The contract must reject:
+The protocol defines:
 
-| Attack | Expected result |
+- Canonical binary encoding.
+- Domain separation.
+- Poseidon2 digest generation.
+- Schnorr signatures over Grumpkin.
+- Trusted operator key verification.
+- Shared cross-language test vectors.
+
+### Cryptographic scheme
+
+| Component | Specification |
 |---|---|
-| Forged price | rejected |
-| Modified signature | rejected |
-| Expired attestation | rejected |
-| Replayed old round | rejected |
-| Wrong asset, decimals or network | rejected |
-| Key that is not a trusted operator | rejected |
+| Encoding | Canonical binary, fixed-width |
+| Payload size | 107 bytes |
+| Hash | Poseidon2 |
+| Curve | Grumpkin |
+| Signature | Schnorr |
+| Signature library | noir-lang/schnorr v0.4.0 |
+| Hash library | noir-lang/poseidon v0.4.0 |
+| Field | BN254 |
 
-A signature proves where data came from, not that the price is true. Honest sources, independent operators and transparent aggregation rules are still required. See [Limitations](#limitations).
+The signing pipeline:
 
-## Status and roadmap
+```text
+Attestation Fields
+       |
+       v
+Canonical Binary Encoding
+       |
+       v
+107-byte Payload
+       |
+       v
+31-byte Chunk Packing
+       |
+       v
+Poseidon2 Digest
+       |
+       v
+Schnorr / Grumpkin Signature
+       |
+       v
+Signed Attestation
+```
 
-First milestone: **Go oracle → signed attestation → client → capsule → Noir verification → Aztec contract**, running on a local network.
+The signature is computed over the canonical binary payload digest, never over a JSON representation.
 
-- [x] Toolchain installed, local network running
-- [ ] Attestation spec v0.1 and test vectors
-- [ ] Go oracle: adapters, median, validation
-- [ ] Signing in Go
-- [ ] Noir contract: field checks (asset, decimals, value, expiry)
-- [ ] Signature verification in Noir, cross-checked against Go test vectors
-- [ ] Trusted operator key and domain separation
-- [ ] Freshness checks and REST API
-- [ ] End-to-end run on a local network
-- [ ] Negative tests for the attacks above
+### Attestation fields
 
-Later, only if there is demand: multiple operators (2-of-3 quorum), L1 to L2 delivery for public contracts, zkTLS for Web2 data.
+| Field | Type | Description |
+|---|---|---|
+| version | u8 | Protocol version |
+| feed_id | Field | Unique feed identifier |
+| value | u128 | Fixed-point price |
+| decimals | u8 | Price precision |
+| observed_at | u64 | Source observation time |
+| issued_at | u64 | Attestation signing time |
+| valid_until | u64 | Expiration timestamp |
+| round_id | u64 | Monotonic round identifier |
+| source_count | u8 | Number of accepted sources |
+| spread_bps | u32 | Aggregation spread |
+| operator_set_id | u32 | Trusted operator set identifier |
 
-## Getting started
+The complete normative specification, including byte offsets, encoding rules, signature construction and test vectors, is maintained in [`spec/`](spec/).
 
-Prerequisites: Linux or macOS, Node.js 24.15+, Docker, and the Aztec toolchain **6.0.0**.
+### Test vectors
+
+Shared test vectors ensure identical results across Go and Noir implementations.
+
+They contain:
+
+- Original attestation fields.
+- Canonical payload bytes.
+- Poseidon2 digest.
+- Schnorr signature.
+- Test public key.
+
+Generate vectors:
 
 ```bash
-# install the toolchain
-VERSION=6.0.0 bash -i <(curl -sL https://install.aztec.network)
-
-# start a local network (keep this terminal open)
-aztec start --local-network
+go run ./oracle/cmd/genvectors > spec/vectors.json
 ```
 
-Build and run instructions for the oracle, the contract and the client will appear here as each part lands.
+Verify Go implementation:
 
-## Repository layout (planned)
+```bash
+cd oracle
+go test ./internal/attest
+```
 
-```
-spec/        attestation format and test vectors
-oracle/      Go service (adapters, aggregation, signing, API)
-contracts/   Noir contracts and the verification library
-client/      TypeScript client and end-to-end script
-```
+The Noir verification tests use the same generated vectors.
+
+**Important:** Test private keys are strictly for development and must never be used in production.
+
+## Security Model
+
+VDI separates data delivery from data verification.
+
+The contract must independently verify all security-critical properties.
+
+| Threat | Protection |
+|---|---|
+| Forged price | Schnorr signature verification |
+| Modified payload | Poseidon2 digest + signature |
+| Untrusted operator | Trusted public key from contract state |
+| Wrong asset | Expected feed ID check |
+| Wrong precision | Decimals validation |
+| Expired attestation | Timestamp validation |
+| Replayed round | Monotonic round ID |
+| Wrong operator set | Operator set ID validation |
+
+A valid signature proves that an authorized operator signed the data. It does not prove that external sources are honest or that the aggregated price is economically correct.
+
+Source diversity, aggregation rules and operator decentralization remain important security requirements.
+
+## Current Status
+
+The first milestone is an end-to-end private price oracle running on a local Aztec network.
+
+- [x] Aztec 6.0.0 toolchain installed
+- [x] Local network setup
+- [x] Attestation v1 binary format
+- [x] Shared Go/Noir test vectors
+- [x] Go signing implementation
+- [x] Poseidon2 digest generation
+- [x] Schnorr/Grumpkin signature compatibility with Noir
+- [x] Valid Go-generated signature accepted by Noir
+- [x] Modified signed message rejected by Noir
+- [ ] Complete Noir field validation
+- [ ] Trusted operator key management in contract state
+- [ ] Complete freshness and replay protection in contract
+- [ ] TypeScript client
+- [ ] Capsule integration
+- [ ] Aztec consumer contract
+- [ ] Full end-to-end execution
+- [ ] Complete negative security test suite
+
+## Roadmap
+
+### Phase 1 - Cryptographic foundation
+
+- [x] Define Attestation v1.
+- [x] Implement canonical encoding in Go.
+- [x] Implement Poseidon2 digest.
+- [x] Implement Schnorr signing.
+- [x] Cross-check Go signatures against Noir.
+- [ ] Complete Noir verifier.
+
+### Phase 2 - Oracle infrastructure
+
+- [x] Go oracle foundation.
+- [ ] Multiple independent price sources.
+- [ ] Aggregation and outlier filtering.
+- [ ] REST API for signed attestations.
+- [ ] Robust feed validation and freshness handling.
+
+### Phase 3 - Aztec integration
+
+- [ ] TypeScript client.
+- [ ] Capsule creation and delivery.
+- [ ] Noir verification library integration.
+- [ ] Price consumer contract.
+- [ ] Local network end-to-end demo.
+
+### Phase 4 - Security and decentralization
+
+- [ ] Negative test suite.
+- [ ] Gas / proving cost measurements.
+- [ ] Hardened signing implementation.
+- [ ] Multiple independent operators.
+- [ ] 3-of-5 signature quorum.
+
+Future possibilities include L1-to-L2 delivery for public contracts and zkTLS-based data verification.
 
 ## Limitations
 
-- One operator and one asset (ETH/USD) at the start. A single trusted signer is a single point of trust.
-- Capsules live in the user's PXE, so they serve private execution. Public contracts need another delivery path (for example L1→L2), which is not built yet.
-- Signature scheme and its proving cost in Noir are not yet measured.
-- Not audited.
+- **Single operator:** The initial architecture relies on one trusted signer.
+- **Single feed:** ETH/USD is the initial supported feed.
+- **Private execution:** Capsules are stored in the user's PXE. They are not a general-purpose public data delivery mechanism.
+- **External source trust:** Signatures authenticate the operator, not the underlying market data.
+- **Signature implementation:** The current Go reference signer is not constant-time and is not production-ready.
+- **No audit:** The protocol and implementation have not undergone an independent security audit.
 
-## Dev log
+## Getting Started
 
-**Day 1.** Installed Linux, set up an Aztec local network, and read the [Contract Tutorials](ttps://docs.aztec.network/developers/docs/tutorials/contract_tutorials/)
+### Prerequisites
+
+- Linux or macOS
+- Node.js 24.15+
+- Docker
+- Aztec toolchain 6.0.0
+- Go 1.27.5
+
+### Install Aztec
+
+```bash
+VERSION=6.0.0 bash -i <(curl -sL https://install.aztec.network)
+```
+
+### Start local network
+
+```bash
+aztec start --local-network
+```
+
+Keep the local network running while developing and testing contracts.
+
+Build and execution instructions for the oracle, contracts and client will be added as their integration is completed.
+
+## Repository Structure
+
+```text
+vdi_aztec/
+├── spec/          # Attestation protocol and shared test vectors
+├── oracle/        # Go oracle, aggregation and signing
+├── contracts/     # Noir verification library and Aztec contracts
+└── client/        # TypeScript client and capsule integration
+```
+
+## Development Log
+
+Development progress and technical decisions are documented through repository commits and project updates.
 
 ## Feedback
 
-I'm checking whether this is useful for Aztec apps. If you build on Aztec and need external data, tell me what data and how fresh:
+I'm exploring whether verifiable external data infrastructure is useful for Aztec applications.
 
-- X: _[My X](https://x.com/q_qwaq)_
+If you're building on Aztec and need external data in private contracts, I'd be interested in hearing about your use case.
+
+- X: [@q_qwaq](https://x.com/q_qwaq)
 
 ## License
 
