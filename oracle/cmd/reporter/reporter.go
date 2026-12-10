@@ -2,13 +2,16 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
+	"os"
 	"time"
 
 	"github.com/QwaQ-dev/vdi_aztec/internal/aggregator"
 	"github.com/QwaQ-dev/vdi_aztec/internal/config"
 	"github.com/QwaQ-dev/vdi_aztec/internal/providers"
+	"github.com/QwaQ-dev/vdi_aztec/internal/signer"
 	"github.com/joho/godotenv"
 )
 
@@ -38,6 +41,16 @@ func main() {
 
 	now := time.Now()
 
+	sk, err := signer.ParseSecretKey(os.Getenv("VDI_OPERATOR_SK"))
+	if err != nil {
+		log.Fatalf("operator key: %v", err)
+	}
+
+	sg, err := signer.New(signer.Config{SecretKey: sk, OperatorSetID: 1, TTL: 15 * time.Minute})
+	if err != nil {
+		log.Fatalf("signer: %v", err)
+	}
+
 	for _, f := range config.Feeds {
 		r := aggregator.Aggregate(f, quotes[f.ID], now)
 
@@ -49,6 +62,19 @@ func main() {
 			r.SpreadPct,
 			r.Used,
 		)
+
+		if r.Status != aggregator.OK {
+			continue
+		}
+
+		att, err := sg.Sign(f, r, now)
+		if err != nil {
+			log.Printf("sign: %s: %v", f.ID, err)
+			continue
+		}
+
+		out, _ := json.Marshal(att)
+		fmt.Println(string(out))
 	}
 
 	log.Println("VDI finished.")
