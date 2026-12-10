@@ -1,0 +1,230 @@
+{
+  "format": "vdi-attestation-v1",
+  "domain_hex": "5644492d4154544553542d5631000000",
+  "payload_len": 107,
+  "test_key": {
+    "pub_x": "0x1634bc3810b6fd67be0dfdad46e401c13aa8c14aec945502b4865bd82aafa7c2",
+    "pub_y": "0x2373408df2afed7a50250efbd0eb7e31e5f2bdd945246f318390c1d8e634600f",
+    "secret_key": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef (TEST ONLY)"
+  },
+  "feed_ids": [
+    {
+      "feed": "ETH/USD",
+      "feed_id": "0x00d3ab6e05c4721ca257dc0c7bf211254a85ad26a586561fc9d0f1695ce8f8b0"
+    },
+    {
+      "feed": "BTC/USD",
+      "feed_id": "0x007b4c9651c426361ed0e6bd9a9b3e70d71ec9507686a12b899c50c1faba8db9"
+    }
+  ],
+  "price_rounding": [
+    {
+      "decimals": 0,
+      "price": "0.5",
+      "value": "0"
+    },
+    {
+      "decimals": 0,
+      "price": "1.5",
+      "value": "2"
+    },
+    {
+      "decimals": 0,
+      "price": "2.5",
+      "value": "2"
+    },
+    {
+      "decimals": 0,
+      "price": "3.5",
+      "value": "4"
+    },
+    {
+      "decimals": 2,
+      "price": "0.125",
+      "value": "12"
+    },
+    {
+      "decimals": 2,
+      "price": "0.375",
+      "value": "38"
+    },
+    {
+      "decimals": 8,
+      "price": "3200.0",
+      "value": "320000000000"
+    }
+  ],
+  "spread_rounding": [
+    {
+      "spread_bps": 0,
+      "spread_pct": "0.0"
+    },
+    {
+      "spread_bps": 12,
+      "spread_pct": "0.125"
+    },
+    {
+      "spread_bps": 12,
+      "spread_pct": "0.12"
+    },
+    {
+      "spread_bps": 1,
+      "spread_pct": "0.005"
+    },
+    {
+      "spread_bps": 1,
+      "spread_pct": "0.015"
+    }
+  ],
+  "valid": [
+    {
+      "name": "eth_usd_basic",
+      "input": {
+        "feed": "ETH/USD",
+        "price": "3200.0",
+        "spread_pct": "0.12"
+      },
+      "attestation": {
+        "version": 1,
+        "feed_id": "0x00d3ab6e05c4721ca257dc0c7bf211254a85ad26a586561fc9d0f1695ce8f8b0",
+        "value": "320000000000",
+        "decimals": 8,
+        "observed_at": 1796640000,
+        "issued_at": 1796640003,
+        "valid_until": 1796640060,
+        "round_id": 10042,
+        "source_count": 3,
+        "spread_bps": 12,
+        "operator_set_id": 1
+      },
+      "payload_hex": "5644492d4154544553542d56310000000100d3ab6e05c4721ca257dc0c7bf211254a85ad26a586561fc9d0f1695ce8f8b000000000000000000000004a817c800008000000006b168d00000000006b168d03000000006b168d3c000000000000273a030000000c00000001",
+      "payload_len": 107,
+      "digest_hex": "0x05b1abd35274e8c53cbd93b3ebfccbd94a8b26e427ce9ec817dbabf60f1e4b9b",
+      "signature": {
+        "s": "0x30550c91373c12af35b1c25f9b9a3b28ba6e40aa02c8d555ad70d3787b419775",
+        "e": "0x0b414fafb50cfea5d6f79dfc0f7edb6b4e83f76328242c24ef9188156571e5ea"
+      }
+    },
+    {
+      "name": "btc_usd_basic",
+      "input": {
+        "feed": "BTC/USD",
+        "price": "97500.25",
+        "spread_pct": "0.05"
+      },
+      "attestation": {
+        "version": 1,
+        "feed_id": "0x007b4c9651c426361ed0e6bd9a9b3e70d71ec9507686a12b899c50c1faba8db9",
+        "value": "9750025000000",
+        "decimals": 8,
+        "observed_at": 1796640000,
+        "issued_at": 1796640003,
+        "valid_until": 1796640060,
+        "round_id": 10043,
+        "source_count": 3,
+        "spread_bps": 5,
+        "operator_set_id": 1
+      },
+      "payload_hex": "5644492d4154544553542d563100000001007b4c9651c426361ed0e6bd9a9b3e70d71ec9507686a12b899c50c1faba8db90000000000000000000008de1ac6d44008000000006b168d00000000006b168d03000000006b168d3c000000000000273b030000000500000001",
+      "payload_len": 107,
+      "digest_hex": "0x0113211a59b33e17289a7453df0a720bf2b0924ef92435321e8d39522aee26e3",
+      "signature": {
+        "s": "0x0cf9fcc9256e2c346635353ed7d3004613e6db9ef48ab81aed36dec630f49cec",
+        "e": "0x0065c41a1576cd330c717db88e84307e58a0bb6bdf32d92e2fc97ab4e151d9b5"
+      }
+    },
+    {
+      "name": "max_values",
+      "input": {
+        "feed": "ETH/USD",
+        "price": "3200.0",
+        "spread_pct": "0.12"
+      },
+      "attestation": {
+        "version": 1,
+        "feed_id": "0x00d3ab6e05c4721ca257dc0c7bf211254a85ad26a586561fc9d0f1695ce8f8b0",
+        "value": "320000000000",
+        "decimals": 8,
+        "observed_at": 18446744073709551613,
+        "issued_at": 18446744073709551614,
+        "valid_until": 18446744073709551615,
+        "round_id": 18446744073709551615,
+        "source_count": 255,
+        "spread_bps": 12,
+        "operator_set_id": 4294967295
+      },
+      "payload_hex": "5644492d4154544553542d56310000000100d3ab6e05c4721ca257dc0c7bf211254a85ad26a586561fc9d0f1695ce8f8b000000000000000000000004a817c800008fffffffffffffffdfffffffffffffffeffffffffffffffffffffffffffffffffff0000000cffffffff",
+      "payload_len": 107,
+      "digest_hex": "0x145d6d6046d5d9e51d62db0f4a2ff7d6005011122b7822f6e9b2298491de6918",
+      "signature": {
+        "s": "0x25ebbb098c226fa13424106df1c29d1328cad2bcdf9f529795d6027a5352230c",
+        "e": "0x258c654fe848c888a84396ef0c9d077093044a509216f8b45233c380895654f2"
+      }
+    },
+    {
+      "name": "zero_spread_one_source",
+      "input": {
+        "feed": "ETH/USD",
+        "price": "3200.0",
+        "spread_pct": "0.0"
+      },
+      "attestation": {
+        "version": 1,
+        "feed_id": "0x00d3ab6e05c4721ca257dc0c7bf211254a85ad26a586561fc9d0f1695ce8f8b0",
+        "value": "320000000000",
+        "decimals": 8,
+        "observed_at": 1796640000,
+        "issued_at": 1796640003,
+        "valid_until": 1796640060,
+        "round_id": 10042,
+        "source_count": 1,
+        "spread_bps": 0,
+        "operator_set_id": 1
+      },
+      "payload_hex": "5644492d4154544553542d56310000000100d3ab6e05c4721ca257dc0c7bf211254a85ad26a586561fc9d0f1695ce8f8b000000000000000000000004a817c800008000000006b168d00000000006b168d03000000006b168d3c000000000000273a010000000000000001",
+      "payload_len": 107,
+      "digest_hex": "0x1eba367e5d95ff6c2bc9ead505fdfdb9722fc45d526d9895e958577c72275fe7",
+      "signature": {
+        "s": "0x2b8f20d372ce131dd123a4cedc54d1ad88cb13761ee783662172962634718644",
+        "e": "0x1534784da1d71e345a0102288be5071593de5d0e4ef5845d8639c71b61fd3c41"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "value_overflow_u128",
+      "field": "value",
+      "reason": "value \u003e= 2^128"
+    },
+    {
+      "name": "version_not_1",
+      "field": "version",
+      "reason": "version != 1"
+    },
+    {
+      "name": "valid_until_before_issued_at",
+      "field": "valid_until",
+      "reason": "valid_until \u003c= issued_at"
+    },
+    {
+      "name": "issued_at_before_observed_at",
+      "field": "issued_at",
+      "reason": "issued_at \u003c observed_at"
+    },
+    {
+      "name": "zero_value",
+      "field": "value",
+      "reason": "value == 0"
+    },
+    {
+      "name": "zero_sources",
+      "field": "source_count",
+      "reason": "source_count == 0"
+    },
+    {
+      "name": "negative_or_nan_price",
+      "field": "price",
+      "reason": "price \u003c= 0, NaN or Inf"
+    }
+  ]
+}
