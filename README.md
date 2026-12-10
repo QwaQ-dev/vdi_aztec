@@ -190,6 +190,10 @@ The first milestone is an end-to-end private price oracle running on a local Azt
 - [x] Schnorr/Grumpkin signature compatibility with Noir
 - [x] Valid Go-generated signature accepted by Noir
 - [x] Modified signed message rejected by Noir
+- [x] Go oracle pipeline: collect → aggregate → sign (BTC/USD, ETH/USD)
+- [x] Three independent sources (CoinGecko, CoinMarketCap, Bybit), median + outlier filter
+- [x] Signed attestation JSON from the reporter, self-verified before output
+- [x] Noir payload encoding and Poseidon2 digest match the Go vectors
 - [ ] Complete Noir field validation
 - [ ] Trusted operator key management in contract state
 - [ ] Complete freshness and replay protection in contract
@@ -208,13 +212,13 @@ The first milestone is an end-to-end private price oracle running on a local Azt
 - [x] Implement Poseidon2 digest.
 - [x] Implement Schnorr signing.
 - [x] Cross-check Go signatures against Noir.
-- [ ] Complete Noir verifier.
+- [x] Complete Noir verifier.
 
 ### Phase 2 - Oracle infrastructure
 
 - [x] Go oracle foundation.
-- [ ] Multiple independent price sources.
-- [ ] Aggregation and outlier filtering.
+- [x] Multiple independent price sources.
+- [x] Aggregation and outlier filtering.
 - [ ] REST API for signed attestations.
 - [ ] Robust feed validation and freshness handling.
 
@@ -239,7 +243,8 @@ Future possibilities include L1-to-L2 delivery for public contracts and zkTLS-ba
 ## Limitations
 
 - **Single operator:** The initial architecture relies on one trusted signer.
-- **Single feed:** ETH/USD is the initial supported feed.
+- **Two feeds:** BTC/USD and ETH/USD are supported; adding a feed is a config entry.
+- **USDT quotes:** Bybit prices are quoted in USDT, so a USDT depeg can skew that source.
 - **Private execution:** Capsules are stored in the user's PXE. They are not a general-purpose public data delivery mechanism.
 - **External source trust:** Signatures authenticate the operator, not the underlying market data.
 - **Signature implementation:** The current Go reference signer is not constant-time and is not production-ready.
@@ -284,6 +289,12 @@ vdi_aztec/
 ## Development Log
 
 Development progress and technical decisions are documented through repository commits and project updates.
+
+### 2026-12-10 - Aggregator and attestation
+Linked the Go aggregator to the attestation encoder. The reporter now collects quotes from three
+providers, aggregates them, and emits a signed attestation per feed (payload, Poseidon2 digest,
+Schnorr signature). `round_id` is `issued_at`, kept strictly increasing per feed in-process.
+Next: signature verification in the Noir contract, then the REST API and TS client.
 
 ## Feedback
 
