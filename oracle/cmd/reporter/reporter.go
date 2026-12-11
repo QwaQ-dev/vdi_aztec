@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"log"
 	"os"
@@ -14,6 +15,7 @@ import (
 	"github.com/QwaQ-dev/vdi_aztec/internal/providers"
 	"github.com/QwaQ-dev/vdi_aztec/internal/signer"
 	"github.com/QwaQ-dev/vdi_aztec/internal/store"
+	"github.com/QwaQ-dev/vdi_aztec/pkg/env"
 	"github.com/joho/godotenv"
 )
 
@@ -38,8 +40,8 @@ func main() {
 		}
 	}
 
-	dbPath := envOr("VDI_DB", "vdi.db")
-	tick := envDuration("VDI_TICK", 5*time.Minute)
+	dbPath := env.EnvOr("VDI_DB", "./cmd/storage/dev.db")
+	tick := env.EnvDuration("VDI_TICK", 5*time.Minute)
 
 	st, err := store.Open(dbPath)
 	if err != nil {
@@ -117,26 +119,12 @@ func runOnce(ctx context.Context, st *store.Store, sg *signer.Signer) {
 			continue
 		}
 
+		if err := st.Save(att); err != nil && !errors.Is(err, store.ErrRoundExists) {
+			log.Printf("%s: save: %v", f.ID, err)
+			continue
+		}
+
 		log.Printf("%s: round=%d price=%.4f spread=%.3f%% sources=%v saved",
 			f.ID, att.RoundID, r.Price, r.SpreadPct, r.Used)
 	}
-}
-
-func envOr(key, def string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return def
-}
-
-func envDuration(key string, def time.Duration) time.Duration {
-	v := os.Getenv(key)
-	if v == "" {
-		return def
-	}
-	d, err := time.ParseDuration(v)
-	if err != nil || d < time.Second {
-		log.Fatalf("%s: bad duration %q (use e.g. 5m, 90s)", key, v)
-	}
-	return d
 }

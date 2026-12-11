@@ -99,7 +99,7 @@ func (m *memRounds) NextRound(feed string, issued uint64) (uint64, error) {
 	if last := m.last[feed]; r <= last {
 		r = last + 1
 	}
-	m.last[feed] = 1
+	m.last[feed] = r
 	return r, nil
 
 }
