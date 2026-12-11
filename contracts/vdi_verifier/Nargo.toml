@@ -1,7 +1,8 @@
 [package]
 name = "vdi_verifier"
 type = "lib"
-authors = [""]
+authors = ["qwaq"]
 
 [dependencies]
 poseidon = { tag = "v0.4.0", git = "https://github.com/noir-lang/poseidon" }
+schnorr = { tag = "v0.4.0", git = "https://github.com/noir-lang/schnorr" }

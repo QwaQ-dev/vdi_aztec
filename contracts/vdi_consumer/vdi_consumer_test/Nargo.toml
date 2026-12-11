@@ -1,0 +1,7 @@
+[package]
+name = "vdi_consumer_test"
+type = "lib"
+
+[dependencies]
+aztec = { git="https://github.com/aztec-labs-eng/aztec-nr", tag="v6.0.0", directory="aztec" }
+vdi_consumer_contract = { path = "../vdi_consumer_contract" }
