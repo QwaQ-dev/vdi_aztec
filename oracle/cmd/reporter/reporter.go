@@ -84,6 +84,7 @@ func main() {
 		select {
 		case <-ctx.Done():
 			log.Println("VDI stopped")
+			return
 		case <-t.C:
 			runOnce(ctx, st, sg)
 		}

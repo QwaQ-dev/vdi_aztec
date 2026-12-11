@@ -25,8 +25,8 @@ func main() {
 		}
 	}
 
-	dbPath := env.EnvOr("VDI_DB", "dev.db")
-	addr := env.EnvOr("VDI_ADDR", ":8080")
+	dbPath := env.EnvOr("VDI_DB", "./cmd/storage/dev.db")
+	addr := env.EnvOr("VDI_ADDR", ":1234")
 
 	st, err := store.Open(dbPath)
 	if err != nil {
@@ -50,7 +50,7 @@ func main() {
 
 	go func() {
 		log.Printf("listening on port %s (db=%s)", addr, dbPath)
-		if err := httpSrv.ListenAndServe(); err != nil && errors.Is(err, http.ErrServerClosed) {
+		if err := httpSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("http server: %v", err)
 		}
 	}()
