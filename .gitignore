@@ -3,3 +3,5 @@ oracle/.env
 oracle/cmd/storage/dev.db*
 client/typescript/node_modules
 client/typescript/dist
+client/typescript/src/target/vdi_consumer_contract-Main.json.bak
+client/typescript/src/target/vdi_consumer_contract-Main.json
