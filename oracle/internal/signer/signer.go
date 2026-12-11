@@ -18,21 +18,28 @@ type Config struct {
 	SecretKey     *big.Int
 	OperatorSetID uint32
 	TTL           time.Duration
+
+	Rounds RoundSource
+}
+
+type RoundSource interface {
+	NextRound(feed string, issued uint64) (uint64, error)
 }
 
 // Signed is what goes to the REST API / TS client
 type Signed struct {
-	Feed       string `json:"feed"`
-	Value      string `json:"value"`
-	Decimals   uint8  `json:"decimals"`
-	RoundID    uint64 `json:"round_id"`
-	ObservedAt uint64 `json:"observed_at"`
-	IssuedAt   uint64 `json:"issued_at"`
-	ValidUntil uint64 `json:"valid_until"`
-	PayloadHex string `json:"payload_hex"`
-	DigestHex  string `json:"digest_hex"`
-	S          string `json:"s"`
-	E          string `json:"e"`
+	Feed          string `json:"feed"`
+	Value         string `json:"value"`
+	Decimals      uint8  `json:"decimals"`
+	RoundID       uint64 `json:"round_id"`
+	ObservedAt    uint64 `json:"observed_at"`
+	IssuedAt      uint64 `json:"issued_at"`
+	ValidUntil    uint64 `json:"valid_until"`
+	OperatorSetID uint32 `json:"operator_set_id"`
+	PayloadHex    string `json:"payload_hex"`
+	DigestHex     string `json:"digest_hex"`
+	S             string `json:"s"`
+	E             string `json:"e"`
 }
 
 type Signer struct {
@@ -41,8 +48,7 @@ type Signer struct {
 	setID uint32
 	ttl   time.Duration
 
-	mu     sync.Mutex
-	rounds map[string]uint64
+	rounds RoundSource
 }
 
 func ParseSecretKey(s string) (*big.Int, error) {
@@ -64,27 +70,38 @@ func New(c Config) (*Signer, error) {
 	if c.TTL < time.Second {
 		return nil, errors.New("signer: ttl must bt >= 1s")
 	}
+	rounds := c.Rounds
+
+	if rounds == nil {
+		rounds = &memRounds{last: map[string]uint64{}}
+	}
+
 	return &Signer{
 		sk:     c.SecretKey,
 		pk:     attest.SchnorrPublicKey(c.SecretKey),
 		setID:  c.OperatorSetID,
 		ttl:    c.TTL,
-		rounds: map[string]uint64{},
+		rounds: rounds,
 	}, nil
 }
 
 func (s *Signer) PublicKey() attest.Point { return s.pk }
 
-// TODO: persist last round (internal/store) so a restart + clock rollback can't go backwards.
-func (s *Signer) nextRound(feed string, issued uint64) uint64 {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+type memRounds struct {
+	mu   sync.Mutex
+	last map[string]uint64
+}
+
+func (m *memRounds) NextRound(feed string, issued uint64) (uint64, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	r := issued
-	if last := s.rounds[feed]; r <= last {
+	if last := m.last[feed]; r <= last {
 		r = last + 1
 	}
-	s.rounds[feed] = r
-	return r
+	m.last[feed] = 1
+	return r, nil
+
 }
 
 func (s *Signer) Sign(f config.Feed, r aggregator.Result, now time.Time) (*Signed, error) {
@@ -117,6 +134,11 @@ func (s *Signer) Sign(f config.Feed, r aggregator.Result, now time.Time) (*Signe
 		observed = issued
 	}
 
+	round, err := s.rounds.NextRound(f.ID, issued)
+	if err != nil {
+		return nil, fmt.Errorf("signer: sign: %w", err)
+	}
+
 	a := attest.Attestation{
 		Version:       attest.Version,
 		FeedID:        attest.FeedID(f.ID),
@@ -125,7 +147,7 @@ func (s *Signer) Sign(f config.Feed, r aggregator.Result, now time.Time) (*Signe
 		ObservedAt:    observed,
 		IssuedAt:      issued,
 		ValidUntil:    issued + uint64(s.ttl/time.Second),
-		RoundID:       s.nextRound(f.ID, issued),
+		RoundID:       round,
 		SourceCount:   uint8(len(r.Used)),
 		SpreadBps:     bps,
 		OperatorSetID: s.setID,
@@ -149,16 +171,17 @@ func (s *Signer) Sign(f config.Feed, r aggregator.Result, now time.Time) (*Signe
 	}
 
 	return &Signed{
-		Feed:       f.ID,
-		Value:      value.String(),
-		Decimals:   a.Decimals,
-		RoundID:    a.RoundID,
-		ObservedAt: a.ObservedAt,
-		IssuedAt:   a.IssuedAt,
-		ValidUntil: a.ValidUntil,
-		PayloadHex: hex.EncodeToString(payload),
-		DigestHex:  fmt.Sprintf("0x%064x", digest),
-		S:          fmt.Sprintf("0x%064x", sigS),
-		E:          fmt.Sprintf("0x%064x", sigE),
+		Feed:          f.ID,
+		Value:         value.String(),
+		Decimals:      a.Decimals,
+		RoundID:       a.RoundID,
+		ObservedAt:    a.ObservedAt,
+		IssuedAt:      a.IssuedAt,
+		ValidUntil:    a.ValidUntil,
+		PayloadHex:    hex.EncodeToString(payload),
+		DigestHex:     fmt.Sprintf("0x%064x", digest),
+		S:             fmt.Sprintf("0x%064x", sigS),
+		E:             fmt.Sprintf("0x%064x", sigE),
+		OperatorSetID: a.OperatorSetID,
 	}, nil
 }
