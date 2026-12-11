@@ -1,3 +1,4 @@
 .vscode/
 oracle/.env
-oracle/dev.db
+oracle/cmd/storage/dev.db*
+client/typescript/node_modules
