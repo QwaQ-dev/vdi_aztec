@@ -194,10 +194,10 @@ The first milestone is an end-to-end private price oracle running on a local Azt
 - [x] Three independent sources (CoinGecko, CoinMarketCap, Bybit), median + outlier filter
 - [x] Signed attestation JSON from the reporter, self-verified before output
 - [x] Noir payload encoding and Poseidon2 digest match the Go vectors
-- [ ] Complete Noir field validation
+- [x] Complete Noir field validation
 - [ ] Trusted operator key management in contract state
-- [ ] Complete freshness and replay protection in contract
-- [ ] TypeScript client
+- [x] Complete freshness and replay protection in contract
+- [x] TypeScript client
 - [ ] Capsule integration
 - [ ] Aztec consumer contract
 - [ ] Full end-to-end execution
@@ -219,8 +219,8 @@ The first milestone is an end-to-end private price oracle running on a local Azt
 - [x] Go oracle foundation.
 - [x] Multiple independent price sources.
 - [x] Aggregation and outlier filtering.
-- [ ] REST API for signed attestations.
-- [ ] Robust feed validation and freshness handling.
+- [x] REST API for signed attestations.
+- [x] Robust feed validation and freshness handling.
 
 ### Phase 3 - Aztec integration
 
@@ -285,16 +285,6 @@ vdi_aztec/
 ├── contracts/     # Noir verification library and Aztec contracts
 └── client/        # TypeScript client and capsule integration
 ```
-
-## Development Log
-
-Development progress and technical decisions are documented through repository commits and project updates.
-
-### 2026-12-10 - Aggregator and attestation
-Linked the Go aggregator to the attestation encoder. The reporter now collects quotes from three
-providers, aggregates them, and emits a signed attestation per feed (payload, Poseidon2 digest,
-Schnorr signature). `round_id` is `issued_at`, kept strictly increasing per feed in-process.
-Next: signature verification in the Noir contract, then the REST API and TS client.
 
 ## Feedback
 
