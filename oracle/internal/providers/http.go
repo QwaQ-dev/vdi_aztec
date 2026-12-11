@@ -51,7 +51,7 @@ func getJson(ctx context.Context, url string, headers map[string]string, out any
 func doOnce(ctx context.Context, url string, headers map[string]string, out any) (bool, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return false, nil
+		return false, err
 	}
 	req.Header.Set("Accept", "application/json")
 	for k, v := range headers {

@@ -17,7 +17,7 @@ func (*coinmarketcap) Name() string  { return "coinmarketcap" }
 func (*coinmarketcap) Env() []string { return []string{"COINMARKETCAP_API"} }
 
 type cmcEntry struct {
-	Cmcrank *int `json: "cmc_rank"`
+	Cmcrank *int `json:"cmc_rank"`
 	Quote   struct {
 		USD struct {
 			Price       *float64 `json:"price"`
