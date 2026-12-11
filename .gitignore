@@ -1,2 +1,3 @@
 .vscode/
 oracle/.env
+oracle/dev.db
