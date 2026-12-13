@@ -25,7 +25,7 @@ type vec struct {
 }
 
 func main() {
-	raw, err := os.ReadFile("../../../spec/vectors.json")
+	raw, err := os.ReadFile("../spec/vectors.json")
 	if err != nil {
 		log.Fatal(err)
 	}
