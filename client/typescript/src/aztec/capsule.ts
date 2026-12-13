@@ -1,9 +1,8 @@
-import { ContractFunctionInteraction } from "@aztec-labs/aztec.js/contracts";
 import { bytesToBigInt, decodeHex } from "../hex.js";
 import { VDI_PAYLOAD_LENGTH, VDI_PAYLOAD_VERSION } from "../payload.js";
 import { AttestationResponse } from "../types.js";
-import { Capsule } from "@aztec-labs/aztec.js/tx";
-
+import type { ContractFunctionInteraction } from "@aztec-labs/aztec.js/contracts";
+import type { Capsule } from "@aztec-labs/aztec.js/tx";
 
 export const VDI_ATTESTATION_CAPSULE_SLOT = 1n;
 
