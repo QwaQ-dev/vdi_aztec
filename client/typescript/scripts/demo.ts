@@ -1,8 +1,11 @@
 
 import { EmbeddedWallet } from "@aztec-labs/wallets/embedded";
 import { getInitialTestAccountsData } from "@aztec-labs/accounts/testing";
-import { MainContract } from "../src/target/Main.ts";
+import { MainContract } from "../src/generated/Main.js";
 import { toVerifyAndConsumeArgs } from "../src/aztec/consumer.js";
+
+import { createCapsuleConsumeInteraction } from "../src/aztec/capsule.js";
+import { buildAttestationCapsule } from "../src/aztec/capsule-builder.js";
 
 const API_URL = process.env.VDI_API_URL ?? "http://localhost:1234";
 const NODE_URL = process.env.AZTEC_NODE_URL ?? "http://localhost:8080";
@@ -25,6 +28,8 @@ async function main() {
   });
 
   const [accountData] = await getInitialTestAccountsData();
+
+  if (!accountData) throw new Error("No account data")
 
   const account = await wallet.createSchnorrInitializerlessAccount(
     accountData.secret,
@@ -83,17 +88,15 @@ async function main() {
 
   console.log("Consumer deployed:", contract.address.toString());
 
-  console.log("Calling verify_and_consume...");
+  console.log("Attaching attestation capsule and calling verify_and_consume_from_capsule...");
 
-  const tx = await contract.methods.verify_and_consume(
-    args.payload,
-    args.sLo,
-    args.sHi,
-    args.eLo,
-    args.eHi,
-  ).send({
-    from: account.address,
-  });
+  const capsule = buildAttestationCapsule(contract.address, account.address, attestation);
+  const interaction = createCapsuleConsumeInteraction(contract, capsule);
+
+  const { result } = await interaction.simulate({ from: account.address });
+  console.log("Verified price (private, visible only to you):", result);
+
+  const tx = await interaction.send({ from: account.address });
 
   console.log("Transaction submitted:");
   console.log(tx);

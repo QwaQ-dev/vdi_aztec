@@ -1,6 +1,19 @@
-import { VdiError } from "./errors.js";
+import { VDIError } from "./errors.js";
 import { parseAttestation, parseFeedList, parseFeedSnapshot } from "./validation.js";
 import type { AttestationResponse, FeedInfo, FeedSnapshot, VDIClientConfig } from "./types.js";
+
+const UINT64_MAX = 0xffff_ffff_ffff_ffffn;
+
+/**
+ * The API addresses feeds with dashes in the URL ("BTC-USD") while responses
+ * report them with a slash ("BTC/USD"). Accept both forms from callers
+ */
+export function toApiFeedId(feedId: string): string {
+    if (typeof feedId !== "string" || !feedId.trim()) {
+        throw new VDIError("INVALID_ARGUMENT", "feedId must be a non-empty feed identifier such as BTC/USD or BTC-USD");
+    }
+    return feedId.trim().replaceAll("/", "-");
+}
 
 export class VDIClient {
     private readonly endpoint: string;
@@ -8,51 +21,54 @@ export class VDIClient {
     private readonly fetchImpl: typeof fetch;
 
     constructor(config: VDIClientConfig) {
-        if (!config.endpoint?.trim()) throw new VdiError("INVALID_ARGUMENT", "VDI endpoint is required");
+        if (!config.endpoint?.trim()) throw new VDIError("INVALID_ARGUMENT", "VDI endpoint is required");
         let url: URL;
-        try { url = new URL(config.endpoint); } catch (cause) {
-            throw new VdiError("INVALID_ARGUMENT", "VDI endpoint must be an absolute URL", {cause});
+        try { 
+            url = new URL(config.endpoint); 
+        } catch (cause) {
+            throw new VDIError("INVALID_ARGUMENT", "VDI endpoint must be an absolute URL", {cause});
         } 
         if (url.protocol !== "http:" && url.protocol !== "https:") {
-            throw new VdiError("INVALID_ARGUMENT", "VDI endpoint must use HTTP or HTTPS");
+            throw new VDIError("INVALID_ARGUMENT", "VDI endpoint must use HTTP or HTTPS");
         }
         this.endpoint = config.endpoint.replace(/\/+$/, "");
+
         this.timeoutMs = config.timeoutMs ?? 10_000;
         if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0) {
-            throw new VdiError("INVALID_ARGUMENT", "timeoutMs must be a positive safe integer");
+            throw new VDIError("INVALID_ARGUMENT", "timeoutMs must be a positive safe integer");
         }
-        this.fetchImpl = config.fetch ?? globalThis.fetch;
-        if (typeof this.fetchImpl !== "function") throw new VdiError("INVALID_ARGUMENT", "A fetch API implementation is required");
+
+        // Bind: a detached `fetch` throws "Illega; invocation" in browsers
+        const fetchImpl = config.fetch ?? (typeof globalThis.fetch === "function" ? globalThis.fetch.bind(globalThis) : undefined);
+        if (typeof fetchImpl !== "function") throw new VDIError("INVALID_ARGUMENT", "A fetch API implementation is required");
+        this.fetchImpl = fetchImpl;
     }
 
+    /** Lists all feeds served by the API */
     async getFeeds(signal?: AbortSignal): Promise<FeedInfo[]> {
-        const data = await this.request("/v1/feeds", signal)
-        return parseFeedList(data).feeds;
+        return parseFeedList(await this.request("/v1/feeds", signal)).feeds;
     }
 
+    /** Latest unsigned snapshot of a feed */
     async getFeed(feedId: string, signal?: AbortSignal): Promise<FeedSnapshot> {
-        this.validateFeedId(feedId);
-        return parseFeedSnapshot(await this.request(`/v1/attestations/${encodeURIComponent(feedId)}`, signal));
+        const id = toApiFeedId(feedId);
+        return parseFeedSnapshot(await this.request(`/v1/attestations/${encodeURIComponent(id)}`, signal));
     }
 
+    /** Latest signed attestation of a feed */
     async getLatest(feedId: string, signal?: AbortSignal): Promise<AttestationResponse> {
-        this.validateFeedId(feedId);
-        return parseAttestation(await this.request(`/v1/attestations/${encodeURIComponent(feedId)}/latest`, signal));
+        const id = toApiFeedId(feedId);
+        return parseAttestation(await this.request(`/v1/attestations/${encodeURIComponent(id)}/latest`, signal));
     }
 
+    /** Signed attestation of a specific round */
     async getAttestation(feedId: string, roundId: bigint | number | string, signal?: AbortSignal): Promise<AttestationResponse> {
-        this.validateFeedId(feedId);
+        const id = toApiFeedId(feedId);
         const round = String(roundId);
-        if (!/^(0|[1-9]\d*)$/.test(round) || BigInt(round) > 0xffff_ffff_ffff_ffffn) {
-            throw new VdiError("INVALID_ARGUMENT", "roundId must be an unsigned 64-bit integer");
+        if (!/^(0|[1-9]\d*)$/.test(round) || BigInt(round) > UINT64_MAX) {
+            throw new VDIError("INVALID_ARGUMENT", "roundId must be an unsigned 64-bit integer");
         }
-        return parseAttestation(await this.request(`/v1/attestations/${encodeURIComponent(feedId)}/${round}`, signal));
-    }
-
-    private validateFeedId(feedId: string): void {
-        if (typeof feedId !== "string" || !feedId.trim() || feedId.includes("/")) {
-            throw new VdiError("INVALID_ARGUMENT", "feedId must be a non-empty API feed identifier asuch as BTC-USD");
-        }
+        return parseAttestation(await this.request(`/v1/attestations/${encodeURIComponent(id)}/${round}`, signal));
     }
 
     private async request(path: string, externalSignal?: AbortSignal): Promise<unknown> {
@@ -64,22 +80,31 @@ export class VDIClient {
     
         try {
             const response = await this.fetchImpl(`${this.endpoint}${path}`, {
-                method: "GET", headers: { Accept: "application/json" }, signal: controller.signal,
+                method: "GET", 
+                headers: { Accept: "application/json" }, 
+                signal: controller.signal,
             });
-            const body: unknown = await response.json().catch((cause: unknown) => {
-                throw new VdiError("BAD_RESPONSE", "VDI API returned invalid JSON", { cause });
-            })
+
+            // Parse leniently first: a proxy's HTML 502 must surface as HTTP 502, not as "invalid JSON"
+            const text = await response.text();
+            let body: unknown;
+            try {
+                body = JSON.parse(text);
+            } catch {
+                body = undefined;
+            }
             if (!response.ok) {
-                const message = typeof body === "object" && body !== null && "error" in body && typeof body.error === "string"
-                ? body.error : `VDI API returned HTPP ${response.status}`;
-                throw new VdiError(response.status === 404 ? "NOT_FOUND" : "HTTP", message, { status: response.status });
+                const message = 
+                    typeof body === "object" && body !== null && "error" in body && typeof body.error === "string"
+                        ? body.error : `VDI API returned HTTP ${response.status}`;
+                throw new VDIError(response.status === 404 ? "NOT_FOUND" : "HTTP", message, { status: response.status });
             }
             return body;
         } catch (error) {
-            if (error instanceof VdiError) throw error;
-            if (externalSignal?.aborted) throw new VdiError("ABORTED", "VDI request was aborted", { cause: error });
-            if (controller.signal.aborted) throw new VdiError("TIMEOUT", "VDI request timed out", { cause: error });
-            throw new VdiError("NETWORK", "Failed to reach VDI API", { cause: error });
+            if (error instanceof VDIError) throw error;
+            if (externalSignal?.aborted) throw new VDIError("ABORTED", "VDI request was aborted", { cause: error });
+            if (controller.signal.aborted) throw new VDIError("TIMEOUT", "VDI request timed out", { cause: error });
+            throw new VDIError("NETWORK", "Failed to reach VDI API", { cause: error });
         } finally {
             clearTimeout(timeout);
             externalSignal?.removeEventListener("abort", onAbort);

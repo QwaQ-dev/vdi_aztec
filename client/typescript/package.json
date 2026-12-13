@@ -1,8 +1,18 @@
 {
   "name": "@vdi-oracle/sdk",
   "version": "0.1.0",
-  "description": "TypeScript SDK for Verifiable Data Infrastructure",
+  "description": "TypeScript SDK for Verifiable Data Infrastructure: fetch signed attestations and feed them to Aztec contracts",
   "license": "MIT",
+  "author": "qwaq",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QwaQ-dev/vdi_aztec.git",
+    "directory": "client/typescript"
+  },
+  "homepage": "https://github.com/QwaQ-dev/vdi_aztec#readme",
+  "bugs": {
+    "url": "https://github.com/QwaQ-dev/vdi_aztec/issues"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -10,31 +20,63 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./contract": {
+      "types": "./dist/contract.d.ts",
+      "import": "./dist/contract.js"
+    },
+    "./capsule": {
+      "types": "./dist/aztec/capsule-builder.d.ts",
+      "import": "./dist/aztec/capsule-builder.js"
     }
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "typecheck": "tsc -p tsconfig.check.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "demo": "tsx scripts/demo.ts"
+    "demo": "tsx scripts/demo.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "profile": "tsx scripts/profile.ts",
+    "codegen": "bash scripts/codegen.sh"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20.10"
   },
   "devDependencies": {
+    "@aztec-labs/accounts": "^6.0.0",
+    "@aztec-labs/aztec.js": "^6.0.0",
+    "@aztec-labs/wallets": "^6.0.0",
     "@types/node": "^22.0.0",
     "tsx": "^4.23.15",
     "typescript": "^5.8.0",
     "vitest": "^3.0.0"
   },
-  "dependencies": {
-    "@aztec-labs/accounts": "^6.0.0",
-    "@aztec-labs/aztec.js": "^6.0.0",
-    "@aztec-labs/noir-contracts.js": "^6.0.0",
-    "@aztec-labs/wallets": "^6.0.0"
-  }
+  "sideEffects": false,
+  "peerDependencies": {
+    "@aztec-labs/aztec.js": "^6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@aztec-labs/aztec.js": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "aztec",
+    "oracle",
+    "noir",
+    "attestation",
+    "price-feed",
+    "zk"
+  ]
 }

@@ -1,12 +1,16 @@
-import { VdiError } from "../errors.js";
+import type { ContractFunctionInteraction } from "@aztec-labs/aztec.js/contracts";
+import { decodeHex, bytesToBigInt } from "../hex.js";
+import { VDI_PAYLOAD_LENGTH } from "../payload.js";
 import type { AttestationResponse } from "../types.js";
 
-export const VDI_PAYLOAD_LENGTH = 107;
-const SIGNATURE_BYTES = 32;
+export { VDI_PAYLOAD_LENGTH };
+
+const SCALAR_BYTES = 32;
 const LIMB_MASK = (1n << 128n) - 1n;
 
+/** Arguments of `verify_and_consume`, in call order. */
 export interface VerifyAndConsumeArgs {
-  /** 107 payload bytes, each represented as a JS integer in [0, 255] */
+  /** 107 payload bytes, each a JS integer in [0, 255]. */
   payload: number[];
   sLo: bigint;
   sHi: bigint;
@@ -14,46 +18,48 @@ export interface VerifyAndConsumeArgs {
   eHi: bigint;
 }
 
-export interface VDIConsumerMethod {
-  verify_and_consume: (
-    payload: (number | bigint)[], sLo: bigint, sHi: bigint, eLo: bigint, eHi: bigint,
-  ) => unknown;
-}
-
+/**
+ * The slice of the generated contract class the SDK needs. The generated
+ * `MainContract` / `VDIConsumerContract` satisfies it structurally, so the SDK
+ * does not depend on the generated code (or its 1.6 MB artifact).
+ */
 export interface VDIConsumerLike {
-  methods: VDIConsumerMethod;
+  methods: {
+    verify_and_consume: (
+      payload: (number | bigint)[],
+      sLo: bigint,
+      sHi: bigint,
+      eLo: bigint,
+      eHi: bigint,
+    ) => ContractFunctionInteraction;
+  };
 }
 
-function decodeHex(value: string, expectedBytes: number, field: string): Uint8Array {
-  const hex = value.startsWith("0x") ? value.slice(2) : value;
-  if (hex.length !== expectedBytes * 2 || !/^[0-9a-fA-F]+$/.test(hex)) {
-    throw new VdiError("INVALID_ATTESTATION", `${field} must contain exactly ${expectedBytes} bytes of hex`);
-  }
-  const bytes = new Uint8Array(expectedBytes);
-  for (let i = 0; i < expectedBytes; i++) bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-  return bytes;
-}
+/** @deprecated Use `VDIConsumerLike["methods"]["verify_and_consume"]`. */
+export type VDIConsumerMethod = VDIConsumerLike["methods"];
 
-function splitScalar(hex: string, field: string): {lo: bigint, hi: bigint} {
-  const bytes = decodeHex(hex, SIGNATURE_BYTES, field);
-  let value = 0n;
-  for (const byte of bytes) value = (value << 8n) | BigInt(byte);
-  return {lo: value & LIMB_MASK, hi: value >> 128n};
+function splitScalar(hex: string, field: string): { lo: bigint; hi: bigint } {
+  const value = bytesToBigInt(decodeHex(hex, SCALAR_BYTES, field, "INVALID_SIGNATURE"));
+  return { lo: value & LIMB_MASK, hi: value >> 128n };
 }
 
 /**
  * Converts the API wire representation into the exact argument shape of
- * Main.methods.verify_and_consume. This is transport conversion only: it does
- * not decode or cryptographically verify the attestation.
+ * `verify_and_consume` (the 256-bit scalars s and e are split into 128-bit
+ * limbs). Transport conversion only: nothing is decoded or verified here.
  */
 export function toVerifyAndConsumeArgs(attestation: AttestationResponse): VerifyAndConsumeArgs {
-  const payloadBytes = decodeHex(attestation.payload_hex, VDI_PAYLOAD_LENGTH, "payload_hex");
+  const payload = decodeHex(attestation.payload_hex, VDI_PAYLOAD_LENGTH, "payload_hex", "INVALID_PAYLOAD");
   const s = splitScalar(attestation.s, "s");
   const e = splitScalar(attestation.e, "e");
-  return {payload: Array.from(payloadBytes), sLo: s.lo, sHi: s.hi, eLo: e.lo, eHi: e.hi};
+  return { payload: Array.from(payload), sLo: s.lo, sHi: s.hi, eLo: e.lo, eHi: e.hi };
 }
 
-export function createVerifyAndConsumeInteraction(consumer: VDIConsumerLike, attestation: AttestationResponse): unknown {
-  const args = toVerifyAndConsumeArgs(attestation);
-  return consumer.methods.verify_and_consume(args.payload, args.sLo, args.sHi, args.eLo, args.eHi);
+/** Builds the (unsent) `verify_and_consume` interaction for an attestation. */
+export function createVerifyAndConsumeInteraction(
+  consumer: VDIConsumerLike,
+  attestation: AttestationResponse,
+): ContractFunctionInteraction {
+  const { payload, sLo, sHi, eLo, eHi } = toVerifyAndConsumeArgs(attestation);
+  return consumer.methods.verify_and_consume(payload, sLo, sHi, eLo, eHi);
 }
