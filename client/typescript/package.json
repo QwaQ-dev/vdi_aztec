@@ -1,5 +1,5 @@
 {
-  "name": "@vdi-oracle/sdk",
+  "name": "@vdi_aztec/sdk",
   "version": "0.1.0",
   "description": "TypeScript SDK for Verifiable Data Infrastructure: fetch signed attestations and feed them to Aztec contracts",
   "license": "MIT",
@@ -48,7 +48,7 @@
     "codegen": "bash scripts/codegen.sh"
   },
   "engines": {
-    "node": ">=20.10"
+    "node": ">=24.15"
   },
   "devDependencies": {
     "@aztec-labs/accounts": "^6.0.0",
