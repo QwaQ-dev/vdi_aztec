@@ -1,7 +1,8 @@
 use aztec::protocol::address::AztecAddress;
 use aztec::test::helpers::test_environment::TestEnvironment;
 use vdi_consumer_contract::Main;
-
+use vdi_consumer_contract::capsule::{AttestationCapsule, VDI_ATTESTATION_SLOT};
+use aztec::oracle::capsules;
 // ---------------------------------------------------------------------------
 // Constants (vectors from oracle/cmd/genconsumer, test key, ETH/USD)
 // ---------------------------------------------------------------------------
@@ -55,12 +56,11 @@ global SHORT_E_HI: Field = 0x20ca5c9e20f2629d0bef84380534a6af;
 // base payload (R100)
 fn base_payload() -> [u8; 107] {
     [
-        86, 68, 73, 45, 65, 84, 84, 69, 83, 84, 45, 86, 49, 0, 0, 0, 1, 0, 211, 171,
-        110, 5, 196, 114, 28, 162, 87, 220, 12, 123, 242, 17, 37, 74, 133, 173, 38, 165, 134, 86,
-        31, 201, 208, 241, 105, 92, 232, 248, 176, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        74, 129, 124, 128, 0, 8, 0, 0, 0, 0, 238, 107, 40, 0, 0, 0, 0, 0, 238, 107,
-        40, 3, 0, 0, 0, 0, 238, 107, 40, 60, 0, 0, 0, 0, 0, 0, 0, 100, 3, 0,
-        0, 0, 12, 0, 0, 0, 1,
+        86, 68, 73, 45, 65, 84, 84, 69, 83, 84, 45, 86, 49, 0, 0, 0, 1, 0, 211, 171, 110, 5, 196,
+        114, 28, 162, 87, 220, 12, 123, 242, 17, 37, 74, 133, 173, 38, 165, 134, 86, 31, 201, 208,
+        241, 105, 92, 232, 248, 176, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 74, 129, 124, 128, 0, 8, 0, 0,
+        0, 0, 238, 107, 40, 0, 0, 0, 0, 0, 238, 107, 40, 3, 0, 0, 0, 0, 238, 107, 40, 60, 0, 0, 0,
+        0, 0, 0, 0, 100, 3, 0, 0, 0, 12, 0, 0, 0, 1,
     ]
 }
 
@@ -85,57 +85,94 @@ struct Signed {
 }
 
 fn r100() -> Signed {
-    Signed { payload: payload_with(100, BASE + 60), s_lo: R100_S_LO, s_hi: R100_S_HI, e_lo: R100_E_LO, e_hi: R100_E_HI }
+    Signed {
+        payload: payload_with(100, BASE + 60),
+        s_lo: R100_S_LO,
+        s_hi: R100_S_HI,
+        e_lo: R100_E_LO,
+        e_hi: R100_E_HI,
+    }
 }
 
 fn r101() -> Signed {
-    Signed { payload: payload_with(101, BASE + 60), s_lo: R101_S_LO, s_hi: R101_S_HI, e_lo: R101_E_LO, e_hi: R101_E_HI }
+    Signed {
+        payload: payload_with(101, BASE + 60),
+        s_lo: R101_S_LO,
+        s_hi: R101_S_HI,
+        e_lo: R101_E_LO,
+        e_hi: R101_E_HI,
+    }
 }
 
 fn r99() -> Signed {
-    Signed { payload: payload_with(99, BASE + 60), s_lo: R99_S_LO, s_hi: R99_S_HI, e_lo: R99_E_LO, e_hi: R99_E_HI }
+    Signed {
+        payload: payload_with(99, BASE + 60),
+        s_lo: R99_S_LO,
+        s_hi: R99_S_HI,
+        e_lo: R99_E_LO,
+        e_hi: R99_E_HI,
+    }
 }
 
 fn r0() -> Signed {
-    Signed { payload: payload_with(0, BASE + 60), s_lo: R0_S_LO, s_hi: R0_S_HI, e_lo: R0_E_LO, e_hi: R0_E_HI }
+    Signed {
+        payload: payload_with(0, BASE + 60),
+        s_lo: R0_S_LO,
+        s_hi: R0_S_HI,
+        e_lo: R0_E_LO,
+        e_hi: R0_E_HI,
+    }
 }
 
 fn short() -> Signed {
-    Signed { payload: payload_with(200, BASE + 20), s_lo: SHORT_S_LO, s_hi: SHORT_S_HI, e_lo: SHORT_E_LO, e_hi: SHORT_E_HI }
+    Signed {
+        payload: payload_with(200, BASE + 20),
+        s_lo: SHORT_S_LO,
+        s_hi: SHORT_S_HI,
+        e_lo: SHORT_E_LO,
+        e_hi: SHORT_E_HI,
+    }
 }
 
 // ---------------------------------------------------------------------------
 // Setup / helpers
 // ---------------------------------------------------------------------------
 
-unconstrained fn setup_with(
-    pk_x: Field,
-    pk_y: Field,
-    feed_id: Field,
-    decimals: u8,
-    operator_set_id: u32,
-    max_age: u64,
-) -> (TestEnvironment, AztecAddress, AztecAddress) {
-    let mut env = TestEnvironment::new();
-    let deployer = env.create_light_account();
 
-    let contract_address = env
-        .deploy("@vdi_consumer_contract/Main")
-        .with_private_initializer(
-            deployer,
-            Main::interface().constructor(pk_x, pk_y, feed_id, decimals, operator_set_id, max_age),
-        );
-
-    (env, contract_address, deployer)
+unconstrained fn store_capsule(contract_address: AztecAddress, scope: AztecAddress, a: Signed) {
+    capsules::store(
+        contract_address,
+        VDI_ATTESTATION_SLOT,
+        AttestationCapsule {
+            payload: a.payload,
+            s_lo: a.s_lo,
+            s_hi: a.s_hi,
+            e_lo: a.e_lo,
+            e_hi: a.e_hi,
+        },
+        scope,
+    );
 }
 
-unconstrained fn setup() -> (TestEnvironment, AztecAddress, AztecAddress) {
-    setup_with(PK_X, PK_Y, FEED_ID, DECIMALS, OPERATOR_SET_ID, MAX_AGE)
-}
-
-/// Mines a block at `now`, then submits the attestation in the next block (same timestamp).
+/// Mines a block at `now`, stores the attestation as a capsule for `from`, then consumes it.
 /// Time only moves forward, so calls inside one test must use increasing `now`.
 unconstrained fn consume_at(
+    env: TestEnvironment,
+    from: AztecAddress,
+    contract_address: AztecAddress,
+    now: u64,
+    a: Signed,
+) {
+    env.mine_block_at(now);
+    store_capsule(contract_address, from, a);
+    let _price = env.call_private(
+        from,
+        Main::at(contract_address).verify_and_consume_from_capsule(),
+    );
+}
+
+/// Legacy args path.
+unconstrained fn consume_args_at(
     env: TestEnvironment,
     from: AztecAddress,
     contract_address: AztecAddress,
@@ -149,6 +186,44 @@ unconstrained fn consume_at(
     );
 }
 
+unconstrained fn setup_with(
+    public_key_x: Field,
+    public_key_y: Field,
+    feed_id: Field,
+    decimals: u8,
+    operator_set_id: u32,
+    max_age: u64,
+) -> (TestEnvironment, AztecAddress, AztecAddress) {
+    let mut env = TestEnvironment::new();
+    let deployer = env.create_light_account();
+
+    let contract_address = env.deploy("@vdi_consumer_contract/Main")
+        .with_private_initializer(
+            deployer,
+            Main::interface().constructor(
+                public_key_x,
+                public_key_y,
+                feed_id,
+                decimals,
+                operator_set_id,
+                max_age,
+            ),
+        );
+
+    (env, contract_address, deployer)
+}
+
+unconstrained fn setup() -> (TestEnvironment, AztecAddress, AztecAddress) {
+    setup_with(
+        PK_X,
+        PK_Y,
+        FEED_ID,
+        DECIMALS,
+        OPERATOR_SET_ID,
+        MAX_AGE,
+    )
+}
+
 // ---------------------------------------------------------------------------
 // Constructor
 // ---------------------------------------------------------------------------
@@ -158,9 +233,10 @@ unconstrained fn test_constructor() {
     let mut env = TestEnvironment::new();
     let deployer = env.create_light_account();
 
-    let _contract_address = env
-        .deploy("@vdi_consumer_contract/Main")
-        .with_private_initializer(deployer, Main::interface().constructor(1, 2, 3, 8, 1, 60));
+    let _contract_address = env.deploy("@vdi_consumer_contract/Main").with_private_initializer(
+        deployer,
+        Main::interface().constructor(1, 2, 3, 8, 1, 60),
+    );
 }
 
 #[test]
@@ -236,13 +312,6 @@ unconstrained fn test_round_may_increase() {
 }
 
 #[test(should_fail)]
-unconstrained fn test_same_round_replay_rejected() {
-    let (env, contract_address, deployer) = setup();
-    consume_at(env, deployer, contract_address, BASE + 10, r100());
-    consume_at(env, deployer, contract_address, BASE + 11, r100());
-}
-
-#[test(should_fail)]
 unconstrained fn test_lower_round_rejected() {
     let (env, contract_address, deployer) = setup();
     consume_at(env, deployer, contract_address, BASE + 10, r101());
@@ -282,8 +351,14 @@ unconstrained fn test_wrong_operator_set_rejected() {
 
 #[test(should_fail)]
 unconstrained fn test_wrong_public_key_rejected() {
-    let (env, contract_address, deployer) =
-        setup_with(OTHER_PK_X, OTHER_PK_Y, FEED_ID, DECIMALS, OPERATOR_SET_ID, MAX_AGE);
+    let (env, contract_address, deployer) = setup_with(
+        OTHER_PK_X,
+        OTHER_PK_Y,
+        FEED_ID,
+        DECIMALS,
+        OPERATOR_SET_ID,
+        MAX_AGE,
+    );
     consume_at(env, deployer, contract_address, BASE + 10, r100());
 }
 
@@ -371,17 +446,71 @@ unconstrained fn test_initialize_cannot_be_called_externally() {
     let (env, contract_address, deployer) = setup();
     env.call_public(
         deployer,
-        Main::at(contract_address)._initialize(PK_X, PK_Y, FEED_ID, DECIMALS, OPERATOR_SET_ID, MAX_AGE),
+        Main::at(contract_address)._initialize(
+            PK_X,
+            PK_Y,
+            FEED_ID,
+            DECIMALS,
+            OPERATOR_SET_ID,
+            MAX_AGE,
+        ),
     );
 }
 
 #[test(should_fail)]
-unconstrained fn test_consume_attestation_cannot_be_called_externally() {
+unconstrained fn test_consume_round_cannot_be_called_externally() {
     // Time and arguments are valid, so only only_self can reject this
     let (env, contract_address, deployer) = setup();
     env.mine_block_at(BASE + 10);
     env.call_public(
         deployer,
-        Main::at(contract_address)._consume_attestation(FEED_ID, 999_999, BASE, BASE + 60),
+        Main::at(contract_address)._consume_round(FEED_ID, 999_999, BASE, BASE + 60),
     );
+}
+
+#[test]
+unconstrained fn test_same_round_accepted_again() {
+    // Several users may consume the same round; only a rollback to an older round is rejected.
+    let (env, contract_address, deployer) = setup();
+    consume_at(env, deployer, contract_address, BASE + 10, r100());
+    consume_at(env, deployer, contract_address, BASE + 11, r100());
+}
+
+// ---------------------------------------------------------------------------
+// Capsule delivery
+// ---------------------------------------------------------------------------
+
+#[test]
+unconstrained fn test_args_path_still_works() {
+    let (env, contract_address, deployer) = setup();
+    consume_args_at(env, deployer, contract_address, BASE + 10, r100());
+}
+
+#[test]
+unconstrained fn test_capsule_path_returns_the_signed_value() {
+    let (env, contract_address, deployer) = setup();
+    env.mine_block_at(BASE + 10);
+    store_capsule(contract_address, deployer, r100());
+    let price = env.call_private(
+        deployer,
+        Main::at(contract_address).verify_and_consume_from_capsule(),
+    );
+    assert_eq(price, 320_000_000_000 as u128); // 3200.00000000 with 8 decimals, from the vector payload
+}
+
+#[test(should_fail)]
+unconstrained fn test_missing_capsule_rejected() {
+    let (env, contract_address, deployer) = setup();
+    env.mine_block_at(BASE + 10);
+    env.call_private(deployer, Main::at(contract_address).verify_and_consume_from_capsule());
+}
+
+#[test(should_fail)]
+unconstrained fn test_capsule_in_other_scope_rejected() {
+    // The capsule exists, but under another account's scope.
+    let (mut env, contract_address, deployer) = setup();
+    let other = env.create_light_account();
+    env.mine_block_at(BASE + 10);
+    store_capsule(contract_address, other, r100());
+    env.call_private(deployer, Main::at(contract_address).verify_and_consume_from_capsule());
 }
