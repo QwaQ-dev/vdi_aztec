@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/QwaQ-dev/vdi_aztec/internal/config"
-	"github.com/QwaQ-dev/vdi_aztec/internal/mathx"
+	"github.com/QwaQ-dev/vdi_aztec/pkg/mathx"
 )
 
 type Status string
