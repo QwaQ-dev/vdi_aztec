@@ -7,3 +7,6 @@ client/typescript/node_modules
 client/typescript/dist
 oracle/.vscode
 client/typescript/.npmrc
+*.db
+*.db-*
+oracle/operator_set.json
