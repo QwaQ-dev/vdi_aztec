@@ -59,7 +59,10 @@ func Open(path string) (*Store, error) {
 	for _, q := range []string{
 		"PRAGMA journal_mode = WAL",
 		"PRAGMA busy_timeout = 5000",
+		// The quorum guard relies on a claim being on disk before a signature is released.
+		"PRAGMA synchronous = FULL",
 		schema,
+		quorumSchema,
 	} {
 		if _, err := db.Exec(q); err != nil {
 			db.Close()
