@@ -30,7 +30,8 @@ func main() {
 
 	log.Println("Starting VDI...")
 
-	if err := godotenv.Load(".env"); err != nil {
+	// .env is optional: in containers the variables come from the environment.
+	if err := godotenv.Load(".env"); err != nil && !errors.Is(err, os.ErrNotExist) {
 		log.Fatalf("Failed to load .env: %v", err)
 	}
 
