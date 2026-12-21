@@ -1,0 +1,6 @@
+.env
+.env.*
+.vscode
+**/*.db
+**/*.db-*
+operator_set.json

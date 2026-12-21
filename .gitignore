@@ -10,3 +10,4 @@ client/typescript/.npmrc
 *.db
 *.db-*
 oracle/operator_set.json
+quorum/
