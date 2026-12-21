@@ -92,7 +92,7 @@ func TestNoirCodecMatchesQuorumVector(t *testing.T) {
 	}
 }
 
-func Limbs(x *big.Int) (lo, hi *big.Int) {
+func LimbsTest(x *big.Int) (lo, hi *big.Int) {
 	if x.Sign() < 0 {
 		return nil, nil
 	}
