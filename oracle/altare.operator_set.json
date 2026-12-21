@@ -1,0 +1,36 @@
+{
+  "id": 100,
+  "threshold": 3,
+  "operators": [
+    {
+      "id": 1,
+      "pk_x": "0x05d6b01c847121ed4b1c768382daacedeab2075d900fc8800d0ea3b9ae1d3f11",
+      "pk_y": "0x15f6bd0de49eefd83dbe15405d1f02ac393dfa02de09874d55d5104a8ab89dc9",
+      "url": "http://node1:8081"
+    },
+    {
+      "id": 2,
+      "pk_x": "0x2899021edfba246d12f0f0e71c1fc4366e0933dd725dbc083677a77beb3b1187",
+      "pk_y": "0x0d6cf989b8f84e3584a16eec52a24a73de990cc5abde0bce146083ba2d224fa7",
+      "url": "http://node2:8081"
+    },
+    {
+      "id": 3,
+      "pk_x": "0x153a25b7fa61c25c1948195fc9c0ac1bc2db7696d417afc823d0c2c75d14647c",
+      "pk_y": "0x0883cc8aeb8bc19e3bdf6e2b6edd63045dbcb57c1f7d78f8969d268ead0a4047",
+      "url": "http://node3:8081"
+    },
+    {
+      "id": 4,
+      "pk_x": "0x2ab207ee7d950bda0b958b9e519b979670e47e6f0a577287a7f227b24b5dabc6",
+      "pk_y": "0x1e93a6afb8aa1f43d01de3c23c2975db13639806b5fb52f9f560d15a0f21e621",
+      "url": "http://node4:8081"
+    },
+    {
+      "id": 5,
+      "pk_x": "0x1a2dbfdf4eb543a0f5488ccbb1cab1ab0044ecd5e52a47276e24b351a005611b",
+      "pk_y": "0x01c8f2e647d6a2135f090efa7f69389967ae974614d36083e47893aacfec0228",
+      "url": "http://node5:8081"
+    }
+  ]
+}

@@ -14,7 +14,7 @@ for i in 1 2 3 4 5; do
   public=""
   [ "$i" = 1 ] && public="-public :$PORT"
   VDI_OPERATOR_SK="$sk" ./.altare/app -id "$i" -set altare.operator_set.json \
-    -listen "127.0.0.1:908$i" $public -db "data/node$i.db" -tick 5m -ttl 20m &
+    -listen "127.0.0.1:908$i" $public -db "data/node$i.db" -tick 10m -ttl 40m &
   pids="$pids $!"
 done
 
