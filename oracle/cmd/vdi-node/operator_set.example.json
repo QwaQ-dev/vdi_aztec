@@ -1,0 +1,11 @@
+{
+  "id": 1,
+  "threshold": 3,
+  "operators": [
+    { "id": 1, "pk_x": "0x<PUBKEY_X from genkey>", "pk_y": "0x<PUBKEY_Y from genkey>", "url": "http://operator1.example:8081" },
+    { "id": 2, "pk_x": "0x...", "pk_y": "0x...", "url": "http://operator2.example:8081" },
+    { "id": 3, "pk_x": "0x...", "pk_y": "0x...", "url": "http://operator3.example:8081" },
+    { "id": 4, "pk_x": "0x...", "pk_y": "0x...", "url": "http://operator4.example:8081" },
+    { "id": 5, "pk_x": "0x...", "pk_y": "0x...", "url": "http://operator5.example:8081" }
+  ]
+}
