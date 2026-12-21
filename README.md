@@ -1,356 +1,396 @@
-# VDI for Aztec
+# VDI - Verifiable Data Infrastructure for Aztec
 
-**Verifiable external data for private Aztec contracts.**
+VDI (Verifiable Data Infrastructure) is an experimental infrastructure layer for delivering authenticated off-chain data into Aztec smart-contract execution. It lets an application consume a structured attestation—such as a market-price observation—without treating an API response or client-side resolver as trusted.
 
-A Go oracle signs price attestations. A Noir library verifies them inside the contract. The attestation reaches the contract through a PXE capsule and the verified price is used only in private execution. The client and capsule are untrusted: all security-critical checks happen in the circuit.
+The project combines a Go oracle/operator implementation, a versioned cryptographic attestation format, Noir verification, an Aztec consumer contract, and a TypeScript SDK.
 
-![Status](https://img.shields.io/badge/status-early%20development-orange)
-![Aztec](https://img.shields.io/badge/Aztec-6.0.0-6D28D9)
-![License](https://img.shields.io/badge/license-MIT-blue)
+> **Project status:** experimental and unaudited. The single-operator path is implemented. A 3-of-5 operator quorum is implemented in the Go code and in the Noir verifier library, but it is not deployed as a complete Aztec consumer flow. The reference Aztec consumer and TypeScript SDK documented here are currently single-signer.
 
-> **Not audited. Not for production.**
->
-> VDI is an experimental proof of concept. Interfaces and protocol versions may evolve.
+## Why VDI?
 
----
+An Aztec contract cannot directly make an HTTP request to an external data provider. An application may nevertheless need information from outside the chain: prices, exchange rates, financial indicators, or the result of a Web2 API request.
 
-## Why
+VDI inserts a verifiable attestation layer between external sources and the contract:
 
-Aztec contracts support private and public execution, but they cannot directly call external APIs.
+- An operator collects and validates off-chain observations.
+- The operator constructs a canonical, versioned payload.
+- The payload is hashed and signed.
+- A client retrieves the attestation and delivers it to the contract.
+- Noir verifies the payload and signature inside the contract's execution flow.
+- The contract applies its own feed, freshness, and round constraints before using the value.
 
-Applications that depend on external data - ETH/USD prices, exchange rates, or Web2 information - need a way to bring that data into a transaction while preserving verifiability.
-
-L1-to-L2 messaging delivers messages between Ethereum and Aztec, but delivery alone does not establish the origin or integrity of the data.
-
-VDI addresses this gap by providing cryptographically verifiable external data for private Aztec contracts.
-
-The design follows the signed open-oracle pattern used by projects such as Pyth and RedStone, building on the Aztec-specific concept described in the 2024 forum post:
-
-[Using capsules for private storage-less open-oracles](https://forum.aztec.network/t/using-capsules-for-private-storage-less-open-oracles/5369)
-
-The goal is to implement this architecture using the current Aztec toolchain, including the off-chain oracle infrastructure.
+A signature establishes which key signed a payload. It does **not** prove that an upstream source is honest, that a price is economically correct, or that multiple sources are independent.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    A["External Sources"] --> B["Go Oracle"]
-    B --> C["Aggregation and Validation"]
-    C --> D["Attestation Signing"]
-    D --> E["REST API"]
-    E --> F["TypeScript Client"]
-    F --> G["Capsule / PXE"]
-    G --> H["Noir Verification"]
-    H --> I["Aztec Contract"]
-```
-
-### Data flow
-
-1. **Collection:** The Go oracle fetches ETH/USD prices from multiple external sources.
-2. **Aggregation:** Sources are validated, outliers are filtered, and the median price is calculated.
-3. **Attestation:** The oracle encodes the result using the canonical binary format and signs its digest.
-4. **Delivery:** A TypeScript client retrieves the signed attestation, wraps it in a `Capsule` (contract address, slot, scope = the sender's account) and attaches it to the transaction with `.with({ capsules })`. The capsule lives for that transaction only.
-5. **Verification:** `verify_and_consume_from_capsule` loads the capsule under the caller's scope and verifies the attestation with Noir against the operator key and configuration stored in the contract.
-6. **Consumption:** The verified price is returned to the caller as a private value. Public state receives only `(feed_id, round_id, observed_at, valid_until)`, used for freshness and rollback protection. The price itself is never written to public storage.
-
-The client and capsule are untrusted. A malicious client cannot modify the price, change the asset, or bypass signature verification without invalidating the attestation.
-
-### Privacy model
-
-| Data | Where it lives | Visible to |
-|---|---|---|
-| Payload and signature | Capsule / private inputs | The user and the proof only |
-| Price used in private logic | Private execution | The caller (unless your contract publishes it) |
-| `feed_id`, `round_id`, `observed_at`, `valid_until` | Public call | Everyone |
-| Operator key, `feed_id`, `decimals`, `operator_set_id`, `max_age` | Public immutable config | Everyone (not secret) |
-
-Capsules do not add privacy by themselves: privacy comes from private execution. They give a clean interface (no attestation threaded through the call stack) and storage-less delivery. If a consumer writes the price into public state, it becomes public. The fact that a consume happened is public.
-
-## Attestation Protocol
-
-VDI uses a versioned binary attestation format.
-
-**Current protocol: Attestation v1 (draft).**
-
-The protocol defines:
-
-- Canonical binary encoding.
-- Domain separation.
-- Poseidon2 digest generation.
-- Schnorr signatures over Grumpkin.
-- Trusted operator key verification.
-- Shared cross-language test vectors.
-
-### Cryptographic scheme
-
-| Component | Specification |
-|---|---|
-| Encoding | Canonical binary, fixed-width |
-| Payload size | 107 bytes |
-| Hash | Poseidon2 |
-| Curve | Grumpkin |
-| Signature | Schnorr |
-| Signature library | noir-lang/schnorr v0.4.0 |
-| Hash library | noir-lang/poseidon v0.4.0 |
-| Field | BN254 |
-
-The signing pipeline:
+### Single-signer consumer flow
 
 ```text
-Attestation Fields
-       |
-       v
-Canonical Binary Encoding
-       |
-       v
-107-byte Payload
-       |
-       v
-31-byte Chunk Packing
-       |
-       v
-Poseidon2 Digest
-       |
-       v
-Schnorr / Grumpkin Signature
-       |
-       v
-Signed Attestation
+External data providers
+        |
+        v
+Go Oracle
+  - collect observations
+  - normalize and aggregate
+  - validate source data
+  - build canonical payload
+  - sign attestation
+        |
+        v
+VDI HTTP API
+        |
+        v
+TypeScript SDK / application
+  - fetch attestation
+  - decode and preflight-check
+  - build PXE capsule
+        |
+        v
+Aztec PXE capsule
+        |
+        v
+Aztec private consumer contract
+        |
+        v
+Noir verifier
+  - payload/domain checks
+  - Poseidon2 digest
+  - Grumpkin Schnorr signature
+  - feed / decimals / operator-set checks
+        |
+        v
+Private application logic
+        |
+        +---- public self-call records freshness / round progression
 ```
 
-The signature is computed over the canonical binary payload digest, never over a JSON representation.
+The API, TypeScript client, and capsule are untrusted inputs. The security-critical signature and payload checks are performed by Noir in the contract.
 
-### Attestation fields
+### Main repository components
 
-| Field | Type | Description |
-|---|---|---|
-| version | u8 | Protocol version |
-| feed_id | Field | Unique feed identifier |
-| value | u128 | Fixed-point price |
-| decimals | u8 | Price precision |
-| observed_at | u64 | Source observation time |
-| issued_at | u64 | Attestation signing time |
-| valid_until | u64 | Expiration timestamp |
-| round_id | u64 | Monotonic round identifier |
-| source_count | u8 | Number of accepted sources |
-| spread_bps | u32 | Aggregation spread |
-| operator_set_id | u32 | Trusted operator set identifier |
-
-The complete normative specification, including byte offsets, encoding rules, signature construction and test vectors, is maintained in [`spec/`](spec/).
-
-### Test vectors
-
-Shared test vectors ensure identical results across Go and Noir implementations.
-
-They contain:
-
-- Original attestation fields.
-- Canonical payload bytes.
-- Poseidon2 digest.
-- Schnorr signature.
-- Test public key.
-
-Generate vectors:
-
-```bash
-go run ./oracle/cmd/genvectors > spec/vectors.json
-```
-
-Verify Go implementation:
-
-```bash
-cd oracle
-go test ./internal/attest
-```
-
-The Noir verification tests use the same generated vectors.
-
-**Important:** Test private keys are strictly for development and must never be used in production.
-
-| Threat | Protection |
+| Path | Responsibility |
 |---|---|
-| Forged price | Schnorr signature verification |
-| Modified payload | Poseidon2 digest + signature |
-| Untrusted operator | Trusted public key from contract state |
-| Wrong asset | Expected feed ID check |
-| Wrong precision | Decimals validation |
-| Expired or stale attestation | `now < valid_until` and `now <= observed_at + max_age` |
-| Rollback to an older round | `round_id >= last_round_id` per feed |
-| Wrong operator set | Operator set ID validation |
-| Missing or poisoned capsule | Everything loaded from the capsule is verified in the circuit; a missing capsule reverts |
-| Capsule of another account | The capsule is read under the caller's scope (`msg_sender`) only |
+| `oracle/` | Go oracle, provider adapters, aggregation, attestation signing, REST API, operator/quorum node, Go client |
+| `spec/` | Attestation protocol specification and shared test vectors |
+| `contracts/vdi_verifier/` | Reusable Noir payload and signature verifier, including the 3-of-5 quorum verifier |
+| `contracts/vdi_consumer/` | Reference Aztec consumer contract for the single-signer capsule flow |
+| `client/typescript/` | TypeScript SDK for the single-signer API and capsule integration |
+| `QUORUM.md` | Current 3-of-5 quorum protocol notes and local run instructions |
+| `docker-compose.yml` | Single-operator API/reporter deployment |
+| `docker-compose.quorum.yml` | Five local operator containers for quorum development/testing |
+| `quorum-init.sh` | Local quorum configuration/bootstrap helper |
 
-**Rollback protection, not one-shot replay protection.** The same round may be consumed by many users (it is a shared price), and the same attestation can be resubmitted while it is fresh. Only a rollback to an older round is rejected. A consumer that needs a one-shot action (a liquidation, a payout) must track that in its own state.
+`VDI-Agent` is a separate content/research/brand workspace supplied alongside the source repository. It is not a runtime dependency of the Go, Noir, or TypeScript components and is not required to build or run VDI.
 
-Freshness is checked against block time, not the operator's wall clock.
+## Attestation protocol v1
 
-A valid signature proves that an authorized operator signed the data. It does not prove that external sources are honest or that the aggregated price is economically correct.
+The normative protocol description is [`spec/attestation-v1.md`](spec/attestation-v1.md). The shared test vectors in [`spec/vectors.json`](spec/vectors.json) are used to keep Go and Noir implementations aligned.
 
-Source diversity, aggregation rules and operator decentralization remain important security requirements.
-## Current Status
+### Payload
 
-An end-to-end private price oracle runs on a local Aztec network (Aztec 6.0.0).
+An attestation is not just a number. It is a fixed-width, canonical **107-byte** binary payload containing:
 
-- [x] Attestation v1 binary format, shared Go/Noir test vectors
-- [x] Go signing (Poseidon2 + Schnorr/Grumpkin), accepted by Noir; modified messages rejected
-- [x] Go oracle pipeline: collect → aggregate → sign, REST API (BTC/USD, ETH/USD)
-- [x] Three independent sources (CoinGecko, CoinMarketCap, Bybit), median + outlier filter
-- [x] Noir verifier with full field validation
-- [x] TypeScript SDK (`@vdi-oracle/sdk`)
-- [x] Aztec consumer contract: operator key and feed config in contract state (set at deploy, no rotation)
-- [x] Capsule delivery (`verify_and_consume_from_capsule`); price kept out of public storage
-- [x] Freshness and rollback protection in contract
-- [x] End-to-end execution on a local network, including negative cases (tampered payload/signature, wrong feed/decimals/operator set, stale round, missing and poisoned capsule)
-- [x] Gate-count measurements
-- [ ] Testnet deployment
-- [ ] Operator key rotation
-- [x] Complete negative suite in Noir for the verifier library
-
-## Measured cost
-
-Gate counts of the private part of one consume transaction (local network, Aztec 6.0.0, `npm run profile`). Gate counts are not proving time.
-
-| Step | Capsule path | Args path |
+| Field | Type | Meaning |
 |---|---|---|
-| `Main:verify_and_consume*` (oracle verification) | 17,072 | 18,110 |
-| Account entrypoint | 15,777 | 15,777 |
-| Protocol kernels (init, reset/tail, hiding) | 201,884 | 201,884 |
-| **Total** | **234,733** | **235,771** |
+| `version` | `u8` | Protocol version (`1`) |
+| `feed_id` | BN254 `Field` | Identifier derived from the exact feed name |
+| `value` | `u128` | Fixed-point value (`price × 10^decimals`) |
+| `decimals` | `u8` | Fixed-point precision |
+| `observed_at` | `u64` | Time of the underlying observation (Unix seconds) |
+| `issued_at` | `u64` | Time the attestation was issued |
+| `valid_until` | `u64` | Expiration time |
+| `round_id` | `u64` | Round identifier |
+| `source_count` | `u8` | Number of accepted sources |
+| `spread_bps` | `u32` | Aggregation spread in basis points |
+| `operator_set_id` | `u32` | Identifier of the trusted operator set |
 
-The verification itself adds roughly 17k gates to a transaction whose fixed protocol cost is about 200k. In isolation the digest and signature check cost about 4,540 gates; the rest is contract overhead (config reads, capsule deserialization, enqueuing the public check). Proving time and fees are not measured yet.
+The payload begins with a 16-byte domain marker (`VDI-ATTEST-V1` plus zero padding). Integers are fixed-width, big-endian, and have no padding or length prefixes.
 
-## Roadmap
+### Digest and signature
 
-### Phase 1 - Cryptographic foundation
+```text
+107-byte canonical payload
+        |
+        v
+split into four 31-byte chunks (Pack31)
+        |
+        v
+Poseidon2 hash over BN254
+        |
+        v
+Schnorr signature over Grumpkin
+```
 
-- [x] Define Attestation v1.
-- [x] Implement canonical encoding in Go.
-- [x] Implement Poseidon2 digest.
-- [x] Implement Schnorr signing.
-- [x] Cross-check Go signatures against Noir.
-- [x] Complete Noir verifier.
+The signature is over the digest of the canonical binary payload—not over a JSON string. The reference scheme follows `noir-lang/poseidon` v0.4.0 and `noir-lang/schnorr` v0.4.0. See the protocol specification for the exact domain separator, field ordering, encoding, and signature equations.
 
-### Phase 2 - Oracle infrastructure
+### Feed IDs and fixed-point values
 
-- [x] Go oracle foundation.
-- [x] Multiple independent price sources.
-- [x] Aggregation and outlier filtering.
-- [x] REST API for signed attestations.
-- [x] Robust feed validation and freshness handling.
+Feed names are exact and case-sensitive. The configured names include values such as `BTC/USD` and `ETH/USD`; the API accepts hyphenated URL forms such as `BTC-USD`. Values are encoded as unsigned fixed-point integers using the feed's configured decimals.
 
-### Phase 3 - Aztec integration
+Do not independently recreate payload bytes or hashes in an application. Use the protocol implementation and shared test vectors.
 
-- [x] TypeScript client.
-- [x] Capsule creation and delivery.
-- [x] Noir verification library integration.
-- [x] Price consumer contract.
-- [x] Local network end-to-end demo.
-- [ ] Testnet deployment.
+## Go Oracle
 
-### Phase 4 - Security and decentralization
+The Go implementation is under `oracle/`.
 
-- [ ] Complete negative test suite.
-- [x] Gate-count measurements.
-- [ ] Proving time and fee measurements on testnet.
-- [ ] Hardened signing implementation.
-- [ ] Operator key rotation.
-- [ ] Multiple independent operators.
-- [ ] 3-of-5 signature quorum.
+### Responsibilities
 
-Future possibilities include L1-to-L2 delivery for public contracts and zkTLS-based data verification.
+- Data-provider adapters (currently including CoinGecko, CoinMarketCap, and Bybit).
+- Collection and aggregation of observations.
+- Feed configuration and validation.
+- Canonical payload construction.
+- Grumpkin Schnorr signing and attestation handling.
+- SQLite-backed persistence.
+- HTTP API for feeds and attestations.
+- Multi-operator node, quorum protocol, and a Go client that can verify quorum certificates.
 
-## Limitations
+The current feed configuration is defined in `oracle/internal/config/feeds.go`. The exact providers and feed set can change with configuration and implementation.
 
-- **Single operator:** The initial architecture relies on one trusted signer.
-- **Two feeds:** BTC/USD and ETH/USD are supported; adding a feed is a config entry.
-- **USDT quotes:** Bybit prices are quoted in USDT, so a USDT depeg can skew that source.
-- **Private execution:** Capsules are attached to a transaction and consumed in the user's PXE. They are not a general-purpose public data delivery mechanism.
-- **Shared price, not one-shot:** The same round can be consumed repeatedly while it is fresh. One-shot actions need their own state in the consumer.
-- **Single operator key per deployment:** The key is fixed at deploy time; there is no rotation yet.
-- **Args path:** `verify_and_consume` (attestation as arguments) is kept for the transition period and may be removed.
-- **External source trust:** Signatures authenticate the operator, not the underlying market data.
-- **Signature implementation:** The current Go reference signer is not constant-time and is not production-ready.
-- **No audit:** The protocol and implementation have not undergone an independent security audit.
+### Toolchain
 
-### Run the oracle
+Pinned versions in `versions.md`:
 
-Create `oracle/.env` (never commit it) with `COINGECKO_API`, `COINMARKETCAP_API` and `VDI_OPERATOR_SK`. Optional: `VDI_TICK` (default 5m), `VDI_DB`, `VDI_ADDR` (default `:1234`).
+| Tool | Version |
+|---|---|
+| Aztec | `v6.0.0` |
+| Go | `v1.27.5` |
+| Node.js | `v24.15.0` |
+
+The Go module is `github.com/QwaQ-dev/vdi_aztec`.
+
+### Run the Go tests
 
 ```bash
 cd oracle
-go run ./cmd/reporter     # collect → aggregate → sign → store every VDI_TICK (-once for a single pass)
-go run ./cmd/api          # REST API: /health, /v1/feeds, /v1/attestations/{feed}/latest
+go test ./...
 ```
 
-### Compile and test the contract
+### Run the local simulated quorum devnet
+
+The devnet runs five operator instances in one process with separate keys and local databases, and uses simulated observations (no external provider API keys required):
 
 ```bash
-cd contracts/vdi_consumer
+cd oracle
+go run ./cmd/vdi-devnet -tick 5s
+```
+
+Test availability behaviour:
+
+```bash
+# Two operators are unavailable; a 3-of-5 certificate can still be formed.
+go run ./cmd/vdi-devnet -tick 5s -down 2,3
+
+# Three operators are unavailable; quorum cannot be reached.
+go run ./cmd/vdi-devnet -tick 5s -down 2,3,4
+```
+
+The command prints local endpoints. For the default base port, an example query is:
+
+```bash
+curl http://localhost:18081/v1/attestations/BTC/USD/latest
+curl http://localhost:18081/v1/status
+```
+
+### Run a single operator node
+
+`vdi-node` runs one operator instance. Every operator must have its own signing key, database, identity, and endpoint.
+
+```bash
+cd oracle
+
+go run ./cmd/genkey
+# Store the private key securely as VDI_OPERATOR_SK.
+# Register the corresponding public key in the operator-set file.
+
+VDI_OPERATOR_SK=0x... go run ./cmd/vdi-node \
+  -id 1 \
+  -set operator_set.json \
+  -listen :8081 \
+  -public :8080 \
+  -db node1.db \
+  -tick 5m \
+  -ttl 20m
+```
+
+The exact flags and defaults are defined in `oracle/cmd/vdi-node/main.go`. Never share an operator database or private key between nodes. Do not commit `.env` files, private keys, or production operator configuration to source control.
+
+### Docker
+
+Single-operator reporter/API deployment:
+
+```bash
+# Configure oracle/.env with the required provider settings first.
+docker compose up --build
+```
+
+The API is exposed on port `1234` by the supplied compose file:
+
+```bash
+curl http://localhost:1234/health
+curl http://localhost:1234/v1/feeds
+```
+
+Local five-container quorum setup (development/testing only):
+
+```bash
+./quorum-init.sh
+docker compose -f docker-compose.quorum.yml up --build -d
+```
+
+The compose file maps public node APIs to localhost ports `18081` through `18085`. Running all five containers on one host is useful for integration testing but does not provide independent infrastructure or operator administration.
+
+## HTTP API
+
+### Single-operator API
+
+The Go API exposes:
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/health` | Health check |
+| `GET` | `/v1/feeds` | List configured feeds |
+| `GET` | `/v1/feeds/{feed}` | Feed metadata / current snapshot |
+| `GET` | `/v1/attestations/{feed}/latest` | Latest signed attestation |
+| `GET` | `/v1/attestations/{feed}/{round}` | Attestation for a specific round |
+
+### Quorum node public API
+
+The quorum node exposes the feed and attestation routes plus:
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/v1/operator-set` | Operator-set metadata |
+| `GET` | `/v1/status` | Node and quorum status |
+
+The quorum API response may include a `signatures` array and legacy single-signature fields for compatibility. A consumer must verify the actual signatures against an operator set obtained from a source it trusts. Informational fields such as `threshold` or `collected` are not proof of quorum.
+
+Refer to `oracle/internal/api/server.go` and `oracle/internal/node/publicapi.go` for the implemented routes and response structures.
+
+## Noir verifier and Aztec consumer
+
+The contract code is under `contracts/`.
+
+- `vdi_verifier` is a reusable Noir library. It validates the canonical payload and Grumpkin Schnorr signature for the single-signer path. It also contains a quorum verifier for three distinct signers from a fixed five-key set.
+- `vdi_consumer` is the reference Aztec consumer. It currently uses the single-signer verifier and a 111-Field capsule.
+
+The single-signer capsule is scoped to the consumer contract and caller. It contains the 107 payload bytes (one byte per Field) followed by four 128-bit limbs representing the Schnorr signature scalars. The contract loads the capsule and verifies its contents; capsule data is not trusted merely because it was supplied by the client.
+
+See [`contracts/README.md`](contracts/README.md) for the contract-level documentation.
+
+### Build and test
+
+Run the commands from the relevant package directories using the pinned Aztec/Noir toolchain:
+
+```bash
+cd contracts/vdi_verifier
+nargo test
+
+cd ../vdi_consumer
 aztec compile
 aztec test
 ```
 
-### SDK, tests, demo
+Depending on the installed Aztec CLI version and workspace layout, use the repository's Aztec tooling to compile/test the consumer package. The verifier library's Noir tests cover protocol vectors and negative verification cases.
+
+## TypeScript SDK
+
+The SDK lives in `client/typescript/`. Its package metadata currently names the package `@vdi_aztec/sdk` at version `0.1.0`.
+
+It provides:
+
+- `VDIClient` for the HTTP API.
+- Payload decoding and client-side preflight checks.
+- Attestation types and stable `VDIError` codes.
+- Helpers to serialize the single-signer attestation into the 111-Field capsule.
+- Helpers to construct the reference consumer interaction.
+
+The SDK's checks are convenience checks, not a replacement for Noir verification. In particular, `checkAttestation` does not verify the Poseidon2 digest or Schnorr signature.
+
+See [`client/typescript/README.md`](client/typescript/README.md).
+
+### Build and test
 
 ```bash
 cd client/typescript
 npm install
-npm run codegen           # regenerate contract bindings after recompiling
+npm run typecheck
 npm test
-npm run test:e2e          # needs the local network and the oracle API
-npm run profile           # gate counts, capsule path vs args path
+npm run build
 ```
 
-The e2e tests default to a development operator key; override it with `VDI_PUBKEY_X` / `VDI_PUBKEY_Y`. On a local network the block timestamp can differ from wall-clock time, so the `max_age` e2e case may not trigger there; freshness boundaries are covered by the Noir tests.
+Other scripts:
 
-### Use it from a client
-
-```ts
-import { VDIClient, checkAttestation, createCapsuleConsumeInteraction } from "@vdi-oracle/sdk";
-import { buildAttestationCapsule } from "@vdi-oracle/sdk/capsule";
-
-const att = await client.getLatest("BTC/USD");
-checkAttestation(att, { maxAgeSeconds: 600 });
-
-const capsule = buildAttestationCapsule(consumer.address, account.address, att);
-const interaction = createCapsuleConsumeInteraction(consumer, capsule);
-
-const { result } = await interaction.simulate({ from: account.address }); // verified price, private
-await interaction.send({ from: account.address });
+```bash
+npm run codegen   # refresh generated bindings after recompiling the consumer
+npm run test:e2e  # requires a local Aztec network and VDI API
+npm run demo      # requires the local Aztec environment and API
+npm run profile   # inspect gate counts for the reference flow
 ```
 
-Fetch a fresh attestation before each transaction: the oracle publishes every `VDI_TICK`, and a stale attestation is rejected by the contract.
+## Quorum: current implementation and boundaries
 
-### Use it from your own contract
+The current off-chain quorum implementation uses five operators and a threshold of three. Operators independently collect observations, exchange signed reports, and sign the same canonical attestation payload. A certificate is assembled when at least three distinct operator signatures are available.
 
-A consumer stores the operator public key, `feed_id`, `decimals`, `operator_set_id` and `max_age` as public immutables, loads the capsule, calls `vdi_verifier::verify_attestation`, and enqueues a public check for freshness and rollback protection. `contracts/vdi_consumer` is the reference implementation.
+The Noir verifier library contains a corresponding 3-of-5 verification function. The current Aztec consumer and TypeScript SDK, however, still implement the single-signer capsule path. The quorum verifier has not yet been wired into a quorum consumer contract and SDK flow.
 
-### Trusted operator key
+Important limitations:
 
-A deployment is only as trustworthy as the key it was deployed with. Verify it against the contract's configuration:
+- 3-of-5 can tolerate up to two unavailable operators while still reaching a quorum, assuming the remaining operators participate.
+- It is **not** a Byzantine-fault-tolerant guarantee: the current 3-of-5 safety model can be broken by one Byzantine operator that signs conflicting payloads for the same round.
+- A quorum does not prove source truth or source independence.
+- Five processes on one machine are not five independently operated infrastructure providers.
+- Operator-set lifecycle, key rotation/revocation, and deployment procedures require further work.
+- The supplied architecture draft discusses 4-of-5 as a possible stronger-safety direction. The current implementation and `QUORUM.md` use 3-of-5; changing the threshold on-chain requires a compatible verifier/circuit and consumer deployment.
 
-| Network | `operator_set_id` | Public key (x, y) |
+For current implementation details, see [`QUORUM.md`](QUORUM.md). For the proposed distributed design and unresolved questions, see the separate architecture document supplied with the project.
+
+## Security model and limitations
+
+| Concern | Current mechanism | Limitation |
 |---|---|---|
-| Testnet | TBD | TBD |
+| Payload tampering | Canonical payload digest and Schnorr verification | Depends on correct implementation and trusted key configuration |
+| Wrong feed / precision / operator set | Values are included in the signed payload and checked by the verifier/consumer | Application must configure expected values correctly |
+| Expired / stale data | `valid_until` and configured `max_age` checks | Depends on clock/block-time assumptions and feed policy |
+| Older round | Consumer tracks last accepted round per feed | The current rule permits reuse of the same round; it rejects a lower round |
+| Capsule tampering | Contract verifies capsule contents | Capsule is transport, not a trust boundary |
+| Operator compromise | Operator-set trust and quorum signatures | Current single-signer consumer trusts one operator key; 3-of-5 has the stated Byzantine limitation |
+| Source manipulation | Provider validation, aggregation, operator observation checks | Signatures do not prove upstream data is true |
+| Key management | Local operator keys and contract configuration | Automated rotation/revocation is not implemented |
 
-## Repository Structure
+Additional limitations:
 
-```text
-vdi_aztec/
-├── spec/          # Attestation protocol and shared test vectors
-├── oracle/        # Go oracle, aggregation and signing
-├── contracts/     # Noir verification library and Aztec contracts
-└── client/        # TypeScript client and capsule integration
-```
+- The reference Go signer is not documented as constant-time and is intended for the experimental implementation.
+- The project has not undergone an independent security audit.
+- The reference integration is not production-ready.
+- Capsules are a private-execution delivery mechanism, not a general public-data transport.
+- L1-to-L2 delivery and zkTLS integrations are future directions, not part of the current end-to-end reference flow.
 
-## Feedback
+## Development roadmap
 
-I'm exploring whether verifiable external data infrastructure is useful for Aztec applications.
+The implementation work naturally separates into:
 
-If you're building on Aztec and need external data in private contracts, I'd be interested in hearing about your use case.
+1. Keep the single-signer protocol and cross-language test vectors stable.
+2. Harden and test the five-node quorum protocol and operator configuration.
+3. Complete the quorum capsule specification and its Go/TypeScript/Noir golden vectors.
+4. Integrate the quorum verifier into a dedicated Aztec consumer contract.
+5. Add quorum-aware TypeScript SDK APIs and end-to-end tests.
+6. Deploy independent operators and validate testnet behaviour, costs, and operational recovery.
+7. Design operator-set lifecycle and key rotation.
+8. Evaluate additional data sources and optional zkTLS/L1-to-L2 paths.
 
-- X: [@q_qwaq](https://x.com/q_qwaq)
+The supplied 3-of-5 testnet roadmap is a plan, not evidence that those milestones are complete. The separate distributed architecture draft proposes 4-of-5 as a candidate; the code currently implements 3-of-5.
+
+## Repository hygiene
+
+Before publishing or deploying:
+
+- Keep `.env`, API credentials, operator private keys, local databases, and generated deployment secrets out of Git.
+- Use distinct keys and databases for independent operators.
+- Pin compatible Aztec, Noir, Barretenberg, Go, and Node versions.
+- Regenerate contract bindings after contract changes and keep generated artifacts in sync.
+- Run the Go, Noir, TypeScript, and end-to-end test suites in the intended toolchain.
+- Treat all protocol changes as cross-language changes: update the specification, Go implementation, TypeScript representation, Noir implementation, and shared test vectors together.
 
 ## License
 
-MIT
+See [`LICENSE`](LICENSE).
