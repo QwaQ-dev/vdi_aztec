@@ -11,7 +11,7 @@ const cap = (s = '') => s.charAt(0).toUpperCase() + s.slice(1);
 // Tailwind resets all default styles, so every markdown element is styled here.
 const el = (Tag, className) => ({ node, ...props }) => <Tag className={className} {...props} />;
 const MD = {
-  h2: el('h2', 'font-sora phi-text-h3 font-bold pt-[1rem]'),
+  h2: el('h2', 'font-sora phi-text-h2 font-bold pt-[1rem]'),
   h3: el('h3', 'font-sora phi-text-lead font-bold'),
   p: el('p', 'phi-text-body text-[#F4F0E9]/70'),
   ul: el('ul', 'list-disc pl-[1.618rem] space-y-[0.382rem] text-[#F4F0E9]/70'),
@@ -80,7 +80,7 @@ export function DocsPage({ initialSlug = 'introduction/overview' }) {
                 onClick={() => toggleSection(group.section)}
                 className="w-full flex items-center justify-between px-[0.618rem] py-[0.382rem] phi-text-micro uppercase tracking-wider font-semibold text-[#F4F0E9]/55 hover:text-[#F4F0E9]"
               >
-                <span>{group.section}</span>
+                <span className='phi-text-body'>{group.section}</span>
                 {openSections[group.section] ? (
                   <ChevronDown className="w-3.5 h-3.5" />
                 ) : (
@@ -102,7 +102,7 @@ export function DocsPage({ initialSlug = 'introduction/overview' }) {
                             : 'text-[#F4F0E9]/65 hover:text-[#F4F0E9] hover:bg-white/5'
                         }`}
                       >
-                        <span className="truncate">{p.title}</span>
+                        <span className="truncate phi-text-sm">{p.title}</span>
                         <span
                           className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                             cap(p.status) === 'Implemented'

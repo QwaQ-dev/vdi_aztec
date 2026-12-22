@@ -94,29 +94,6 @@ export default function App() {
       className="min-h-screen bg-[#151515] text-[#F4F0E9] flex flex-col selection:bg-[#D6A66A]/30 selection:text-[#F4F0E9]"
       style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
     >
-      {/* Persistent Amber Notice Banner */}
-      <div className="bg-[#292929] border-b border-[#D6A66A]/30 px-[1rem] py-[0.382rem]">
-        <div className="phi-container mx-auto flex flex-wrap items-center justify-between gap-[0.618rem] phi-text-sm">
-          <div className="flex items-center gap-[0.618rem] text-[#D6A66A] font-medium">
-            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-            <span>
-              {data.live
-                ? 'LIVE · Measured from the operators and verified against the operator set — VDI is an experimental, unaudited proof of concept.'
-                : `DEMO DATA · ${
-                    data.error ? 'Explorer API unreachable (' + data.error + ')' : 'Awaiting live telemetry'
-                  } — VDI is an experimental, unaudited proof of concept.`}
-            </span>
-          </div>
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="text-[#F4F0E9]/60 hover:text-[#D6A66A] transition-colors font-mono hidden sm:inline-flex items-center gap-1"
-          >
-            QwaQ-dev/vdi_aztec <ExternalLink className="w-3 h-3" />
-          </a>
-        </div>
-      </div>
 
       {/* Sticky Header */}
       <header className="sticky top-0 z-40 bg-[#151515]/92 backdrop-blur-md border-b border-white/10">
