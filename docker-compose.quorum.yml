@@ -11,39 +11,48 @@ services:
     <<: *node
     build: ./oracle
     env_file: [./oracle/.env, ./quorum/node1.env]
-    command: ["vdi-node", "-id", "1", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-public", ":8080", "-db", "/data/node.db", "-tick", "10m", "-ttl", "40m"]
+    command: ["vdi-node", "-id", "1", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-db", "/data/node.db", "-tick", "1m", "-ttl", "40m"]
     volumes: ["node1-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
-    ports: ["127.0.0.1:18081:8080"]
+    ports: ["127.0.0.1:18081:8081"]
 
   node2:
     <<: *node
     env_file: [./oracle/.env, ./quorum/node2.env]
-    command: ["vdi-node", "-id", "2", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-public", ":8080", "-db", "/data/node.db", "-tick", "10m", "-ttl", "40m"]
+    command: ["vdi-node", "-id", "2", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-db", "/data/node.db", "-tick", "1m", "-ttl", "40m"]
     volumes: ["node2-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
-    ports: ["127.0.0.1:18082:8080"]
+    ports: ["127.0.0.1:18082:8081"]
 
   node3:
     <<: *node
     env_file: [./oracle/.env, ./quorum/node3.env]
-    command: ["vdi-node", "-id", "3", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-public", ":8080", "-db", "/data/node.db", "-tick", "10m", "-ttl", "40m"]
+    command: ["vdi-node", "-id", "3", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-db", "/data/node.db", "-tick", "1m", "-ttl", "40m"]
     volumes: ["node3-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
-    ports: ["127.0.0.1:18083:8080"]
+    ports: ["127.0.0.1:18083:8081"]
 
   node4:
     <<: *node
     env_file: [./oracle/.env, ./quorum/node4.env]
-    command: ["vdi-node", "-id", "4", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-public", ":8080", "-db", "/data/node.db", "-tick", "10m", "-ttl", "40m"]
+    command: ["vdi-node", "-id", "4", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-db", "/data/node.db", "-tick", "1m", "-ttl", "40m"]
     volumes: ["node4-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
-    ports: ["127.0.0.1:18084:8080"]
+    ports: ["127.0.0.1:18084:8081"]
 
   node5:
     <<: *node
     env_file: [./oracle/.env, ./quorum/node5.env]
-    command: ["vdi-node", "-id", "5", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-public", ":8080", "-db", "/data/node.db", "-tick", "10m", "-ttl", "40m"]
+    command: ["vdi-node", "-id", "5", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-db", "/data/node.db", "-tick", "1m", "-ttl", "40m"]
     volumes: ["node5-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
-    ports: ["127.0.0.1:18085:8080"]
+    ports: ["127.0.0.1:18085:8081"]
+
+  explorer:
+    build: { context: ., dockerfile: Dockerfile.explorer }
+    command: ["backend", "-operator-set", "/etc/vdi/operator_set.json", "-listen", ":8080", "-db", "/data/explorer.db", "-tick", "1m", "-static", "/web"]
+    volumes: ["explorer-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [node1, node2, node3, node4, node5]
+    restart: unless-stopped
 
 volumes:
+  explorer-data:
   node1-data:
   node2-data:
   node3-data:
