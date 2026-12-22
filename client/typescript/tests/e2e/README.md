@@ -45,3 +45,7 @@ getters, so recompile and regenerate the bindings first:
 npm run codegen
 npm run test:e2e
 ```
+
+## Scope
+
+This scenario covers the single-signature path. The 3-of-5 quorum works off-chain but is not covered here; see `QUORUM.md`.

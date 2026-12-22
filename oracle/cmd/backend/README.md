@@ -1,11 +1,13 @@
 # VDI Explorer backend
 
+Part of the working 3-of-5 quorum. Run the commands below from `oracle/`.
+
 Polls the operators' public APIs, **verifies every certificate against the operator set**, stores the
 verified history in SQLite, and serves `/api/v1/*` for the Explorer UI.
 
 ```bash
-go run ./website/backend -operator-set operator_set.json -listen :8090 -db explorer.db
-go test ./website/backend/explorer
+go run ./cmd/backend -operator-set operator_set.json -listen :8090 -db explorer.db
+go test ./internal/explorer
 ```
 
 | Flag | Default | |
@@ -18,6 +20,7 @@ go test ./website/backend/explorer
 | `-tick` | `5m` | slot length, until an operator reports its own |
 | `-cors-origin` | `*` | set to the site's origin in production |
 | `-retention` | `720h` | how long certificates are kept |
+| `-static` | empty | directory with the built frontend (empty = API only) |
 
 ## API
 

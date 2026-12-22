@@ -7,7 +7,7 @@ import { REPO_URL } from '../constants/protocol';
 // ---------------------------------------------------------------------------
 export function AboutPage({ navigate }) {
   const limitations = [
-    'Single operator: current PoC relies on one trusted operator key (3-of-5 quorum is planned).',
+    'Quorum on Aztec: the 3-of-5 quorum works off-chain and in the Noir library; the reference consumer and TypeScript SDK still verify one signature.',
     'Limited feed set: BTC/USD and ETH/USD in initial implementation.',
     'Consumer configuration: feed and operator key are set at deployment time.',
     'Key rotation: complete rotation and operator-set registry remain future work.',
@@ -25,7 +25,7 @@ export function AboutPage({ navigate }) {
     ['Phase 3', 'Aztec integration (TS SDK, Capsule, Consumer Contract, E2E flow, gate profiling)'],
     ['Phase 4', 'Developer experience (Docs hub, stable schemas, payload decoder, examples)'],
     ['Phase 5', 'Operational hardening (constant-time signer/HSM, key rotation, monitoring, audit)'],
-    ['Phase 6', 'Distributed operators (5 independent nodes, 3-of-5 quorum, leader coordination)'],
+    ['Phase 6', 'Distributed operators (3-of-5 quorum working; next: quorum consumer, SDK support, independent hosting)'],
   ];
 
   return (

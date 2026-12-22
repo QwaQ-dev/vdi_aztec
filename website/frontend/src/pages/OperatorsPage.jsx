@@ -13,7 +13,7 @@ export function OperatorsPage({ navigate, data }) {
         <p className="phi-text-body text-[#F4F0E9]/65 max-w-2xl">
           {data.live && data.overview
             ? `${data.overview.quorumModel} quorum: ${data.overview.configuredOperators} independent operators observe prices on their own and sign the same canonical payload. Every status below is measured; what the Explorer cannot observe is Unknown.`
-            : 'Current implementation runs a single trusted operator PoC. The planned target is 5 independent operators with a 3-of-5 quorum threshold.'}
+            : 'The 3-of-5 quorum is working: five operators sign the same payload. Live telemetry is not connected, so statuses below are Unknown.'}
         </p>
       </div>
 
@@ -26,10 +26,10 @@ export function OperatorsPage({ navigate, data }) {
               ['Quorum Threshold', data.overview.quorumModel],
             ]
           : [
-              ['Configured', '1 PoC / 5 planned'],
+              ['Configured', '5 operators'],
               ['Reachable', 'Unknown'],
               ['Recent Signatures', 'Unknown'],
-              ['Quorum Threshold', '1-of-1 PoC (3-of-5 planned)'],
+              ['Quorum Threshold', '3-of-5'],
             ]
         ).map(([label, val]) => (
           <div key={label} className="rounded-lg border border-white/10 bg-[#292929]/70 p-[1rem]">

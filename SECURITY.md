@@ -12,6 +12,6 @@ Attestation encoding and signing (`oracle/`), Noir verification (`contracts/vdi_
 
 ## Known limitations
 
-- Single trusted operator key, no rotation.
+- The reference Aztec consumer trusts a single operator key (the off-chain 3-of-5 quorum is not wired into it). No key rotation.
 - The development operator key used in local tests is a public Aztec sandbox key. Never deploy a contract configured with it to a shared network.
 - The Go reference signer is not constant-time.

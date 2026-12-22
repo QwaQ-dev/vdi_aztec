@@ -120,9 +120,9 @@ go run ./cmd/genquorum > spec/quorum_vector.json # deterministic TEST vector the
 
 * Only **3-of-5** sets verify on chain (circuit constants). A 4-of-5 set works off chain but is a new circuit on chain.
 * Operator index in the circuit = position in ascending operator-id order.
-* Capsule: 132 Fields, slot 2, layout in `contracts/vdi_consumer_quorum/.../capsule.nr`;
+* A quorum consumer contract is not in this repository yet. Planned capsule: 132 Fields, slot 2;
   `quorum.CapsuleFields` / `vdiclient.Attestation.CapsuleFields(set)` produce it.
 * Set keys must be pairwise distinct (`NewSet` refuses duplicates): the circuit counts indices,
   so one key under two indices would count as two signers.
-* Measured: consumer function 18 160 gates (1 signature) -> 19 024 (3 of 5), `bb gates --scheme chonk`.
-* The commitment is immutable in the reference consumer; rotating operators = new consumer / new set id.
+* Earlier prototype measurement: consumer function 18 160 gates (1 signature) -> 19 024 (3 of 5), `bb gates --scheme chonk`.
+* A quorum consumer should keep the commitment immutable; rotating operators = new consumer / new set id.

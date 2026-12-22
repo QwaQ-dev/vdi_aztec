@@ -25,3 +25,7 @@ After recompiling, regenerate the bindings into the SDK. Adjust the output path 
 ```bash
 aztec codegen target -o ../../client/typescript/src/generated
 ```
+
+## Quorum status
+
+The 3-of-5 operator quorum is working off-chain (nodes, certificates, API, Explorer, Go client). This consumer is not part of it yet: it verifies **one** operator signature.

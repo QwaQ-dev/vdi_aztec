@@ -2,22 +2,25 @@
 
 ```
 website/
-  backend/    Go service behind the VDI Explorer (same Go module as the oracle: imports internal/quorum, pkg/vdiclient)
-  frontend/   the Explorer UI: your App.js wired to the backend (+ API client + tests)
+  frontend/   the Explorer UI: React UI (+ API client + tests)
 ```
+
+The backend lives in `../oracle/cmd/backend` (library: `../oracle/internal/explorer`). The 3-of-5 quorum is working.
 
 ## Run it locally (no internet, simulated prices)
 
 ```bash
 # 1. a complete 3-of-5 quorum: five operators, simulated prices
+cd oracle   # run steps 1 and 2 from here, in separate terminals
 go run ./cmd/vdi-devnet -tick 5s -dir /tmp/vdi            # writes /tmp/vdi/operator_set.json
 
 # 2. the Explorer backend, pointed at those operators
-go run ./website/backend -operator-set /tmp/vdi/operator_set.json -listen :8090 -poll 5s -tick 5s
+go run ./cmd/backend -operator-set /tmp/vdi/operator_set.json -listen :8090 -poll 5s -tick 5s
 
 # 3. the frontend
-cd website/frontend && cp .env.example .env     # VITE_API_URL=http://localhost:8090
-# copy src/App.js and src/api/vdiApi.js into your Vite project's src/, then: npm run dev
+cd website/frontend
+npm install
+VITE_API_URL=http://localhost:8090 npm run dev
 ```
 
 `go run ./cmd/vdi-devnet -down 2,3 ...` starts with two operators never up: the Explorer shows them

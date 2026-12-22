@@ -4,7 +4,7 @@ VDI (Verifiable Data Infrastructure) is an experimental infrastructure layer for
 
 The project combines a Go oracle/operator implementation, a versioned cryptographic attestation format, Noir verification, an Aztec consumer contract, and a TypeScript SDK.
 
-> **Project status:** experimental and unaudited. The single-operator path is implemented. A 3-of-5 operator quorum is implemented in the Go code and in the Noir verifier library, but it is not deployed as a complete Aztec consumer flow. The reference Aztec consumer and TypeScript SDK documented here are currently single-signer.
+> **Project status:** experimental and unaudited. The single-operator path is implemented. **The 3-of-5 operator quorum is working** off-chain (nodes, API, Explorer, Go client) and has a Noir verifier; it is not yet wired into an Aztec consumer. The reference Aztec consumer and TypeScript SDK documented here are currently single-signer.
 
 ## Why VDI?
 
@@ -74,6 +74,7 @@ The API, TypeScript client, and capsule are untrusted inputs. The security-criti
 | `spec/` | Attestation protocol specification and shared test vectors |
 | `contracts/vdi_verifier/` | Reusable Noir payload and signature verifier, including the 3-of-5 quorum verifier |
 | `contracts/vdi_consumer/` | Reference Aztec consumer contract for the single-signer capsule flow |
+| `website/` and `oracle/cmd/backend/` | VDI Explorer: web UI and the backend that verifies quorum certificates |
 | `client/typescript/` | TypeScript SDK for the single-signer API and capsule integration |
 | `QUORUM.md` | Current 3-of-5 quorum protocol notes and local run instructions |
 | `docker-compose.yml` | Single-operator API/reporter deployment |
@@ -328,6 +329,8 @@ npm run profile   # inspect gate counts for the reference flow
 ```
 
 ## Quorum: current implementation and boundaries
+
+**Status: working.** The 3-of-5 operator quorum is working off-chain (nodes, certificates, API, Explorer, Go client).
 
 The current off-chain quorum implementation uses five operators and a threshold of three. Operators independently collect observations, exchange signed reports, and sign the same canonical attestation payload. A certificate is assembled when at least three distinct operator signatures are available.
 

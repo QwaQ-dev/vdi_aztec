@@ -94,45 +94,6 @@ export default function App() {
       className="min-h-screen bg-[#151515] text-[#F4F0E9] flex flex-col selection:bg-[#D6A66A]/30 selection:text-[#F4F0E9]"
       style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
     >
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@600;700&display=swap');
-        :root {
-          --phi: 1.618;
-          --phi-inv: 0.618;
-          --phi-base: 1rem;            /* 16px */
-          --phi-space-1: 0.382rem;     /* ~6px */
-          --phi-space-2: 0.618rem;     /* ~10px */
-          --phi-space-3: 1rem;         /* 16px */
-          --phi-space-4: 1.618rem;     /* ~26px */
-          --phi-space-5: 2.618rem;     /* ~42px */
-          --phi-space-6: 4.236rem;     /* ~68px */
-          --phi-container: 78.625rem;  /* ~1258px (77.75rem * phi-ish golden container) */
-        }
-        .font-sora { font-family: 'Sora', system-ui, sans-serif; }
-        .font-inter { font-family: 'Inter', system-ui, sans-serif; }
-        .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
-        html { background-color: #151515; font-size: 16px; scroll-behavior: smooth; }
-
-        /* Golden Ratio Type Scale */
-        .phi-text-micro { font-size: 0.618rem; line-height: 1.4; }
-        .phi-text-sm    { font-size: 0.786rem; line-height: 1.5; }
-        .phi-text-body  { font-size: 1rem;     line-height: 1.618; }
-        .phi-text-lead  { font-size: 1.272rem; line-height: 1.55; }
-        .phi-text-h3    { font-size: 1.618rem; line-height: 1.28; }
-        .phi-text-h2    { font-size: 2.058rem; line-height: 1.2; }
-        .phi-text-hero  { font-size: clamp(2.25rem, 4.236vw, 4.236rem); line-height: 1.08; }
-
-        .phi-container { max-width: var(--phi-container); }
-
-        @media (min-width: 1024px) {
-          .phi-docs-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
-            gap: var(--phi-space-5);
-          }
-        }
-      `}</style>
-
       {/* Persistent Amber Notice Banner */}
       <div className="bg-[#292929] border-b border-[#D6A66A]/30 px-[1rem] py-[0.382rem]">
         <div className="phi-container mx-auto flex flex-wrap items-center justify-between gap-[0.618rem] phi-text-sm">
@@ -275,7 +236,7 @@ export default function App() {
           <AttestationDetailPage attestationId={route.id} navigate={navigate} data={data} />
         )}
         {route.page === 'developers' && <DevelopersPage />}
-        {route.page === 'docs' && <DocsPage initialSlug={route.id || 'intro/overview'} />}
+        {route.page === 'docs' && <DocsPage initialSlug={route.id || 'introduction/overview'} />}
         {route.page === 'about' && <AboutPage navigate={navigate} />}
       </main>
 

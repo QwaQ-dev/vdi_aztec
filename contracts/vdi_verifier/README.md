@@ -42,3 +42,7 @@ let attestation = verify_attestation(
 ```
 
 Then enqueue a public function for freshness and rollback checks, as `contracts/vdi_consumer` does.
+
+## 3-of-5 quorum
+
+`verify_quorum_attestation(...)` checks three distinct signatures from a committed set of five operators over one payload digest (`src/quorum.nr`). `operator_set_commitment(...)` computes the value a consumer should store. Freshness and replay checks remain the calling contract's job. The reference consumer does not call this verifier yet.

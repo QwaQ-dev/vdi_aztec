@@ -18,8 +18,8 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
       ]
     : [
     { label: 'Network Status', value: 'Unknown', sub: 'Demo data', badge: <StatusBadge status="Unknown" size="xs" /> },
-    { label: 'Active Operators', value: '1 / 1 PoC', sub: '5 planned total' },
-    { label: 'Quorum Model', value: 'Single-op', sub: '3-of-5 planned' },
+    { label: 'Active Operators', value: 'Unknown', sub: '5 in operator set' },
+    { label: 'Quorum Model', value: '3-of-5', sub: 'working quorum' },
     { label: 'Supported Feeds', value: '2', sub: 'BTC/USD, ETH/USD' },
     { label: 'Latest Attestation', value: '#42', sub: 'eth_usd_basic ref', mono: true },
     { label: 'Last Status Update', value: lastRefreshed === 'Awaiting telemetry' ? '—' : lastRefreshed.slice(11, 19), sub: lastRefreshed === 'Awaiting telemetry' ? 'Awaiting telemetry' : 'UTC (demo)', mono: true },
@@ -130,7 +130,7 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-sora phi-text-lead font-semibold text-[#F4F0E9]">
-              {data.live ? `Operators (${data.overview.quorumModel} quorum)` : 'Operator Slots (1 PoC + 4 Planned)'}
+              {data.live ? `Operators (${data.overview.quorumModel} quorum)` : 'Operators (3-of-5 quorum)'}
             </h2>
             <p className="phi-text-sm text-[#F4F0E9]/55 mt-[0.236rem]">
               Missing telemetry is shown as Unknown, never Healthy. Connectivity is distinct from signing and verification.

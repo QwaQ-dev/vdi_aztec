@@ -2,7 +2,7 @@
 
 This directory contains the Noir verification library and the reference Aztec consumer contract used by VDI (Verifiable Data Infrastructure).
 
-> **Status:** experimental and unaudited. The reference consumer currently implements the single-signer flow. The verifier library also contains a 3-of-5 quorum verifier, but the repository does not yet contain a quorum consumer contract wired to that verifier.
+> **Status:** experimental and unaudited. The reference consumer currently implements the single-signer flow. The 3-of-5 operator quorum is working off-chain (nodes, certificates, API, Explorer, Go client). The verifier library contains a 3-of-5 quorum verifier, but the repository does not yet contain a quorum consumer contract wired to that verifier.
 
 ## Packages
 

@@ -4,7 +4,7 @@ TypeScript SDK for integrating VDI (Verifiable Data Infrastructure) attestations
 
 The SDK retrieves signed attestations from a VDI HTTP API, validates their wire representation and freshness on the client, and prepares the reference single-signer capsule interaction for an Aztec contract.
 
-> **Status:** early development, experimental, and unaudited. The SDK currently supports the single-signer attestation and 111-Field capsule flow. It does not yet expose the 3-of-5 quorum consumer integration.
+> **Status:** early development, experimental, and unaudited. The SDK currently supports the single-signer attestation and 111-Field capsule flow. The 3-of-5 operator quorum is working off-chain (nodes, certificates, API, Explorer, Go client), but this SDK does not yet verify quorum certificates or build a quorum capsule.
 
 ## What the SDK does
 
