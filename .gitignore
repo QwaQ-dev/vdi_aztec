@@ -11,3 +11,9 @@ client/typescript/.npmrc
 *.db-*
 oracle/operator_set.json
 quorum/
+
+.altare/
+oracle/data/
+website/frontend/node_modules/
+website/frontend/dist/
+.env*

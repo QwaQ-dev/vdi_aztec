@@ -1,0 +1,91 @@
+// vdi-explorer-backend serves the data behind the VDI Explorer website: it polls the
+// operators' public APIs, verifies every certificate against the operator set, stores the
+// verified history, and answers /api/v1/*.
+//
+//	go run ./website/backend -operator-set operator_set.json -listen :8090
+//
+// It holds no secrets: only the public operator set. Every status it reports is measured;
+// what it cannot observe is "Unknown".
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/QwaQ-dev/vdi_aztec/internal/explorer"
+	"github.com/QwaQ-dev/vdi_aztec/internal/quorum"
+)
+
+func main() {
+	var (
+		setPath     = flag.String("operator-set", "operator_set.json", "operator set registry (public keys and URLs)")
+		listen      = flag.String("listen", ":8090", "address of the Explorer API")
+		dbPath      = flag.String("db", "explorer.db", "SQLite file for verified history and heartbeats")
+		pollEvery   = flag.Duration("poll", 10*time.Second, "how often operators are polled")
+		nodeTimeout = flag.Duration("node-timeout", 2*time.Second, "per-request timeout towards an operator")
+		tick        = flag.Duration("tick", 5*time.Minute, "slot length, used until an operator reports its own")
+		cors        = flag.String("cors-origin", "*", "allowed browser origin (set the site's origin in production)")
+		retention   = flag.Duration("retention", 30*24*time.Hour, "how long certificates are kept (0 = forever)")
+		static      = flag.String("static", "", "directory with the built frontend (empty = API only)")
+	)
+	flag.Parse()
+	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	die := func(msg string, err error) {
+		log.Error(msg, "err", err)
+		os.Exit(1)
+	}
+
+	set, err := quorum.LoadSet(*setPath)
+	if err != nil {
+		die("operator set", err)
+	}
+	st, err := explorer.OpenStore(*dbPath)
+	if err != nil {
+		die("database", err)
+	}
+	defer st.Close()
+	p, err := explorer.NewPoller(explorer.Config{
+		Set: set, Store: st, PollEvery: *pollEvery, NodeTimeout: *nodeTimeout, Tick: *tick,
+		Retention: *retention, Log: log,
+	})
+	if err != nil {
+		die("poller", err)
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	go p.Run(ctx)
+
+	handler := explorer.NewAPI(p, *cors)
+	if *static != "" {
+		mux := http.NewServeMux()
+		mux.Handle("/api/", handler)
+		mux.Handle("/v1/", handler)
+		mux.Handle("/health", handler)
+		mux.Handle("/", http.FileServer(http.Dir(*static)))
+		handler = mux
+	}
+
+	srv := &http.Server{
+		Addr: *listen, Handler: handler,
+		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second,
+		WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second,
+	}
+	go func() {
+		log.Info("explorer api listening", "addr", *listen, "operators", set.Size(), "threshold", set.Threshold, "set", set.ID)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			die("http server", err)
+		}
+	}()
+	<-ctx.Done()
+	shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	_ = srv.Shutdown(shutdown)
+}
