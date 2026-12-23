@@ -29,8 +29,9 @@ export function DevelopersPage() {
       <div className="space-y-[0.618rem]">
         <h1 className="font-sora phi-text-h2 font-bold text-[#F4F0E9]">Developer Portal</h1>
         <p className="phi-text-body text-[#F4F0E9]/65 max-w-2xl">
-          Go Oracle workflow, <span className="font-mono">@vdi-oracle/sdk</span> Capsule
-          integration, REST API contract, and interactive Attestation v1 utilities.
+          Go Oracle workflow, the npm package{' '}
+          <a href="https://www.npmjs.com/package/@vdi_aztec/sdk" target="_blank" rel="noreferrer" className="font-mono text-[#D6A66A] underline">@vdi_aztec/sdk</a>,
+          3-of-5 Aztec Capsule integration, REST API, and Attestation v1 utilities.
         </p>
       </div>
 
@@ -54,34 +55,21 @@ export function DevelopersPage() {
       {tab === 'quickstart' && (
         <div className="space-y-[1.618rem]">
           <CodeBlock
-            title="1. Start Go Oracle (reporter & api run separately)"
+            title="1. Install the 3-of-5 quorum SDK (0.2.0, after publication)"
             language="bash"
-            code={`cd oracle
-go run ./cmd/reporter        # collects, aggregates, signs & persists
-go run ./cmd/api             # serves read-only API on :1234
-curl http://localhost:1234/health`}
+            code={`npm install @vdi_aztec/sdk@^0.2.0\nnpm install @aztec-labs/aztec.js@^6.0.0`}
           />
           <CodeBlock
-            title="2. Install & Consume with @vdi-oracle/sdk"
+            title="2. Fetch and preflight an attestation"
             language="ts"
-            code={`import {
-  VDIClient,
-  checkAttestation,
-  createCapsuleConsumeInteraction,
-} from "@vdi-oracle/sdk";
-import { buildAttestationCapsule } from "@vdi-oracle/sdk/capsule";
-
-const client = new VDIClient({ endpoint: "http://localhost:1234" });
-const attestation = await client.getLatest("BTC/USD");
-
-checkAttestation(attestation, { maxAgeSeconds: 600 });
-
-const capsule = buildAttestationCapsule(consumer.address, account.address, attestation);
-const interaction = createCapsuleConsumeInteraction(consumer, capsule);
-
-const { result } = await interaction.simulate({ from: account.address });
-await interaction.send({ from: account.address });`}
+            code={`import { VDIClient, checkAttestation } from "@vdi_aztec/sdk";\n\nconst client = new VDIClient({\n  endpoint: "https://vdi-aztec.go.altare.global",\n  timeoutMs: 10_000,\n});\n\nconst attestation = await client.getLatest("BTC/USD");\nconst decoded = checkAttestation(attestation, {\n  maxAgeSeconds: 900,\n  expect: { operatorSetId: 100 },\n});\n\nconsole.log(decoded.value.toString(), decoded.decimals);\n// value is a fixed-point bigint; divide by 10^decimals for display.\n// This is preflight validation, not signature verification.`}
           />
+          <CodeBlock
+            title="3. Deliver the certificate to the Aztec consumer"
+            language="ts"
+            code={`import { createQuorumCapsuleConsumeInteraction } from "@vdi_aztec/sdk";\nimport type { QuorumOperatorSet } from "@vdi_aztec/sdk";\nimport { buildQuorumAttestationCapsule } from "@vdi_aztec/sdk/capsule";\nimport { VdiQuorumConsumerContract } from "@vdi_aztec/sdk/contract";\nimport operatorSetJson from "./operator_set.json" with { type: "json" };\nconst operatorSet = operatorSetJson as QuorumOperatorSet;\n\n// consumer is deployed; wallet, account and fee are initialized by your app.\nconst consumer = VdiQuorumConsumerContract.at(consumerAddress, wallet);\nconst capsule = buildQuorumAttestationCapsule(\n  consumer.address, account.address, attestation, operatorSet,\n);\nconst interaction = createQuorumCapsuleConsumeInteraction(consumer, capsule);\n\nconst { result: verifiedValue } = await interaction.simulate({\n  from: account.address, fee,\n});\nawait interaction.send({ from: account.address, fee });\nconsole.log(String(verifiedValue));\n\n// Pin operatorSet out-of-band. Never trust a set fetched from the attestation API.\n// Noir verifies the 3-of-5 signatures; the SDK does not.`}
+          />
+          <p className="phi-text-sm text-[#F4F0E9]/55">The repository is prepared for the 0.2.x quorum release. The currently published 0.1.0 package uses the legacy single-signer capsule; do not use it with the quorum consumer. Publish 0.2.0 before directing users to install it. See the SDK documentation for deployment parameters and the full end-to-end test.</p>
         </div>
       )}
 
@@ -103,9 +91,11 @@ await interaction.send({ from: account.address });`}
                 {[
                   ['GET /health', 'API process responsiveness (does not prove fresh signing)'],
                   ['GET /v1/feeds', 'List configured feeds (BTC/USD, ETH/USD)'],
-                  ['GET /v1/feeds/{id}', 'Lookup configuration for a specific feed'],
+                  ['GET /v1/feeds/{id}', 'Feed snapshot (operator nodes only)'],
                   ['GET /v1/attestations/{id}/latest', 'Latest stored signed attestation'],
                   ['GET /v1/attestations/{id}/{round}', 'Specific historical round for debugging'],
+                  ['GET /v1/operator-set', 'Public operator-set metadata; pin trusted keys independently'],
+                  ['GET /v1/status', 'Operator node and quorum status'],
                 ].map(([ep, desc]) => (
                   <tr key={ep}>
                     <td className="py-[0.786rem] px-[1rem] text-[#D6A66A] whitespace-nowrap">{ep}</td>

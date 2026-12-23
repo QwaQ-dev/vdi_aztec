@@ -1,32 +1,37 @@
-# website/
+# VDI website
 
-```
-website/
-  frontend/   the Explorer UI: React UI (+ API client + tests)
-```
+The website consists of the Explorer backend (`oracle/cmd/backend`) and the React frontend (`website/frontend`). The Explorer reads operator public APIs, verifies quorum certificates against its configured operator set, persists verified history, and serves the dashboard API. The frontend labels fallback content as demo data and never presents it as live telemetry.
 
-The backend lives in `../oracle/cmd/backend` (library: `../oracle/internal/explorer`). The 3-of-5 quorum is working.
+## Run locally with a simulated 3-of-5 quorum
 
-## Run it locally (no internet, simulated prices)
+Start the five-node simulated devnet (terminal 1):
 
 ```bash
-# 1. a complete 3-of-5 quorum: five operators, simulated prices
-cd oracle   # run steps 1 and 2 from here, in separate terminals
-go run ./cmd/vdi-devnet -tick 5s -dir /tmp/vdi            # writes /tmp/vdi/operator_set.json
+cd oracle
+go run ./cmd/vdi-devnet -tick 5s -dir /tmp/vdi
+```
 
-# 2. the Explorer backend, pointed at those operators
+Start the Explorer backend (terminal 2):
+
+```bash
+cd oracle
 go run ./cmd/backend -operator-set /tmp/vdi/operator_set.json -listen :8090 -poll 5s -tick 5s
+```
 
-# 3. the frontend
+Start the frontend (terminal 3):
+
+```bash
 cd website/frontend
 npm install
 VITE_API_URL=http://localhost:8090 npm run dev
 ```
 
-`go run ./cmd/vdi-devnet -down 2,3 ...` starts with two operators never up: the Explorer shows them
-Offline, everything they cannot answer Unknown, and the network Degraded.
+If two operators are unavailable, the network can still form a 3-of-5 certificate. If three are unavailable, quorum cannot be reached. The Explorer reports measured states; missing observations remain `Unknown` rather than being fabricated.
 
-## Real operators
+## Deploy with real operators
 
-Point `-operator-set` at the real `operator_set.json` (public keys + URLs of `vdi-node`'s public API).
-The Explorer needs only read access to those URLs. It holds no secrets.
+Point the backend `-operator-set` flag at the public operator-set JSON. It needs read access to operator public APIs and must not receive operator private keys. Configure `-cors-origin` to the deployed site's exact origin rather than `*`. Build the frontend with the deployed Explorer API URL in `VITE_API_URL`, or serve it from the same origin as the backend.
+
+## Developer documentation
+
+The site's **Developers** and **Docs → SDK** sections explain the `@vdi_aztec/sdk` npm package and how to retrieve, preflight, and deliver 3-of-5 attestations to an Aztec consumer. The 0.2.0 quorum release is prepared in this repository; npm publication is still pending. The canonical SDK reference is [`../client/typescript/README.md`](../client/typescript/README.md). The repository currently pins Aztec 6.0.0, whereas the current Testnet documentation lists 6.1.0; the testnet E2E compatibility gap is explicitly documented and must be resolved before claiming a current Testnet pass.

@@ -7,25 +7,25 @@ import { REPO_URL } from '../constants/protocol';
 // ---------------------------------------------------------------------------
 export function AboutPage({ navigate }) {
   const limitations = [
-    'Quorum on Aztec: the 3-of-5 quorum works off-chain and in the Noir library; the reference consumer and TypeScript SDK still verify one signature.',
+    'Quorum: 3-of-5 tolerates crashed operators, not Byzantine ones. Only 3-of-5 is supported on chain.',
     'Limited feed set: BTC/USD and ETH/USD in initial implementation.',
-    'Consumer configuration: feed and operator key are set at deployment time.',
+    'Consumer configuration: BTC/USD, ETH/USD and the operator set are fixed at deployment time.',
     'Key rotation: complete rotation and operator-set registry remain future work.',
     'External provider trust: Bybit quotes in USDT (depeg risk); signatures do not prove source honesty.',
     'Reference signer: Go signer is not constant-time (not hardened for production).',
     'No independent audit: project is unaudited and experimental.',
     'No chain_id: Attestation v1 does not bind a chain identifier in the payload.',
     'Private execution scope: Capsule flow targets transaction-scoped private execution.',
-    'Shared round semantics: same fresh round may be consumed multiple times unless app enforces one-shot state.',
+    'Round semantics: a fresh round can be reused; apps needing one-time use must track it themselves.',
   ];
 
   const roadmap = [
     ['Phase 1', 'Cryptographic foundation (Attestation v1, Poseidon2, Schnorr, Noir verifier, vectors)'],
     ['Phase 2', 'Oracle infrastructure (Go Oracle, CoinGecko/CMC/Bybit, outlier filter, SQLite, REST API)'],
-    ['Phase 3', 'Aztec integration (TS SDK, Capsule, Consumer Contract, E2E flow, gate profiling)'],
+    ['Phase 3', 'Aztec integration (quorum Capsule, consumer contract, TypeScript SDK, testnet E2E flow)'],
     ['Phase 4', 'Developer experience (Docs hub, stable schemas, payload decoder, examples)'],
     ['Phase 5', 'Operational hardening (constant-time signer/HSM, key rotation, monitoring, audit)'],
-    ['Phase 6', 'Distributed operators (3-of-5 quorum working; next: quorum consumer, SDK support, independent hosting)'],
+    ['Phase 6', 'Distributed operators (3-of-5 quorum and consumer implemented; SDK 0.2.0 release prepared; next: npm publication and independent hosting)'],
   ];
 
   return (
@@ -54,7 +54,7 @@ export function AboutPage({ navigate }) {
             <a href={REPO_URL} target="_blank" rel="noreferrer" className="underline font-mono">
               {REPO_URL}
             </a>{' '}
-            · License: MIT · Target: Aztec 6.0.0
+            · License: MIT · Target: Aztec 6.0.0 · SDK: 0.2.0 release pending
           </p>
         </div>
       </div>
@@ -92,6 +92,14 @@ export function AboutPage({ navigate }) {
           className="inline-flex items-center gap-[0.618rem] rounded-md bg-[#292929] border border-white/15 px-[1rem] py-[0.618rem] phi-text-sm font-medium text-[#F4F0E9] hover:border-[#D6A66A]/40"
         >
           <GitBranch className="w-4 h-4" /> QwaQ-dev/vdi_aztec
+        </a>
+        <a
+          href="https://www.npmjs.com/package/@vdi_aztec/sdk"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-[0.618rem] rounded-md border border-white/10 px-[1rem] py-[0.618rem] phi-text-sm font-medium text-[#F4F0E9]/75 hover:text-[#F4F0E9]"
+        >
+          npm SDK
         </a>
         <button
           type="button"

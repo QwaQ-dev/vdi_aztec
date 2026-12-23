@@ -19,7 +19,7 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
     : [
     { label: 'Network Status', value: 'Unknown', sub: 'Demo data', badge: <StatusBadge status="Unknown" size="xs" /> },
     { label: 'Active Operators', value: 'Unknown', sub: '5 in operator set' },
-    { label: 'Quorum Model', value: '3-of-5', sub: 'working quorum' },
+    { label: 'Quorum Model', value: '3-of-5', sub: 'quorum certificate' },
     { label: 'Supported Feeds', value: '2', sub: 'BTC/USD, ETH/USD' },
     { label: 'Latest Attestation', value: '#42', sub: 'eth_usd_basic ref', mono: true },
     { label: 'Last Status Update', value: lastRefreshed === 'Awaiting telemetry' ? '—' : lastRefreshed.slice(11, 19), sub: lastRefreshed === 'Awaiting telemetry' ? 'Awaiting telemetry' : 'UTC (demo)', mono: true },
@@ -40,14 +40,14 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
     },
     {
       num: '03',
-      title: 'Schnorr / Grumpkin Sign',
-      desc: 'Operator signs the BN254 digest using Schnorr over Grumpkin (s, e) and persists the round in SQLite for rollback safety.',
+      title: 'Build the 3-of-5 Certificate',
+      desc: 'Each operator signs the same Poseidon2 digest with Schnorr over Grumpkin. The quorum protocol collects three distinct signatures and persists anti-equivocation state per operator.',
       icon: KeyRound,
     },
     {
       num: '04',
       title: 'Capsule & Noir Verify',
-      desc: 'TypeScript SDK attaches an untrusted transaction-scoped Aztec Capsule; the Noir verifier checks signature, feed, and freshness.',
+      desc: 'The SDK attaches an untrusted 132-Field Capsule (slot 2). Noir verifies the operator-set commitment, three distinct signatures, feed, freshness, and round policy.',
       icon: ShieldCheck,
     },
   ];
@@ -67,7 +67,7 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
         <div className="relative z-10 max-w-2xl space-y-[1.618rem]">
           <div className="inline-flex items-center gap-[0.618rem] rounded-full border border-white/15 bg-[#151515]/70 backdrop-blur-sm px-[0.786rem] py-[0.236rem] phi-text-sm text-[#F4F0E9]/80">
             <span className="w-1.5 h-1.5 rounded-full bg-[#D6A66A]" />
-            <span>Attestation v1 (draft) · Aztec 6.0.0 · Noir</span>
+            <span>Attestation v1 · 3-of-5 Quorum · Aztec 6.0.0 · Noir</span>
           </div>
           <h1 className="font-sora phi-text-hero font-bold tracking-tight text-[#F4F0E9]">
             Verifiable data.
@@ -104,7 +104,7 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
             Network Summary
           </h2>
           <span className="phi-text-micro font-mono text-[#D6A66A] border border-[#D6A66A]/30 bg-[#D6A66A]/10 px-[0.618rem] py-[0.236rem] rounded">
-            {data.live ? 'LIVE · MEASURED' : 'DEMO DATA · PLANNED TARGETS'}
+            {data.live ? 'LIVE · MEASURED' : data.error ? 'DEMO DATA · API UNREACHABLE' : 'DEMO DATA · API NOT CONFIGURED'}
           </span>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-[1rem]">

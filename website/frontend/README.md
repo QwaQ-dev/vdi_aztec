@@ -1,41 +1,37 @@
 # VDI Explorer frontend
 
-* `src/App.jsx`: the UI.
-* `src/api/vdiApi.js`: backend client. Reads `VITE_API_URL` (`.env` defaults to `http://localhost:8080`).
+React frontend for the VDI Explorer. It includes the network dashboard, operator and feed views, attestation explorer, developer quick start, and documentation pages.
+
+## Run
 
 ```bash
 npm install
-npm run dev
+VITE_API_URL=http://localhost:8090 npm run dev
 npm run build
 ```
 
-Without `VITE_API_URL`, or when the backend cannot be reached, the app shows the **built-in demo data
-and says so** (the banner switches between `LIVE · ...` and `DEMO DATA · ...`; it never shows demo data as live).
+`VITE_API_URL` is the Explorer backend origin (for example `http://localhost:8090`). If it is unset or the backend cannot be reached, the frontend uses built-in fallback fixtures and clearly labels them `DEMO DATA`; it must not represent fallback values as live telemetry.
 
-## How data is loaded
+## Data flow
 
-* `FALLBACK_*` constants are used only offline.
-* `App` loads a snapshot (`overview, operators, feeds, first page of attestations`) on start and every 15 s; the header refresh button calls `overview?refresh=1`, which makes the backend poll the operators first.
-* Pages take a `data` prop instead of the constants. Cells that can be empty before the first attestation show `—`.
-* **Attestations are identified by `id` (`BTC-USD:6000123`)**, not by `roundId` (the same round exists for every feed). The route id, list key and detail lookup use it. The detail page also fetches by id, so deep links and old rounds work.
-* Attestations search is server-side (debounced) with "Load more" via `nextCursor`.
-* Attestation detail shows all quorum signatures; Operator detail shows real heartbeats (`telemetry`).
-* Demo wording that would be wrong when live (`DEMO DATA · PLANNED TARGETS`, "1 PoC + 4 Planned", "Demo Value") switches when live.
-* `decodeAttestationV1Payload` stays local, as before.
+- `src/api/vdiApi.js` calls `/api/v1/*` on the Explorer backend.
+- `src/App.jsx` loads a snapshot on startup and refreshes it every 15 seconds.
+- The refresh control requests a backend poll before loading the snapshot.
+- Pages receive live data through props; fallback fixtures are used only when the API is unavailable.
+- Attestations are identified by `feed:round` (for example `BTC-USD:6000123`), because round IDs are shared across feeds.
+- The backend verifies quorum certificates against its configured operator set before storing them.
 
-## Quorum status
+## Developer portal and docs
 
-The 3-of-5 quorum is working and the Docs, Overview, Operators and About pages say so. The Aztec consumer and TypeScript SDK still verify one signature.
+The Developers page includes the npm SDK install command, a client-side preflight example, and the Aztec Capsule integration path. The Docs section is organized by topic and covers the 107-byte protocol, Go oracle, SDK, Noir verifier, quorum consumer, security, and operations. Keep these pages synchronized with `client/typescript/README.md`, `QUORUM.md`, and the Go / Noir source whenever interfaces change.
 
 ## Tests
 
-`tests/` runs the real App in jsdom against a real backend (vitest + jsdom + @testing-library/react):
+The frontend test suite uses Vitest, jsdom and Testing Library:
 
 ```bash
-npm i -D vitest jsdom @testing-library/react@16 @testing-library/dom
-# vite.config: test: { environment: 'jsdom', globals: true, setupFiles: ['./tests/setup.js'] }
-VITE_API_URL=http://localhost:8090 npx vitest run tests/app.live.test.jsx       # backend + operators must be up
-VITE_API_URL=http://127.0.0.1:1    npx vitest run tests/app.fallback.test.jsx   # nothing listening
+npm test          # offline fallback-mode test; API port is intentionally unavailable
+npm run test:live # requires a running 3-of-5 network and Explorer backend
 ```
 
-Note: the test files still import `../src/App.js`; change the import to `../src/App.jsx` before running them.
+The live test expects real operator telemetry and verified quorum certificates. It must not be used against fallback fixtures.

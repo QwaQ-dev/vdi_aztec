@@ -258,6 +258,14 @@ export default function App() {
               >
                 Network Status
               </button>
+              <a
+                href="https://www.npmjs.com/package/@vdi_aztec/sdk"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[#D6A66A]"
+              >
+                npm SDK
+              </a>
             </div>
 
             <div className="md:text-right space-y-[0.382rem]">
@@ -265,7 +273,7 @@ export default function App() {
                 Not audited · Experimental · Not production-ready
               </p>
               <p className="phi-text-sm text-[#F4F0E9]/45">
-                Aztec 6.0.0 · Attestation v1 (draft) · MIT License
+                Aztec 6.0.0 · Attestation v1 · 3-of-5 Quorum · MIT License
               </p>
             </div>
           </div>
