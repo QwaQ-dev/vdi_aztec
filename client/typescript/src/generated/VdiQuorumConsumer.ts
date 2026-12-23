@@ -9,21 +9,21 @@ import { EthAddress } from '@aztec-labs/aztec.js/addresses';
 import { Fr, Point } from '@aztec-labs/aztec.js/fields';
 import { type PublicKey, PublicKeys } from '@aztec-labs/aztec.js/keys';
 import type { Wallet } from '@aztec-labs/aztec.js/wallet';
-import MainContractArtifactJson from './vdi_consumer_contract-Main.json' with { type: 'json' };
-export const MainContractArtifact = loadContractArtifact(MainContractArtifactJson as NoirCompiledContract);
+import VdiQuorumConsumerContractArtifactJson from './vdi_consumer_quorum_contract-VdiQuorumConsumer.json' with { type: 'json' };
+export const VdiQuorumConsumerContractArtifact = loadContractArtifact(VdiQuorumConsumerContractArtifactJson as NoirCompiledContract);
 
 
 
 /**
- * Type-safe interface for contract Main;
+ * Type-safe interface for contract VdiQuorumConsumer;
  */
-export class MainContract extends ContractBase {
+export class VdiQuorumConsumerContract extends ContractBase {
   
   private constructor(
     address: AztecAddress,
     wallet: Wallet,
   ) {
-    super(address, MainContractArtifact, wallet);
+    super(address, VdiQuorumConsumerContractArtifact, wallet);
   }
   
 
@@ -37,8 +37,8 @@ export class MainContract extends ContractBase {
   public static at(
     address: AztecAddress,
     wallet: Wallet,
-  ): MainContract {
-    return Contract.at(address, MainContract.artifact, wallet) as MainContract;
+  ): VdiQuorumConsumerContract {
+    return Contract.at(address, VdiQuorumConsumerContract.artifact, wallet) as VdiQuorumConsumerContract;
   }
 
   
@@ -47,13 +47,13 @@ export class MainContract extends ContractBase {
    * @param instantiation - Optional address-affecting parameters (salt, deployer / universalDeploy, publicKeys).
    *                       Salt defaults to a random value; the deployer is locked lazily from the first send-time `from`.
    */
-  public static deploy(wallet: Wallet, public_key_x: FieldLike, public_key_y: FieldLike, feed_id: FieldLike, decimals: (bigint | number), operator_set_id: (bigint | number), max_age: (bigint | number), instantiation?: DeployInstantiationOptions) {
-    return DeployMethod.create<MainContract>(
+  public static deploy(wallet: Wallet, operator_set_commitment: FieldLike, btc_feed_id: FieldLike, eth_feed_id: FieldLike, decimals: (bigint | number), operator_set_id: (bigint | number), max_age: (bigint | number), instantiation?: DeployInstantiationOptions) {
+    return DeployMethod.create<VdiQuorumConsumerContract>(
       wallet,
       {
-        artifact: MainContractArtifact,
-        postDeployCtor: (instance, wallet) => MainContract.at(instance.address, wallet),
-        args: [public_key_x, public_key_y, feed_id, decimals, operator_set_id, max_age],
+        artifact: VdiQuorumConsumerContractArtifact,
+        postDeployCtor: (instance, wallet) => VdiQuorumConsumerContract.at(instance.address, wallet),
+        args: [operator_set_commitment, btc_feed_id, eth_feed_id, decimals, operator_set_id, max_age],
       },
       instantiation,
     );
@@ -62,15 +62,15 @@ export class MainContract extends ContractBase {
   /**
    * Creates a tx to deploy a new instance of this contract using the specified constructor method.
    */
-  public static deployWithOpts<M extends keyof MainContract['methods']>(
+  public static deployWithOpts<M extends keyof VdiQuorumConsumerContract['methods']>(
     opts: { method?: M; wallet: Wallet; instantiation?: DeployInstantiationOptions },
-    ...args: Parameters<MainContract['methods'][M]>
+    ...args: Parameters<VdiQuorumConsumerContract['methods'][M]>
   ) {
-    return DeployMethod.create<MainContract>(
+    return DeployMethod.create<VdiQuorumConsumerContract>(
       opts.wallet,
       {
-        artifact: MainContractArtifact,
-        postDeployCtor: (instance, wallet) => MainContract.at(instance.address, wallet),
+        artifact: VdiQuorumConsumerContractArtifact,
+        postDeployCtor: (instance, wallet) => VdiQuorumConsumerContract.at(instance.address, wallet),
         args,
         constructorNameOrArtifact: opts.method ?? 'constructor',
       },
@@ -84,26 +84,26 @@ export class MainContract extends ContractBase {
    * Returns this contract's artifact.
    */
   public static get artifact(): ContractArtifact {
-    return MainContractArtifact;
+    return VdiQuorumConsumerContractArtifact;
   }
 
   /**
    * Returns this contract's artifact with public bytecode.
    */
   public static get artifactForPublic(): ContractArtifact {
-    return loadContractArtifactForPublic(MainContractArtifactJson as NoirCompiledContract);
+    return loadContractArtifactForPublic(VdiQuorumConsumerContractArtifactJson as NoirCompiledContract);
   }
   
 
-  public static get storage(): ContractStorageLayout<'public_key_x' | 'public_key_y' | 'feed_id' | 'decimals' | 'operator_set_id' | 'max_age' | 'last_round_ids'> {
+  public static get storage(): ContractStorageLayout<'operator_set_commitment' | 'btc_feed_id' | 'eth_feed_id' | 'decimals' | 'operator_set_id' | 'max_age' | 'last_round_ids'> {
       return {
-        public_key_x: {
+        operator_set_commitment: {
       slot: new Fr(1n),
     },
-public_key_y: {
+btc_feed_id: {
       slot: new Fr(3n),
     },
-feed_id: {
+eth_feed_id: {
       slot: new Fr(5n),
     },
 decimals: {
@@ -118,7 +118,7 @@ max_age: {
 last_round_ids: {
       slot: new Fr(13n),
     }
-      } as ContractStorageLayout<'public_key_x' | 'public_key_y' | 'feed_id' | 'decimals' | 'operator_set_id' | 'max_age' | 'last_round_ids'>;
+      } as ContractStorageLayout<'operator_set_commitment' | 'btc_feed_id' | 'eth_feed_id' | 'decimals' | 'operator_set_id' | 'max_age' | 'last_round_ids'>;
     }
     
 
@@ -128,11 +128,14 @@ last_round_ids: {
     /** __emit_public_init_nullifier() */
     __emit_public_init_nullifier: (() => ContractFunctionInteraction) & Pick<ContractMethod, 'selector'>;
 
-    /** constructor(public_key_x: field, public_key_y: field, feed_id: field, decimals: integer, operator_set_id: integer, max_age: integer) */
-    constructor: ((public_key_x: FieldLike, public_key_y: FieldLike, feed_id: FieldLike, decimals: (bigint | number), operator_set_id: (bigint | number), max_age: (bigint | number)) => ContractFunctionInteraction) & Pick<ContractMethod, 'selector'>;
+    /** constructor(operator_set_commitment: field, btc_feed_id: field, eth_feed_id: field, decimals: integer, operator_set_id: integer, max_age: integer) */
+    constructor: ((operator_set_commitment: FieldLike, btc_feed_id: FieldLike, eth_feed_id: FieldLike, decimals: (bigint | number), operator_set_id: (bigint | number), max_age: (bigint | number)) => ContractFunctionInteraction) & Pick<ContractMethod, 'selector'>;
 
-    /** get_last_round_id() */
-    get_last_round_id: (() => ContractFunctionInteraction) & Pick<ContractMethod, 'selector'>;
+    /** get_last_round_id(feed_id: field) */
+    get_last_round_id: ((feed_id: FieldLike) => ContractFunctionInteraction) & Pick<ContractMethod, 'selector'>;
+
+    /** get_operator_set_commitment() */
+    get_operator_set_commitment: (() => ContractFunctionInteraction) & Pick<ContractMethod, 'selector'>;
 
     /** offchain_receive(messages: struct) */
     offchain_receive: ((messages: { ciphertext: FieldLike[], recipient: AztecAddressLike, tx_hash: OptionLike<FieldLike>, anchor_block_timestamp: (bigint | number) }[]) => ContractFunctionInteraction) & Pick<ContractMethod, 'selector'>;
@@ -143,11 +146,8 @@ last_round_ids: {
     /** sync_state(scope: struct) */
     sync_state: ((scope: AztecAddressLike) => ContractFunctionInteraction) & Pick<ContractMethod, 'selector'>;
 
-    /** verify_and_consume(payload: array, s_lo: field, s_hi: field, e_lo: field, e_hi: field) */
-    verify_and_consume: ((payload: (bigint | number)[], s_lo: FieldLike, s_hi: FieldLike, e_lo: FieldLike, e_hi: FieldLike) => ContractFunctionInteraction) & Pick<ContractMethod, 'selector'>;
-
-    /** verify_and_consume_from_capsule() */
-    verify_and_consume_from_capsule: (() => ContractFunctionInteraction) & Pick<ContractMethod, 'selector'>;
+    /** verify_and_consume_from_capsule(feed_id: field) */
+    verify_and_consume_from_capsule: ((feed_id: FieldLike) => ContractFunctionInteraction) & Pick<ContractMethod, 'selector'>;
   };
 
   

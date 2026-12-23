@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import artifact from "../src/generated/vdi_consumer_contract-Main.json" with { type: "json" };
+import artifact from "../src/generated/vdi_consumer_quorum_contract-VdiQuorumConsumer.json" with { type: "json" };
 
 // Guards against a stale artifact: after changing the contract, recompile and re-run codegen.
 describe("generated consumer artifact", () => {
@@ -7,7 +7,6 @@ describe("generated consumer artifact", () => {
 
   it("exposes the capsule path and the round getter", () => {
     expect(names).toContain("verify_and_consume_from_capsule");
-    expect(names).toContain("verify_and_consume");
     expect(names).toContain("get_last_round_id");
   });
 

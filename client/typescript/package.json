@@ -1,7 +1,7 @@
 {
   "name": "@vdi_aztec/sdk",
-  "version": "0.1.0",
-  "description": "TypeScript SDK for Verifiable Data Infrastructure: fetch signed attestations and feed them to Aztec contracts",
+  "version": "0.2.0",
+  "description": "TypeScript SDK for VDI 3-of-5 quorum attestations and Aztec Noir consumers",
   "license": "MIT",
   "author": "qwaq",
   "repository": {
@@ -21,13 +21,13 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./contract": {
-      "types": "./dist/contract.d.ts",
-      "import": "./dist/contract.js"
-    },
     "./capsule": {
       "types": "./dist/aztec/capsule-builder.d.ts",
       "import": "./dist/aztec/capsule-builder.js"
+    },
+    "./contract": {
+      "types": "./dist/generated/VdiQuorumConsumer.d.ts",
+      "import": "./dist/generated/VdiQuorumConsumer.js"
     }
   },
   "files": [
@@ -41,9 +41,9 @@
     "typecheck": "tsc -p tsconfig.check.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "demo": "tsx scripts/demo.ts",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "demo": "tsx scripts/demo.ts",
+    "prepublishOnly": "npm run codegen && npm run typecheck && npm test && npm run build",
     "profile": "tsx scripts/profile.ts",
     "codegen": "bash scripts/codegen.sh"
   },
@@ -65,7 +65,7 @@
   },
   "peerDependenciesMeta": {
     "@aztec-labs/aztec.js": {
-      "optional": true
+      "optional": false
     }
   },
   "publishConfig": {
@@ -78,5 +78,8 @@
     "attestation",
     "price-feed",
     "zk"
-  ]
+  ],
+  "dependencies": {
+    "@aztec-labs/noir-contracts.js": "^6.0.0"
+  }
 }

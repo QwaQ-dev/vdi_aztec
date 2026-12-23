@@ -1,51 +1,22 @@
-# End-to-end scenario
+# Quorum end-to-end test
 
-Runs the whole chain: oracle API -> SDK -> Noir consumer on a live Aztec network.
+Run from `client/typescript`:
 
 ```bash
-# terminal 1: local Aztec network (toolchain 6.0.0)
-aztec start --local-network
-
-# terminal 2: Go oracle with the REST API (at least two feeds, e.g. BTC/USD and ETH/USD)
-#   (start it however you normally do; default expected at http://localhost:1234)
-
-# terminal 3
-cd client/typescript
+npm install
+npm run codegen # requires the pinned Aztec 6.0.0 CLI
 npm run test:e2e
 ```
 
-| Case | Expected |
-| --- | --- |
-| valid attestation | accepted |
-| same round again | rejected (replay) |
-| newer round, then the older one | newer accepted, older rejected |
-| price byte flipped, signature kept | rejected |
-| valid_until extended, signature kept | rejected |
-| one signature bit flipped | rejected |
-| attestation of another feed | rejected (wrong asset) |
-| control: untouched attestation on the same consumer | accepted |
-| consumer deployed with other decimals / operator set | rejected |
-| consumer with max_age = 1 | rejected (too old) |
-| round older than its TTL (needs `VDI_OLD_ROUND`) | rejected (expired) |
+Defaults: Aztec testnet (`https://aztec-testnet.drpc.org`), public VDI API (`https://vdi-aztec.go.altare.global/`), sponsored fees, and the operator set imported from `oracle/altare.operator_set.json`.
 
-Each rejection prints the node's reason (`[e2e] ... -> rejected: ...`). Once you have seen the real
-messages, pin them in `expectRejected` so a case cannot pass for the wrong reason.
+| Environment variable | Default |
+|---|---|
+| `AZTEC_NODE_URL` | `https://aztec-testnet.drpc.org` |
+| `VDI_API_URL` | `https://vdi-aztec.go.altare.global/` |
+| `VDI_MAX_AGE` | `900` seconds |
+| `VDI_OPERATOR_SET_COMMITMENT` | commitment of the Altare operator set |
 
-The "newer round" case waits for the oracle to publish a new round
-(`VDI_NEW_ROUND_TIMEOUT_S`, default 120).
+The test imports the operator-set JSON from the repository. To test another set, change that import and provide its matching commitment. The test deploys one consumer for BTC/USD and ETH/USD, consumes one fresh BTC round twice, and then consumes ETH.
 
-## Price-usage scenario
-
-`price-usage.e2e.test.ts` checks that a verified attestation becomes readable on-chain state:
-`get_price`, `get_price_observed_at`, `get_fresh_price` and `get_quote`. It needs the contract with those
-getters, so recompile and regenerate the bindings first:
-
-```bash
-(cd ../../contracts/vdi_consumer && aztec compile)
-npm run codegen
-npm run test:e2e
-```
-
-## Scope
-
-This scenario covers the single-signature path. The 3-of-5 quorum works off-chain but is not covered here; see `QUORUM.md`.
+The repository pins Aztec 6.0.0, while the current Aztec Testnet documentation lists 6.1.0. This version mismatch has not been validated here. Align the Noir pin, JS lockfile and network version, then rerun the test before claiming testnet compatibility. This is a testnet integration check, not a local-network fallback and not a production deployment procedure.

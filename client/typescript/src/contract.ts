@@ -1,4 +1,6 @@
-export {
-  MainContract as VDIConsumerContract,
-  MainContractArtifact as VDIConsumerArtifact,
-} from "./generated/Main.js";
+import {
+  VdiQuorumConsumerContract as VDIConsumerContract,
+  VdiQuorumConsumerContractArtifact as VDIConsumerArtifact,
+} from "./generated/VdiQuorumConsumer.js";
+
+export { VDIConsumerContract, VDIConsumerArtifact };

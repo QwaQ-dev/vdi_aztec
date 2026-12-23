@@ -1,466 +1,220 @@
 # @vdi_aztec/sdk
 
-TypeScript SDK for integrating VDI (Verifiable Data Infrastructure) attestations with Aztec applications.
+[![npm version](https://img.shields.io/npm/v/%40vdi_aztec%2Fsdk?label=npm)](https://www.npmjs.com/package/%40vdi_aztec/sdk)
 
-The SDK retrieves signed attestations from a VDI HTTP API, validates their wire representation and freshness on the client, and prepares the reference single-signer capsule interaction for an Aztec contract.
+TypeScript SDK for integrating VDI 3-of-5 quorum attestations with Aztec private contracts.
 
-> **Status:** early development, experimental, and unaudited. The SDK currently supports the single-signer attestation and 111-Field capsule flow. The 3-of-5 operator quorum is working off-chain (nodes, certificates, API, Explorer, Go client), but this SDK does not yet verify quorum certificates or build a quorum capsule.
+> **Status:** experimental and unaudited. Do not use for production-critical applications without an independent security review.
 
-## What the SDK does
+The SDK retrieves quorum certificates from a VDI operator API, checks their structure and freshness before proving, and builds the 132-Field PXE Capsule consumed by `vdi_consumer_quorum`. The SDK is not a trust boundary: the Noir verifier and consumer contract verify the certificate on-chain.
 
-```text
-VDI HTTP API
-    |
-    v
-VDIClient.getLatest()
-    |
-    v
-checkAttestation() / decodePayload()
-    |
-    v
-buildAttestationCapsule()
-    |
-    v
-Aztec interaction.with({ capsules: [capsule] })
-    |
-    v
-Noir verifier in the consumer contract
-```
+## Install from npm
 
-The SDK is not a security boundary. Its checks are intended to catch malformed responses and stale data before the application spends time proving a transaction. The contract must still verify the signature and the payload in Noir.
-
-## Package information
-
-The repository's `client/typescript/package.json` currently declares:
-
-| Property | Value |
-|---|---|
-| Package name | `@vdi_aztec/sdk` |
-| Version | `0.1.0` |
-| Module format | ESM |
-| Node.js engine | `>=24.15` |
-| Aztec peer dependency | `@aztec-labs/aztec.js` `^6.0.0` (optional) |
-| License | MIT |
-
-The package metadata and repository source are authoritative. Check the package registry before relying on publication state or installing a particular version.
-
-## Requirements
-
-- Node.js `24.15.0` or a compatible version satisfying the package engine.
-- npm.
-- For capsule and contract entry points: a compatible `@aztec-labs/aztec.js` v6 installation and Aztec wallet/address objects.
-- A reachable VDI API endpoint.
-- A deployed consumer contract compiled from a compatible version of the VDI contract source.
-
-## Installation
-
-From the VDI repository:
+The repository package is prepared as the `0.2.0` quorum release. Install it after that version is published to npm:
 
 ```bash
-cd client/typescript
-npm install
-npm run build
+npm install @vdi_aztec/sdk@^0.2.0
 ```
 
-For an application consuming the published package, use the package name/version that is actually published and compatible with the target contract:
+For the Aztec Capsule and generated reference-consumer bindings, install the matching Aztec 6 client package as well:
 
 ```bash
-npm install @vdi_aztec/sdk
+npm install @aztec-labs/aztec.js@^6.0.0
 ```
 
-The Aztec integration entry points use the optional Aztec peer dependency. Install the matching Aztec package when using those entry points:
+Requirements: Node.js `>=24.15.0` and Aztec `v6`. The core API (`VDIClient`, `checkAttestation`, `decodePayload`) does not require an Aztec wallet. The `/capsule` and `/contract` entry points require `@aztec-labs/aztec.js`.
 
-```bash
-npm install @aztec-labs/aztec.js
+> Version compatibility matters. The repository currently targets the `0.2.x` 3-of-5 release. The npm `0.1.0` release is legacy single-signer (111-Field capsule) and is not compatible with `vdi_consumer_quorum`. Do not use an unqualified `npm install @vdi_aztec/sdk` until the quorum release is published and becomes the `latest` dist-tag.
+
+## Quick start: read and validate an attestation
+
+```ts
+import { VDIClient, checkAttestation } from "@vdi_aztec/sdk";
+
+const client = new VDIClient({
+  endpoint: "https://vdi-aztec.go.altare.global",
+  timeoutMs: 10_000,
+});
+
+const attestation = await client.getLatest("BTC/USD");
+const decoded = checkAttestation(attestation, {
+  maxAgeSeconds: 900,
+  expect: { operatorSetId: 100 },
+});
+
+// `value` is a bigint fixed-point integer. Do not convert it to Number.
+console.log({
+  feed: attestation.feed,
+  value: decoded.value.toString(),
+  decimals: decoded.decimals,
+  roundId: decoded.roundId.toString(),
+  validUntil: decoded.validUntil.toString(),
+});
 ```
 
-Do not assume an arbitrary SDK artifact is compatible with a deployed contract. The SDK's generated contract bindings and capsule layout must match the contract build.
+`checkAttestation` verifies that the API's decoded fields agree with the canonical 107-byte payload and checks expiration / optional maximum age. It does **not** recompute the Poseidon2 digest or verify Schnorr signatures. Cryptographic verification happens inside Noir.
 
-## Entry points
+## Aztec integration: 3-of-5 Capsule
 
-| Import | Aztec dependency | Exports |
-|---|---|---|
-| `@vdi_aztec/sdk` | No runtime Aztec dependency for core API | `VDIClient`, `checkAttestation`, `decodePayload`, `toBigInt`, types, errors, and interaction helpers |
-| `@vdi_aztec/sdk/capsule` | Yes | `buildAttestationCapsule` |
-| `@vdi_aztec/sdk/contract` | Yes | Generated reference consumer contract bindings |
+The reference contract is `VdiQuorumConsumer` from `vdi_consumer_quorum`. The SDK builds a 132-Field Capsule in slot `2` and scopes it to the consumer contract and calling account.
 
-Use the root entry point for API access and payload preflight checks. Import `/capsule` only when constructing an Aztec capsule.
+Your application needs:
 
-## Quick start
+- an initialized Aztec 6 `wallet` and `account`;
+- a fee payment method supported by your environment;
+- the trusted operator-set JSON, obtained out-of-band and pinned with your application;
+- the operator-set commitment used when deploying the consumer;
+- a deployed `VdiQuorumConsumer` instance.
+
+Never fetch the trusted operator set from the same API that supplies the attestation. Do not use a sample/test operator set as a production trust anchor.
 
 ```ts
 import {
   VDIClient,
   checkAttestation,
-  createCapsuleConsumeInteraction,
+  createQuorumCapsuleConsumeInteraction,
 } from "@vdi_aztec/sdk";
+import type { QuorumOperatorSet } from "@vdi_aztec/sdk";
+import { buildQuorumAttestationCapsule } from "@vdi_aztec/sdk/capsule";
+import { VdiQuorumConsumerContract } from "@vdi_aztec/sdk/contract";
+import operatorSetJson from "./operator_set.json" with { type: "json" };
 
-import { buildAttestationCapsule } from "@vdi_aztec/sdk/capsule";
-import { VDIConsumerContract } from "@vdi_aztec/sdk/contract";
+const operatorSet = operatorSetJson as QuorumOperatorSet; // pin this configuration in your app
+const client = new VDIClient({ endpoint: process.env.VDI_API_URL! });
 
-// Connect to your VDI API.
-const client = new VDIClient({
-  endpoint: "http://localhost:1234",
-});
-
-// Retrieve a signed attestation.
+// `consumer` is a VdiQuorumConsumerContract instance, already deployed.
+// `wallet`, `account`, and `fee` are initialized by your Aztec application.
 const attestation = await client.getLatest("BTC/USD");
-
-// Optional client-side preflight checks.
-// This does not replace the Noir signature verification.
-checkAttestation(attestation, {
-  maxAgeSeconds: 600,
-});
-
-// Attach the attestation to the contract interaction.
-// `consumer` and `account` are application-provided Aztec objects.
-const consumer = VDIConsumerContract.at(consumerAddress, wallet);
-const sender = account.address;
-
-const capsule = buildAttestationCapsule(
-  consumer.address,
-  sender,
-  attestation,
-);
-
-const interaction = createCapsuleConsumeInteraction(consumer, capsule);
-
-const { result: price } = await interaction.simulate({ from: sender });
-await interaction.send({ from: sender });
-```
-
-Fetch a fresh attestation before each transaction. The consumer contract independently enforces expiry and maximum age.
-
-## `VDIClient`
-
-### Constructor
-
-```ts
-new VDIClient(config: VDIClientConfig)
-```
-
-```ts
-interface VDIClientConfig {
-  endpoint: string;
-  timeoutMs?: number;       // default: 10_000
-  fetch?: typeof fetch;     // default: global fetch
-}
-```
-
-The endpoint must be an absolute `http:` or `https:` URL. `timeoutMs` must be a positive safe integer. A custom `fetch` implementation can be supplied for tests, proxies, or runtimes with a non-standard fetch implementation.
-
-### Methods
-
-| Method | Return type | Description |
-|---|---|---|
-| `getFeeds(signal?)` | `Promise<FeedInfo[]>` | List feeds served by the API |
-| `getFeed(feedId, signal?)` | `Promise<FeedSnapshot>` | Retrieve the latest unsigned feed snapshot |
-| `getLatest(feedId, signal?)` | `Promise<AttestationResponse>` | Retrieve the latest signed attestation |
-| `getAttestation(feedId, roundId, signal?)` | `Promise<AttestationResponse>` | Retrieve a signed attestation for a specific round |
-
-The optional `signal` is an `AbortSignal`. The client also applies its configured request timeout.
-
-### Feed identifiers
-
-The API path uses hyphens while responses may use slashes. The SDK normalizes the caller's feed identifier:
-
-```ts
-await client.getLatest("BTC/USD");
-await client.getLatest("BTC-USD");
-```
-
-Both forms address the same API feed path.
-
-## Attestation types
-
-The main wire type is `AttestationResponse`:
-
-```ts
-interface AttestationResponse {
-  feed: string;
-  value: string;
-  decimals: number;
-  round_id: number | string;
-  observed_at: number | string;
-  issued_at: number | string;
-  valid_until: number | string;
-  operator_set_id: number | string;
-  payload_hex: string;
-  digest_hex: string;
-  s: string;
-  e: string;
-}
-```
-
-The API uses decimal strings for values that may exceed JavaScript's safe integer range. Use `bigint`-aware helpers when doing exact integer arithmetic.
-
-Related types include:
-
-- `VDIClientConfig`
-- `FeedInfo`
-- `FeedSnapshot`
-- `FeedGroup`
-- `UintLike`
-- `DecodedPayload`
-- `CheckOptions`
-
-## `decodePayload`
-
-```ts
-decodePayload(payloadHex: string): DecodedPayload
-```
-
-Decodes the canonical 107-byte payload and validates its structural protocol markers, including domain and version.
-
-The returned `DecodedPayload` contains the decoded protocol fields, including `feedId`, `value`, `decimals`, `observedAt`, `issuedAt`, `validUntil`, `roundId`, `sourceCount`, `spreadBps`, and `operatorSetId`.
-
-This is a structural decoder. It does not verify the cryptographic signature.
-
-## `checkAttestation`
-
-```ts
-checkAttestation(
-  attestation: AttestationResponse,
-  options?: CheckOptions,
-): DecodedPayload
-```
-
-Performs inexpensive client-side checks before the application builds a capsule or submits a transaction:
-
-- decodes the canonical payload;
-- checks that API JSON fields agree with the signed payload bytes;
-- checks optional expected feed, decimals, and operator-set values;
-- checks `valid_until`;
-- optionally checks maximum observation age.
-
-Options:
-
-```ts
-interface CheckOptions {
-  now?: number | bigint; // Unix seconds; defaults to local clock
-  maxAgeSeconds?: number | bigint;
-  expect?: {
-    feedId?: bigint;
-    decimals?: number;
-    operatorSetId?: number;
-  };
-}
-```
-
-Example:
-
-```ts
 const decoded = checkAttestation(attestation, {
-  maxAgeSeconds: 600,
-  expect: {
-    decimals: 8,
-    operatorSetId: 1,
-  },
+  maxAgeSeconds: 900,
+  expect: { operatorSetId: operatorSet.id },
 });
 
-console.log(decoded.value.toString());
+const capsule = buildQuorumAttestationCapsule(
+  consumer.address,
+  account.address,
+  attestation,
+  operatorSet,
+);
+const interaction = createQuorumCapsuleConsumeInteraction(consumer, capsule);
+
+// Simulation returns the value after contract-side verification.
+const { result: verifiedValue } = await interaction.simulate({
+  from: account.address,
+  fee,
+});
+await interaction.send({ from: account.address, fee });
+
+console.log("Verified private value:", String(verifiedValue));
 ```
 
-**Important:** `checkAttestation` does not recompute and verify the Poseidon2 digest or the Schnorr signature. Those security-critical checks must happen in the Noir contract.
+The deployment constructor for the reference consumer expects the operator-set commitment, BTC and ETH feed IDs, decimals, operator-set ID, and maximum age. The commitment must be computed from the exact operator set pinned by the application; see [`QUORUM.md`](../../QUORUM.md) and the `vdi-commitment` Go command.
 
-## Capsule helpers
+A fresh round can be consumed more than once. The reference contract rejects a round older than the last accepted round; it does not implement one-time consumption. Applications requiring one-time use must add their own policy.
 
-The current single-signer capsule format contains 111 Fields:
+## Package entry points
 
-```text
-107 payload bytes
-+ s_lo
-+ s_hi
-+ e_lo
-+ e_hi
-= 111 Fields
-```
+| Import | Main exports | Aztec dependency |
+|---|---|---|
+| `@vdi_aztec/sdk` | `VDIClient`, `checkAttestation`, `decodePayload`, `validateOperatorSet`, `quorumCapsuleFields`, `createQuorumCapsuleConsumeInteraction`, `VDIError` | No wallet required for API / validation functions; Aztec types are peer types |
+| `@vdi_aztec/sdk/capsule` | `buildQuorumAttestationCapsule` | Yes |
+| `@vdi_aztec/sdk/contract` | `VdiQuorumConsumerContract` generated reference binding | Yes |
 
-The payload is encoded one byte per Field. Each 32-byte signature scalar is split into low and high 128-bit limbs.
+## API reference
 
-### `attestationCapsuleFields`
+### `VDIClient`
 
 ```ts
-attestationCapsuleFields(attestation: AttestationResponse): bigint[]
+new VDIClient({ endpoint, timeoutMs?, fetch? })
 ```
 
-Returns the 111 Field values as `bigint[]`. This helper does not perform signature verification.
+| Method | Description |
+|---|---|
+| `getFeeds(signal?)` | Lists feeds served by the API |
+| `getFeed(feed, signal?)` | Reads a feed snapshot from an operator node |
+| `getLatest(feed, signal?)` | Gets the latest 3-of-5 quorum certificate |
+| `getAttestation(feed, roundId, signal?)` | Gets a specific historical certificate |
 
-### `buildAttestationCapsule`
+Feed identifiers accept `BTC/USD` and `BTC-USD`. `roundId` accepts an unsigned 64-bit integer as `bigint`, `number` (safe integers only), or decimal string.
 
-Import from `@vdi_aztec/sdk/capsule`:
+### Validation and Capsule helpers
 
-```ts
-buildAttestationCapsule(
-  contractAddress: AztecAddress,
-  scope: AztecAddress,
-  attestation: AttestationResponse,
-): Capsule
-```
+| Function | Description |
+|---|---|
+| `decodePayload(payloadHex)` | Decodes the canonical 107-byte Attestation v1 payload |
+| `checkAttestation(attestation, options?)` | Checks payload/API consistency, expected fields, expiry and optional max age |
+| `validateOperatorSet(set)` | Validates a distinct-key 3-of-5 operator set and sorts operators by ID |
+| `quorumCapsuleFields(attestation, set)` | Returns the exact 132 Fields expected by Noir |
+| `buildQuorumAttestationCapsule(contract, scope, attestation, set)` | Creates the scoped Aztec Capsule in slot 2 |
+| `createQuorumCapsuleConsumeInteraction(consumer, capsule)` | Attaches the Capsule to `verify_and_consume_from_capsule` |
 
-Arguments:
+`checkAttestation` does not cryptographically verify signatures. The consumer contract must verify the operator-set commitment and three distinct signatures in Noir.
 
-- `contractAddress`: address of the contract that will load the capsule;
-- `scope`: account address used as the capsule scope (the reference consumer reads under `msg_sender`);
-- `attestation`: API attestation to serialize.
+### Errors
 
-The slot is `VDI_ATTESTATION_CAPSULE_SLOT`, currently `1`.
+Errors are instances of `VDIError` and expose a stable `code`, including `INVALID_ARGUMENT`, `BAD_RESPONSE`, `INVALID_PAYLOAD`, `INVALID_ATTESTATION`, `INVALID_SIGNATURE`, `MISMATCH`, `EXPIRED`, `TOO_OLD`, `NOT_FOUND`, `HTTP`, `NETWORK`, `TIMEOUT`, and `ABORTED`.
 
-### `createCapsuleConsumeInteraction`
+## Run the end-to-end test
 
-```ts
-createCapsuleConsumeInteraction(
-  consumer: VDICapsuleConsumerLike,
-  capsule: Capsule,
-): ContractFunctionInteraction
-```
-
-Creates the reference interaction that calls `verify_and_consume_from_capsule()` and attaches the capsule:
-
-```ts
-const interaction = createCapsuleConsumeInteraction(consumer, capsule);
-const simulation = await interaction.simulate({ from: sender });
-await interaction.send({ from: sender });
-```
-
-### Transitional argument-based helper
-
-The root entry point also exports `createVerifyAndConsumeInteraction` and `toVerifyAndConsumeArgs` for the argument-based `verify_and_consume(...)` path. This is a transitional route; prefer the capsule-based flow for new integrations.
-
-## Reference contract bindings
-
-Import the generated binding:
-
-```ts
-import { VDIConsumerContract } from "@vdi_aztec/sdk/contract";
-```
-
-The generated artifact and binding are under `src/generated/` and are surfaced through the contract entry point. Regenerate them after recompiling the reference consumer:
+The repository E2E test uses the public VDI API, Aztec testnet, sponsored fees, and the configured operator set. It deploys a quorum consumer, consumes BTC twice using the same fresh round, then consumes ETH.
 
 ```bash
-npm run codegen
-```
-
-A generated artifact must correspond to the contract version deployed by the application.
-
-## Errors
-
-SDK failures are represented by `VDIError`, with a stable `code` property.
-
-| Code | Meaning |
-|---|---|
-| `INVALID_ARGUMENT` | Invalid constructor or method argument |
-| `NOT_FOUND` | API returned HTTP 404 |
-| `HTTP` | API returned another non-success HTTP status |
-| `NETWORK` | Network/transport failure |
-| `TIMEOUT` | Request exceeded configured timeout |
-| `ABORTED` | Request was aborted |
-| `BAD_RESPONSE` | Response body does not match the expected wire format |
-| `INVALID_PAYLOAD` | Payload encoding, size, domain, or version is invalid |
-| `INVALID_ATTESTATION` | Attestation structure is invalid |
-| `INVALID_SIGNATURE` | Signature scalar encoding is invalid |
-| `MISMATCH` | API fields disagree with the payload or expected values |
-| `EXPIRED` | Attestation has expired |
-| `TOO_OLD` | Observation exceeds the configured maximum age |
-
-Example:
-
-```ts
-import { VDIError } from "@vdi_aztec/sdk";
-
-try {
-  const attestation = await client.getLatest("BTC/USD");
-  checkAttestation(attestation, { maxAgeSeconds: 600 });
-} catch (error) {
-  if (error instanceof VDIError) {
-    console.error(error.code, error.message, error.status);
-  } else {
-    throw error;
-  }
-}
-```
-
-## API endpoints used by the client
-
-The client calls the following read-only endpoints:
-
-| SDK method | HTTP request |
-|---|---|
-| `getFeeds()` | `GET /v1/feeds` |
-| `getFeed("BTC/USD")` | `GET /v1/attestations/BTC-USD` |
-| `getLatest("BTC/USD")` | `GET /v1/attestations/BTC-USD/latest` |
-| `getAttestation("BTC/USD", 42)` | `GET /v1/attestations/BTC-USD/42` |
-
-The exact API response validators are implemented in `src/validation.ts`.
-
-## Development
-
-From the SDK directory:
-
-```bash
+git clone https://github.com/QwaQ-dev/vdi_aztec.git
+cd vdi_aztec/client/typescript
 npm install
+npm run codegen     # requires the pinned Aztec 6.0.0 CLI
+npm run test:e2e
+```
+
+Defaults and overrides are documented in [`tests/e2e/README.md`](tests/e2e/README.md). The repository pins Aztec 6.0.0, while the current Aztec Testnet documentation lists 6.1.0. This version mismatch has not been validated in this environment. Do not treat the testnet E2E as verified until the contract toolchain, JS lockfile and target network version are aligned and the test passes. If upgrading, change the Noir pin, JS lockfile and generated artifact together. This is an integration test, not a production deployment guide.
+
+## Develop the SDK from source
+
+```bash
+cd client/typescript
+npm install
+npm run codegen     # required: tests and contract entry point use generated bindings
 npm run typecheck
 npm test
 npm run build
 ```
 
-Available scripts:
+Install the pinned Aztec CLI if it is not already available:
 
-| Script | Purpose |
-|---|---|
-| `npm run typecheck` | Type-check source, tests, and scripts |
-| `npm test` | Run unit tests with Vitest |
-| `npm run build` | Build ESM JavaScript and TypeScript declarations into `dist/` |
-| `npm run codegen` | Regenerate Aztec contract bindings/artifact |
-| `npm run test:e2e` | Run end-to-end tests against a local Aztec network and VDI API |
-| `npm run demo` | Run the reference consumer demo |
-| `npm run profile` | Run the gate-count profiling script |
-
-The E2E tests and demo require a running local Aztec environment and a compatible VDI API. Unit tests do not require a live network.
-
-### Source layout
-
-```text
-src/
-  index.ts                 Root exports
-  client.ts                HTTP API client
-  validation.ts            API response validation
-  types.ts                 Public TypeScript types
-  payload.ts               Canonical payload decoding and preflight checks
-  hex.ts                   Hex and byte/integer helpers
-  errors.ts                VDIError and error codes
-  aztec/
-    capsule.ts             111-Field serializer and interaction helper
-    capsule-builder.ts     Aztec Capsule construction
-    consumer.ts            Reference consumer argument interaction
-  generated/               Generated reference contract binding/artifact
-
-tests/                     Unit tests
-tests/e2e/                 Local Aztec/API integration tests
-scripts/                   Demo and profiling scripts
+```bash
+VERSION=6.0.0 bash -i <(curl -sL https://install.aztec.network/6.0.0)
 ```
 
-## Quorum support: current limitation
+After changing the Noir consumer, regenerate its TypeScript binding and artifact with the Aztec 6.0.0 CLI before building / publishing:
 
-The repository contains 3-of-5 quorum support in Go and a 3-of-5 verifier in the Noir library. The TypeScript SDK documented here is still single-signer:
+```bash
+npm run codegen
+npm run typecheck
+npm test
+npm run build
+```
 
-- `AttestationResponse` represents one `s`/`e` signature pair;
-- `attestationCapsuleFields` serializes the 111-Field single-signer capsule;
-- `buildAttestationCapsule` builds that single-signer capsule;
-- no completed quorum-aware consumer integration is exposed by this SDK.
+The `prepublishOnly` lifecycle runs code generation, type checking, unit tests, and the package build. Publish only after confirming the generated contract artifact matches the exact contract release being documented.
 
-A future quorum SDK needs explicit operator-set and certificate types, signer identity/index validation, quorum certificate validation, a versioned capsule layout, matching generated contract bindings, and Go/TypeScript/Noir golden tests. Do not manually adapt the 111-Field capsule into a quorum capsule.
+## Publish the quorum release
+
+The repository manifest is prepared as `@vdi_aztec/sdk@0.2.0`. The npm registry currently exposes the earlier `0.1.0` legacy package; publish `0.2.0` before telling application developers to install it:
+
+```bash
+npm login
+npm publish --access public
+npm view @vdi_aztec/sdk version
+```
+
+`npm publish` runs `prepublishOnly`, including `codegen`, type checking, unit tests and the package build. It requires the Aztec 6 CLI and valid npm publisher credentials. Do not change the version to an already-published version; increment `package.json` and `package-lock.json` together for subsequent releases. After publication, update the README and website status to indicate that `0.2.0` is available.
 
 ## Security notes
 
-- The SDK does not make an API response trustworthy.
-- Client-side checks do not replace Noir signature verification.
-- The contract must use a trusted public key and expected feed configuration.
-- The capsule is a data-delivery mechanism, not encryption and not proof of authenticity.
-- Fetch a fresh attestation before each transaction.
-- The reference consumer permits same-round reuse; applications requiring one-time actions must implement their own state.
-- The project is unaudited and should be treated as experimental.
-
-## License
+- The API response, SDK, Capsule and operator-set JSON delivered by an API are untrusted inputs.
+- Pin the operator set and its commitment from a source you independently trust.
+- The Noir contract is the cryptographic security boundary.
+- A 3-of-5 quorum tolerates two unavailable operators, but it does not provide Byzantine safety against equivocation by the overlapping signer; see [`QUORUM.md`](../../QUORUM.md).
+- Operator signatures do not prove that upstream providers are truthful or independent.
+- VDI is experimental and unaudited.
 
 MIT. See [`LICENSE`](LICENSE).

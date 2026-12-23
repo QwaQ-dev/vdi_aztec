@@ -5,5 +5,6 @@
     "noEmit": true,
     "exactOptionalPropertyTypes": false
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts"],
+  "exclude": ["tests/e2e/**"]
 }

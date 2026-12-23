@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
-# Recompile the consumer contract and refresh the bindings the SDK ships.
+# Compile the quorum consumer and generate the binding shipped by the SDK.
 set -euo pipefail
-
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 OUT="$ROOT/client/typescript/src/generated"
-
-cd "$ROOT/contracts/vdi_consumer"
+rm -rf "$OUT"
+mkdir -p "$OUT"
+cd "$ROOT/contracts/vdi_consumer_quorum"
 aztec compile
 aztec codegen target -o "$OUT"
-# The binding imports the artifact JSON from its own folder.
-cp target/vdi_consumer_contract-Main.json "$OUT/"
-
-echo "Updated: $OUT"
-ls -la "$OUT"
+cp target/vdi_consumer_quorum_contract-VdiQuorumConsumer.json "$OUT/"
+echo "Updated quorum binding: $OUT"
