@@ -4,6 +4,8 @@ import { FALLBACK_ATTESTATIONS } from '../constants/fallbackData';
 import { decodeAttestationV1Payload } from '../utils/attestation';
 import { truncateMiddle } from '../utils/format';
 import { CodeBlock } from '../components/CodeBlock';
+import { AZTEC_VERSION, INSTALL_COMMAND, SDK_VERSION } from '../constants/sdk';
+import integrationExample from '../examples/aztec-integration.mjs?raw';
 
 // ---------------------------------------------------------------------------
 // 5. Developers Portal (/developers)
@@ -55,21 +57,25 @@ export function DevelopersPage() {
       {tab === 'quickstart' && (
         <div className="space-y-[1.618rem]">
           <CodeBlock
-            title="1. Install the 3-of-5 quorum SDK (0.2.0, after publication)"
+            title={`1. Install the 3-of-5 quorum SDK ${SDK_VERSION} (Node.js >= 24.15)`}
             language="bash"
-            code={`npm install @vdi_aztec/sdk nnpm install @aztec-labs/aztec.js@^6.0.0`}
+            code={INSTALL_COMMAND}
           />
           <CodeBlock
-            title="2. Fetch and preflight an attestation"
-            language="ts"
-            code={`import { VDIClient, checkAttestation } from "@vdi_aztec/sdk";\n\nconst client = new VDIClient({\n  endpoint: "https://vdi-aztec.go.altare.global",\n  timeoutMs: 10_000,\n});\n\nconst attestation = await client.getLatest("BTC/USD");\nconst decoded = checkAttestation(attestation, {\n  maxAgeSeconds: 900,\n  expect: { operatorSetId: 100 },\n});\n\nconsole.log(decoded.value.toString(), decoded.decimals);\n// value is a fixed-point bigint; divide by 10^decimals for display.\n// This is preflight validation, not signature verification.`}
+            title="2. Save as your_file.js, next to your pinned operator_set.json"
+            language="js"
+            code={integrationExample}
           />
           <CodeBlock
-            title="3. Deliver the certificate to the Aztec consumer"
-            language="ts"
-            code={`import { createQuorumCapsuleConsumeInteraction } from "@vdi_aztec/sdk";\nimport type { QuorumOperatorSet } from "@vdi_aztec/sdk";\nimport { buildQuorumAttestationCapsule } from "@vdi_aztec/sdk/capsule";\nimport { VdiQuorumConsumerContract } from "@vdi_aztec/sdk/contract";\nimport operatorSetJson from "./operator_set.json" with { type: "json" };\nconst operatorSet = operatorSetJson as QuorumOperatorSet;\n\n// consumer is deployed; wallet, account and fee are initialized by your app.\nconst consumer = VdiQuorumConsumerContract.at(consumerAddress, wallet);\nconst capsule = buildQuorumAttestationCapsule(\n  consumer.address, account.address, attestation, operatorSet,\n);\nconst interaction = createQuorumCapsuleConsumeInteraction(consumer, capsule);\n\nconst { result: verifiedValue } = await interaction.simulate({\n  from: account.address, fee,\n});\nawait interaction.send({ from: account.address, fee });\nconsole.log(String(verifiedValue));\n\n// Pin operatorSet out-of-band. Never trust a set fetched from the attestation API.\n// Noir verifies the 3-of-5 signatures; the SDK does not.`}
+            title="3. Run against your deployed consumer"
+            language="bash"
+            code="VDI_CONSUMER_ADDRESS=0xYOUR_CONSUMER node your_file.js"
           />
-          <p className="phi-text-sm text-[#F4F0E9]/55">The repository is prepared for the 0.2.x quorum release. The currently published 0.1.0 package uses the legacy single-signer capsule; do not use it with the quorum consumer. Publish 0.2.0 before directing users to install it. See the SDK documentation for deployment parameters and the full end-to-end test.</p>
+          <p className="phi-text-sm text-[#F4F0E9]/55">
+            The local check is a preflight only; Noir verifies the 3-of-5 signatures. The SDK contract artifact is built
+            with Aztec {AZTEC_VERSION}, while Aztec Testnet documentation lists 6.1.0: this combination has not been
+            verified end to end. See Docs for deployment parameters and troubleshooting.
+          </p>
         </div>
       )}
 
