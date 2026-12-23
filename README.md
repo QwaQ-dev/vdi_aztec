@@ -245,7 +245,7 @@ See [`contracts/README.md`](contracts/README.md).
 The TypeScript package is `@vdi_aztec/sdk`. The repository is prepared for the `0.2.0` 3-of-5 quorum release. Install that release from npm once it is published:
 
 ```bash
-npm install @vdi_aztec/sdk@^0.2.0
+npm install @vdi_aztec/sdk
 npm install @aztec-labs/aztec.js@^6.0.0 # required for Capsule / contract entry points
 ```
 

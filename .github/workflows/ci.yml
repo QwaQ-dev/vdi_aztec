@@ -38,7 +38,6 @@ jobs:
           source ~/.bashrc
           echo "$PATH" >> "$GITHUB_PATH"
       - run: npm ci
-      - run: npm run codegen
       - run: npm run typecheck
       - run: npm test
 

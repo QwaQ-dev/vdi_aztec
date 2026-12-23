@@ -1,6 +1,6 @@
 {
   "name": "@vdi_aztec/sdk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "TypeScript SDK for VDI 3-of-5 quorum attestations and Aztec Noir consumers",
   "license": "MIT",
   "author": "qwaq",
@@ -43,7 +43,7 @@
     "test:watch": "vitest",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "demo": "tsx scripts/demo.ts",
-    "prepublishOnly": "npm run codegen && npm run typecheck && npm test && npm run build",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "profile": "tsx scripts/profile.ts",
     "codegen": "bash scripts/codegen.sh"
   },

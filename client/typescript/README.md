@@ -10,10 +10,10 @@ The SDK retrieves quorum certificates from a VDI operator API, checks their stru
 
 ## Install from npm
 
-The repository package is prepared as the `0.2.0` quorum release. Install it after that version is published to npm:
+The repository package is prepared as the `0.2.1` quorum release. Install it after that version is published to npm:
 
 ```bash
-npm install @vdi_aztec/sdk@^0.2.0
+npm install @vdi_aztec/sdk@^0.2.1
 ```
 
 For the Aztec Capsule and generated reference-consumer bindings, install the matching Aztec 6 client package as well:

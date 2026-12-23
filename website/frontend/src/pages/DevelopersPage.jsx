@@ -57,7 +57,7 @@ export function DevelopersPage() {
           <CodeBlock
             title="1. Install the 3-of-5 quorum SDK (0.2.0, after publication)"
             language="bash"
-            code={`npm install @vdi_aztec/sdk@^0.2.0\nnpm install @aztec-labs/aztec.js@^6.0.0`}
+            code={`npm install @vdi_aztec/sdk nnpm install @aztec-labs/aztec.js@^6.0.0`}
           />
           <CodeBlock
             title="2. Fetch and preflight an attestation"
