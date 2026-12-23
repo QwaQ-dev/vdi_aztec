@@ -1,10 +1,12 @@
 # VDI - Verifiable Data Infrastructure for Aztec
 
+[![npm version](https://img.shields.io/npm/v/%40vdi_aztec%2Fsdk?label=npm)](https://www.npmjs.com/package/%40vdi_aztec/sdk)
+
 VDI (Verifiable Data Infrastructure) is an experimental infrastructure layer for delivering authenticated off-chain data into Aztec smart-contract execution. It lets an application consume a structured attestation—such as a market-price observation—without treating an API response or client-side resolver as trusted.
 
 The project combines a Go oracle/operator implementation, a versioned cryptographic attestation format, Noir verification, an Aztec consumer contract, and a TypeScript SDK.
 
-> **Project status:** experimental and unaudited. The single-operator path is implemented. **The 3-of-5 operator quorum is working** off-chain (nodes, API, Explorer, Go client) and has a Noir verifier; it is not yet wired into an Aztec consumer. The reference Aztec consumer and TypeScript SDK documented here are currently single-signer.
+> **Project status:** experimental and unaudited. **The 3-of-5 operator quorum works end to end:** operator nodes, API, Explorer, Go client, Noir verifier, the `vdi_consumer_quorum` contract and the TypeScript SDK. Try it: `cd client/typescript && npm install && npm run codegen && npm run test:e2e` ([details](client/typescript/README.md)).
 
 ## Why VDI?
 
@@ -23,65 +25,24 @@ A signature establishes which key signed a payload. It does **not** prove that a
 
 ## Architecture
 
-### Single-signer consumer flow
-
 ```text
-External data providers
-        |
-        v
-Go Oracle
-  - collect observations
-  - normalize and aggregate
-  - validate source data
-  - build canonical payload
-  - sign attestation
-        |
-        v
-VDI HTTP API
-        |
-        v
-TypeScript SDK / application
-  - fetch attestation
-  - decode and preflight-check
-  - build PXE capsule
-        |
-        v
-Aztec PXE capsule
-        |
-        v
-Aztec private consumer contract
-        |
-        v
-Noir verifier
-  - payload/domain checks
-  - Poseidon2 digest
-  - Grumpkin Schnorr signature
-  - feed / decimals / operator-set checks
-        |
-        v
-Private application logic
-        |
-        +---- public self-call records freshness / round progression
+Data providers -> 5 operators (each observes and signs) -> 3-of-5 certificate
+  -> HTTP API -> TypeScript SDK (preflight, 132-Field capsule, slot 2)
+  -> VdiQuorumConsumer: operator-set commitment, 3 Schnorr signatures, freshness, round
+  -> price returned privately to the caller
 ```
 
-The API, TypeScript client, and capsule are untrusted inputs. The security-critical signature and payload checks are performed by Noir in the contract.
-
-### Main repository components
+The API, SDK and capsule are untrusted. The contract does the verification.
 
 | Path | Responsibility |
 |---|---|
-| `oracle/` | Go oracle, provider adapters, aggregation, attestation signing, REST API, operator/quorum node, Go client |
-| `spec/` | Attestation protocol specification and shared test vectors |
-| `contracts/vdi_verifier/` | Reusable Noir payload and signature verifier, including the 3-of-5 quorum verifier |
-| `contracts/vdi_consumer/` | Reference Aztec consumer contract for the single-signer capsule flow |
-| `website/` and `oracle/cmd/backend/` | VDI Explorer: web UI and the backend that verifies quorum certificates |
-| `client/typescript/` | TypeScript SDK for the single-signer API and capsule integration |
-| `QUORUM.md` | Current 3-of-5 quorum protocol notes and local run instructions |
-| `docker-compose.yml` | Single-operator API/reporter deployment |
-| `docker-compose.quorum.yml` | Five local operator containers for quorum development/testing |
-| `quorum-init.sh` | Local quorum configuration/bootstrap helper |
-
-`VDI-Agent` is a separate content/research/brand workspace supplied alongside the source repository. It is not a runtime dependency of the Go, Noir, or TypeScript components and is not required to build or run VDI.
+| `oracle/` | Go nodes, quorum protocol, REST API, Go client, Explorer backend |
+| `contracts/vdi_verifier/` | Noir payload and signature verification |
+| `contracts/vdi_consumer_quorum/` | Reference 3-of-5 consumer |
+| `contracts/vdi_consumer/` | Legacy single-signer consumer (no SDK support) |
+| `client/typescript/` | TypeScript SDK |
+| `website/` | Explorer UI |
+| `spec/` | Protocol and test vectors |
 
 ## Attestation protocol v1
 
@@ -156,6 +117,7 @@ Pinned versions in `versions.md`:
 | Aztec | `v6.0.0` |
 | Go | `v1.27.5` |
 | Node.js | `v24.15.0` |
+| TypeScript SDK | `@vdi_aztec/sdk@0.2.0` (quorum release prepared; npm publish pending) |
 
 The Go module is `github.com/QwaQ-dev/vdi_aztec`.
 
@@ -269,83 +231,36 @@ Refer to `oracle/internal/api/server.go` and `oracle/internal/node/publicapi.go`
 
 ## Noir verifier and Aztec consumer
 
-The contract code is under `contracts/`.
-
-- `vdi_verifier` is a reusable Noir library. It validates the canonical payload and Grumpkin Schnorr signature for the single-signer path. It also contains a quorum verifier for three distinct signers from a fixed five-key set.
-- `vdi_consumer` is the reference Aztec consumer. It currently uses the single-signer verifier and a 111-Field capsule.
-
-The single-signer capsule is scoped to the consumer contract and caller. It contains the 107 payload bytes (one byte per Field) followed by four 128-bit limbs representing the Schnorr signature scalars. The contract loads the capsule and verifies its contents; capsule data is not trusted merely because it was supplied by the client.
-
-See [`contracts/README.md`](contracts/README.md) for the contract-level documentation.
-
-### Build and test
-
-Run the commands from the relevant package directories using the pinned Aztec/Noir toolchain:
+`vdi_verifier` checks the payload and three distinct signatures from a five-key operator set. `vdi_consumer_quorum` stores the set commitment, takes a 132-Field capsule (slot 2), serves BTC/USD and ETH/USD, checks freshness and `round_id >= last` (a round can be reused), and returns the price privately. The older `vdi_consumer` (single signer, 111 Fields) remains without SDK support.
 
 ```bash
-cd contracts/vdi_verifier
-nargo test
-
-cd ../vdi_consumer
-aztec compile
-aztec test
+cd contracts/vdi_verifier && nargo test
+cd ../vdi_consumer_quorum && aztec compile && aztec test
 ```
 
-Depending on the installed Aztec CLI version and workspace layout, use the repository's Aztec tooling to compile/test the consumer package. The verifier library's Noir tests cover protocol vectors and negative verification cases.
+See [`contracts/README.md`](contracts/README.md).
 
 ## TypeScript SDK
 
-The SDK lives in `client/typescript/`. Its package metadata currently names the package `@vdi_aztec/sdk` at version `0.1.0`.
-
-It provides:
-
-- `VDIClient` for the HTTP API.
-- Payload decoding and client-side preflight checks.
-- Attestation types and stable `VDIError` codes.
-- Helpers to serialize the single-signer attestation into the 111-Field capsule.
-- Helpers to construct the reference consumer interaction.
-
-The SDK's checks are convenience checks, not a replacement for Noir verification. In particular, `checkAttestation` does not verify the Poseidon2 digest or Schnorr signature.
-
-See [`client/typescript/README.md`](client/typescript/README.md).
-
-### Build and test
+The TypeScript package is `@vdi_aztec/sdk`. The repository is prepared for the `0.2.0` 3-of-5 quorum release. Install that release from npm once it is published:
 
 ```bash
-cd client/typescript
-npm install
-npm run typecheck
-npm test
-npm run build
+npm install @vdi_aztec/sdk@^0.2.0
+npm install @aztec-labs/aztec.js@^6.0.0 # required for Capsule / contract entry points
 ```
 
-Other scripts:
+The currently indexed `0.1.0` npm release uses the legacy single-signer 111-Field capsule and is not compatible with the 3-of-5 quorum consumer. Do not install `latest` until `0.2.0` is published. Use the `0.2.x` quorum release with `vdi_consumer_quorum` (132 Fields, slot 2). See the [SDK guide](client/typescript/README.md) for npm installation, a read-only quick start, Aztec integration, API reference, and E2E test instructions.
 
-```bash
-npm run codegen   # refresh generated bindings after recompiling the consumer
-npm run test:e2e  # requires a local Aztec network and VDI API
-npm run demo      # requires the local Aztec environment and API
-npm run profile   # inspect gate counts for the reference flow
-```
+## Quorum limits
 
-## Quorum: current implementation and boundaries
+- 3-of-5 tolerates two unavailable operators, **not** Byzantine ones: one dishonest operator in the overlap of two quorums can produce two conflicting certificates.
+- Any 3 compromised keys can forge a value.
+- A fresh round can be reused; apps needing one-time use must track it themselves.
+- A quorum does not prove that the data sources are truthful or independent.
+- Operators hosted on one machine are not independent.
+- On chain only 3-of-5 is supported. Key rotation is not automated.
 
-**Status: working.** The 3-of-5 operator quorum is working off-chain (nodes, certificates, API, Explorer, Go client).
-
-The current off-chain quorum implementation uses five operators and a threshold of three. Operators independently collect observations, exchange signed reports, and sign the same canonical attestation payload. A certificate is assembled when at least three distinct operator signatures are available.
-
-The Noir verifier library contains a corresponding 3-of-5 verification function. The current Aztec consumer and TypeScript SDK, however, still implement the single-signer capsule path. The quorum verifier has not yet been wired into a quorum consumer contract and SDK flow.
-
-Important limitations:
-
-- 3-of-5 can tolerate up to two unavailable operators while still reaching a quorum, assuming the remaining operators participate.
-- It is **not** a Byzantine-fault-tolerant guarantee: the current 3-of-5 safety model can be broken by one Byzantine operator that signs conflicting payloads for the same round.
-- A quorum does not prove source truth or source independence.
-- Five processes on one machine are not five independently operated infrastructure providers.
-- Operator-set lifecycle, key rotation/revocation, and deployment procedures require further work.
-- The supplied architecture draft discusses 4-of-5 as a possible stronger-safety direction. The current implementation and `QUORUM.md` use 3-of-5; changing the threshold on-chain requires a compatible verifier/circuit and consumer deployment.
-
-For current implementation details, see [`QUORUM.md`](QUORUM.md). For the proposed distributed design and unresolved questions, see the separate architecture document supplied with the project.
+See [`QUORUM.md`](QUORUM.md).
 
 ## Security model and limitations
 
@@ -354,9 +269,9 @@ For current implementation details, see [`QUORUM.md`](QUORUM.md). For the propos
 | Payload tampering | Canonical payload digest and Schnorr verification | Depends on correct implementation and trusted key configuration |
 | Wrong feed / precision / operator set | Values are included in the signed payload and checked by the verifier/consumer | Application must configure expected values correctly |
 | Expired / stale data | `valid_until` and configured `max_age` checks | Depends on clock/block-time assumptions and feed policy |
-| Older round | Consumer tracks last accepted round per feed | The current rule permits reuse of the same round; it rejects a lower round |
+| Older round | Quorum consumer requires `round_id >= last` | The same fresh round can be reused |
 | Capsule tampering | Contract verifies capsule contents | Capsule is transport, not a trust boundary |
-| Operator compromise | Operator-set trust and quorum signatures | Current single-signer consumer trusts one operator key; 3-of-5 has the stated Byzantine limitation |
+| Operator compromise | Operator-set trust and quorum signatures | 3-of-5 has the stated Byzantine limitation |
 | Source manipulation | Provider validation, aggregation, operator observation checks | Signatures do not prove upstream data is true |
 | Key management | Local operator keys and contract configuration | Automated rotation/revocation is not implemented |
 
@@ -368,20 +283,12 @@ Additional limitations:
 - Capsules are a private-execution delivery mechanism, not a general public-data transport.
 - L1-to-L2 delivery and zkTLS integrations are future directions, not part of the current end-to-end reference flow.
 
-## Development roadmap
+## Roadmap
 
-The implementation work naturally separates into:
-
-1. Keep the single-signer protocol and cross-language test vectors stable.
-2. Harden and test the five-node quorum protocol and operator configuration.
-3. Complete the quorum capsule specification and its Go/TypeScript/Noir golden vectors.
-4. Integrate the quorum verifier into a dedicated Aztec consumer contract.
-5. Add quorum-aware TypeScript SDK APIs and end-to-end tests.
-6. Deploy independent operators and validate testnet behaviour, costs, and operational recovery.
-7. Design operator-set lifecycle and key rotation.
-8. Evaluate additional data sources and optional zkTLS/L1-to-L2 paths.
-
-The supplied 3-of-5 testnet roadmap is a plan, not evidence that those milestones are complete. The separate distributed architecture draft proposes 4-of-5 as a candidate; the code currently implements 3-of-5.
+1. Independent hosting for the five operators.
+2. Operator-set lifecycle and key rotation.
+3. Constant-time signer and audit.
+4. More feeds and data sources; optional zkTLS / L1-to-L2.
 
 ## Repository hygiene
 

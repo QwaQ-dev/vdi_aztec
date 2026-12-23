@@ -29,8 +29,8 @@ A failed slot is lost; the next slot has another leader. There is no view change
 # everything locally, simulated prices, no internet:
 go run ./cmd/vdi-devnet -tick 5s
 go run ./cmd/vdi-devnet -tick 5s -down 2,3      # two operators never start: still certifies
-curl localhost:18101/v1/attestations/BTC/USD/latest
-curl localhost:18101/v1/status
+curl localhost:18081/v1/attestations/BTC/USD/latest
+curl localhost:18081/v1/status
 ```
 
 Real operators (one process, key, database and URL each):
@@ -82,7 +82,7 @@ GET /v1/feeds   GET /v1/feeds/{feed}      GET /v1/operator-set   GET /v1/status 
 7. `now <= valid_until`.
 
 Go: `pkg/vdiclient` does all of it (`Client.Latest` asks several operators, returns the
-freshest answer that verifies). It is the reference for the TypeScript resolver and the Noir verifier.
+freshest answer that verifies). It is the reference implementation. The TypeScript SDK checks structure and fields only; signatures are verified in Noir.
 
 ## Failure behaviour (tested)
 
@@ -120,8 +120,8 @@ go run ./cmd/genquorum > spec/quorum_vector.json # deterministic TEST vector the
 
 * Only **3-of-5** sets verify on chain (circuit constants). A 4-of-5 set works off chain but is a new circuit on chain.
 * Operator index in the circuit = position in ascending operator-id order.
-* A quorum consumer contract is not in this repository yet. Planned capsule: 132 Fields, slot 2;
-  `quorum.CapsuleFields` / `vdiclient.Attestation.CapsuleFields(set)` produce it.
+* Consumer: `contracts/vdi_consumer_quorum` (132-Field capsule, slot 2). Serves BTC/USD and ETH/USD; a fresh round can be reused.
+  TypeScript: `client/typescript`; Go: `vdiclient.Attestation.CapsuleFields(set)`.
 * Set keys must be pairwise distinct (`NewSet` refuses duplicates): the circuit counts indices,
   so one key under two indices would count as two signers.
 * Earlier prototype measurement: consumer function 18 160 gates (1 signature) -> 19 024 (3 of 5), `bb gates --scheme chonk`.
