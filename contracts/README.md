@@ -21,3 +21,8 @@ cd contracts/vdi_verifier && nargo test
 cd ../vdi_consumer_quorum && aztec compile && aztec test
 cd ../../client/typescript && npm run codegen && npm test
 ```
+
+
+## Reuse the verifier in another repository
+
+`vdi_verifier` is a standalone Noir library. External contracts should use the pinned Nargo Git dependency `vdi_verifier = { git = "https://github.com/QwaQ-dev/vdi_aztec", tag = "v0.2.1", directory = "contracts/vdi_verifier" }`. The reference quorum consumer uses a local `path` dependency only because it lives in this monorepo. See [`vdi_verifier/README.md`](vdi_verifier/README.md).

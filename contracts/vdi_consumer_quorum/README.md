@@ -29,3 +29,16 @@ The commitment is immutable. Rotating operators means deploying a new consumer w
 ## Cost
 
 Not measured for the two-feed version. Run `npm run profile` in `client/typescript`.
+
+
+## Use `vdi_verifier` in your own contract
+
+The consumer is a reference integration, not a mandatory wrapper. Import the verifier directly from Git in your own Noir contract using the pinned dependency below.
+
+```toml
+[dependencies]
+aztec = { git = "https://github.com/aztec-labs-eng/aztec-nr", tag = "v6.0.0", directory = "aztec" }
+vdi_verifier = { git = "https://github.com/QwaQ-dev/vdi_aztec", tag = "v0.2.1", directory = "contracts/vdi_verifier" }
+```
+
+Then call `verify_quorum_attestation` with payload, five trusted operator coordinates, three signatures, the expected operator-set commitment, feed ID, decimals and operator-set ID. Apply your own freshness, application constraints and replay policy after verification. See [`../vdi_verifier/README.md`](../vdi_verifier/README.md) for API details.

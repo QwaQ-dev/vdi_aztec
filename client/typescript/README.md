@@ -10,7 +10,7 @@ The SDK retrieves quorum certificates from a VDI operator API, checks their stru
 
 ## Install from npm
 
-The repository package is prepared as the `0.2.1` quorum release. Install it after that version is published to npm:
+The repository package is `0.2.1` for the quorum API. The public npm registry currently lists `0.1.0` as latest (legacy single-signer); the `0.2.1` source release is not yet published there. Do not use registry latest for quorum integration. After publishing and verifying `0.2.1`, install it with:
 
 ```bash
 npm install @vdi_aztec/sdk@^0.2.1
@@ -52,7 +52,7 @@ console.log({
 });
 ```
 
-`checkAttestation` verifies that the API's decoded fields agree with the canonical 107-byte payload and checks expiration / optional maximum age. It does **not** recompute the Poseidon2 digest or verify Schnorr signatures. Cryptographic verification happens inside Noir.
+`checkAttestation` is a **non-cryptographic attestation preflight**: it decodes the canonical 107-byte payload, checks API fields against payload fields, validates expected metadata and checks expiry / optional maximum age. It does **not** recompute the Poseidon2 digest, validate the operator set, or verify Schnorr signatures. Use it to reject malformed/stale input early, not as proof of authenticity. Cryptographic verification happens inside Noir (or in a separate Go verifier).
 
 ## Aztec integration: 3-of-5 Capsule
 
@@ -198,7 +198,7 @@ The `prepublishOnly` lifecycle runs code generation, type checking, unit tests, 
 
 ## Publish the quorum release
 
-The repository manifest is prepared as `@vdi_aztec/sdk@0.2.0`. The npm registry currently exposes the earlier `0.1.0` legacy package; publish `0.2.0` before telling application developers to install it:
+The repository manifest is `@vdi_aztec/sdk@0.2.1`. The npm registry currently exposes `0.1.0` as latest (legacy single-signer); publish `0.2.1` before telling application developers to install the quorum SDK:
 
 ```bash
 npm login
@@ -206,7 +206,7 @@ npm publish --access public
 npm view @vdi_aztec/sdk version
 ```
 
-`npm publish` runs `prepublishOnly`, including `codegen`, type checking, unit tests and the package build. It requires the Aztec 6 CLI and valid npm publisher credentials. Do not change the version to an already-published version; increment `package.json` and `package-lock.json` together for subsequent releases. After publication, update the README and website status to indicate that `0.2.0` is available.
+`npm publish` runs `prepublishOnly`, including `codegen`, type checking, unit tests and the package build. It requires the Aztec 6 CLI and valid npm publisher credentials. Do not change the version to an already-published version; increment `package.json` and `package-lock.json` together for subsequent releases. After publication, update the README and website status to indicate that `0.2.1` is available, and verify `npm view @vdi_aztec/sdk version` returns the intended release.
 
 ## Security notes
 
@@ -218,3 +218,13 @@ npm view @vdi_aztec/sdk version
 - VDI is experimental and unaudited.
 
 MIT. See [`LICENSE`](LICENSE).
+
+
+## Use cases for the SDK and verifier
+
+- **App-side preflight without a proof:** inspect a returned attestation, decode its value/metadata, detect malformed or inconsistent payload fields, and reject expired/too-old data before asking PXE to prove a contract call. This is a convenience/risk-reduction step, not cryptographic verification.
+- **Custom private DeFi consumer:** use SDK transport and Capsule helpers while importing `vdi_verifier` directly into a custom Noir contract for collateral checks, private lending limits, liquidation triggers, vault rules or private limit orders.
+- **Independent verifier integration:** consume API certificates in a Go service or Explorer and verify signatures against a pinned operator set before storing or displaying verified status.
+- **Custom data-driven Aztec app:** extend feed adapters and policy in the Oracle, then keep application-specific acceptance conditions in the Consumer contract.
+
+For the reusable Noir package's Git dependency and exported functions, see [`../../contracts/vdi_verifier/README.md`](../../contracts/vdi_verifier/README.md).

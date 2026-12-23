@@ -23,7 +23,7 @@ npm run build
 
 ## Developer portal and docs
 
-The Developers page includes the npm SDK install command, a client-side preflight example, and the Aztec Capsule integration path. The Docs section is organized by topic and covers the 107-byte protocol, Go oracle, SDK, Noir verifier, quorum consumer, security, and operations. Keep these pages synchronized with `client/typescript/README.md`, `QUORUM.md`, and the Go / Noir source whenever interfaces change.
+The Developers page includes SDK quickstart, API endpoints, a non-cryptographic Attestation Preflight/decoder, a signature-format demo clearly marked as non-cryptographic, and integration use cases including direct Git import of the Noir library. Docs includes separate API Reference pages for TypeScript SDK and Noir verifier, plus protocol, Oracle, consumer, security and operations. Keep these pages synchronized with `client/typescript/README.md`, `QUORUM.md`, and the Go / Noir source whenever interfaces change.
 
 ## Tests
 

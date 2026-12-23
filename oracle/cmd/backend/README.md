@@ -2,7 +2,7 @@
 
 Part of the working 3-of-5 quorum. Run the commands below from `oracle/`.
 
-Polls the operators' public APIs, **verifies every certificate against the operator set**, stores the
+Polls the operators' public APIs, **cryptographically verifies every certificate against the configured operator set**, stores the
 verified history in SQLite, and serves `/api/v1/*` for the Explorer UI.
 
 ```bash

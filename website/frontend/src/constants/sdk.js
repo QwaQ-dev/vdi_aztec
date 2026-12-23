@@ -1,4 +1,4 @@
-// Versions shown in the docs. Keep in step with the published npm package.
+// Source versions shown in docs. SDK_VERSION is the repo package version; npm latest may lag until publish.
 export const SDK_VERSION = '0.2.1';
 export const AZTEC_VERSION = '6.0.0';
 export const INSTALL_COMMAND = [

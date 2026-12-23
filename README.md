@@ -117,7 +117,7 @@ Pinned versions in `versions.md`:
 | Aztec | `v6.0.0` |
 | Go | `v1.27.5` |
 | Node.js | `v24.15.0` |
-| TypeScript SDK | `@vdi_aztec/sdk@0.2.0` (quorum release prepared; npm publish pending) |
+| TypeScript SDK | Source package `@vdi_aztec/sdk@0.2.1` (quorum); npm registry currently lists legacy `0.1.0` |
 
 The Go module is `github.com/QwaQ-dev/vdi_aztec`.
 
@@ -240,16 +240,28 @@ cd ../vdi_consumer_quorum && aztec compile && aztec test
 
 See [`contracts/README.md`](contracts/README.md).
 
+## Reusable Noir library (`vdi_verifier`)
+
+`contracts/vdi_verifier/` is a standalone Nargo library that other Aztec projects can import directly from Git. It exports Attestation v1 helpers, single-signature verification and the fixed 3-of-5 quorum verifier. Pin a release tag and package directory:
+
+```toml
+[dependencies]
+aztec = { git = "https://github.com/aztec-labs-eng/aztec-nr", tag = "v6.0.0", directory = "aztec" }
+vdi_verifier = { git = "https://github.com/QwaQ-dev/vdi_aztec", tag = "v0.2.1", directory = "contracts/vdi_verifier" }
+```
+
+The verifier is compiled into the caller's Noir circuit. It does not require an Oracle API or SDK at runtime. The caller still owns freshness, replay protection, business logic and trusted-set governance. See [`contracts/vdi_verifier/README.md`](contracts/vdi_verifier/README.md) for the library API.
+
 ## TypeScript SDK
 
-The TypeScript package is `@vdi_aztec/sdk`. The repository is prepared for the `0.2.0` 3-of-5 quorum release. Install that release from npm once it is published:
+The TypeScript package source is `@vdi_aztec/sdk@0.2.1` and targets the 3-of-5 quorum consumer. The npm registry currently lists `0.1.0` as latest, which is the legacy single-signer release. Do not install the registry `latest` for quorum integration; publish and verify `0.2.1` first, or build from this repository:
 
 ```bash
-npm install @vdi_aztec/sdk
+npm install @vdi_aztec/sdk@0.2.1
 npm install @aztec-labs/aztec.js@^6.0.0 # required for Capsule / contract entry points
 ```
 
-The currently indexed `0.1.0` npm release uses the legacy single-signer 111-Field capsule and is not compatible with the 3-of-5 quorum consumer. Do not install `latest` until `0.2.0` is published. Use the `0.2.x` quorum release with `vdi_consumer_quorum` (132 Fields, slot 2). See the [SDK guide](client/typescript/README.md) for npm installation, a read-only quick start, Aztec integration, API reference, and E2E test instructions.
+The currently indexed `0.1.0` npm release uses the legacy single-signer 111-Field capsule and is not compatible with the 3-of-5 quorum consumer. Use the source `0.2.1` release (132 Fields, slot 2) only after publishing it to npm and confirming the registry version; alternatively build the SDK locally. See the [SDK guide](client/typescript/README.md) for npm installation, a read-only quick start, Aztec integration, API reference, and E2E test instructions.
 
 ## Quorum limits
 

@@ -18,11 +18,14 @@ export function DevelopersPage() {
   );
   const [sigInput, setSigInput] = useState(FALLBACK_ATTESTATIONS[0].sigS);
   const [verifyMsg, setVerifyMsg] = useState(null);
+  const [preflightResult, setPreflightResult] = useState(null);
+  const [maxAgeSeconds, setMaxAgeSeconds] = useState('900');
 
   const tabs = [
     { key: 'quickstart', label: 'Quickstart' },
     { key: 'api', label: 'API Reference' },
-    { key: 'decoder', label: 'Payload Decoder (107B)' },
+    { key: 'decoder', label: 'Attestation Preflight (No Crypto)' },
+    { key: 'usecases', label: 'Use Cases' },
     { key: 'verifier', label: 'Signature Verifier' },
   ];
 
@@ -31,7 +34,7 @@ export function DevelopersPage() {
       <div className="space-y-[0.618rem]">
         <h1 className="font-sora phi-text-h2 font-bold text-[#F4F0E9]">Developer Portal</h1>
         <p className="phi-text-body text-[#F4F0E9]/65 max-w-2xl">
-          Go Oracle workflow, the npm package{' '}
+          Reusable Noir verifier, SDK preflight, Go Oracle workflow, the npm package{' '}
           <a href="https://www.npmjs.com/package/@vdi_aztec/sdk" target="_blank" rel="noreferrer" className="font-mono text-[#D6A66A] underline">@vdi_aztec/sdk</a>,
           3-of-5 Aztec Capsule integration, REST API, and Attestation v1 utilities.
         </p>
@@ -72,7 +75,7 @@ export function DevelopersPage() {
             code="VDI_CONSUMER_ADDRESS=0xYOUR_CONSUMER node your_file.js"
           />
           <p className="phi-text-sm text-[#F4F0E9]/55">
-            The local check is a preflight only; Noir verifies the 3-of-5 signatures. The SDK contract artifact is built
+            The source SDK is quorum version {SDK_VERSION}; npm currently lists legacy 0.1.0, so publish/verify the quorum release before installing it from the registry. The local check is a non-cryptographic preflight only; Noir verifies the 3-of-5 signatures. The SDK contract artifact is built
             with Aztec {AZTEC_VERSION}, while Aztec Testnet documentation lists 6.1.0: this combination has not been
             verified end to end. See Docs for deployment parameters and troubleshooting.
           </p>
@@ -114,10 +117,34 @@ export function DevelopersPage() {
         </div>
       )}
 
+
+      {tab === 'usecases' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-[1rem]">
+          {[
+            ['Custom Aztec contract', 'Import vdi_verifier from Git and build your own consumer. Keep VDI signature/payload verification reusable while writing application policy yourself.'],
+            ['Private lending & collateral', 'Use a verified price inside private execution to enforce collateral ratios, credit limits or borrowing conditions without publishing the price in contract state.'],
+            ['Private trading rules', 'Implement limit orders, stop-loss, take-profit and settlement conditions based on a signed market observation.'],
+            ['Vaults & portfolio logic', 'Check price thresholds or rebalance conditions in a private vault strategy.'],
+            ['App-side preflight', 'Use checkAttestation() to decode and sanity-check payload/API consistency and freshness before PXE simulation. This is not signature verification.'],
+            ['Independent certificate monitoring', 'Use a Go verifier or Explorer backend to cryptographically verify certificates against an independently pinned operator set before indexing them.'],
+            ['External data feeds', 'Add a provider adapter and feed policy to Oracle, then consume the normalized attestation from a custom Aztec contract.'],
+            ['Payments & FX conditions', 'Apply a signed exchange rate or asset price to private payment calculations; implement limits and settlement policy in your own contract.'],
+          ].map(([title, desc]) => (
+            <article key={title} className="rounded-xl border border-white/10 bg-[#292929]/55 p-[1rem] space-y-[0.382rem]">
+              <h3 className="font-sora phi-text-h3 text-[#D6A66A]">{title}</h3>
+              <p className="phi-text-sm text-[#F4F0E9]/70">{desc}</p>
+            </article>
+          ))}
+          <div className="md:col-span-2 rounded-lg border border-[#D6A66A]/25 bg-[#D6A66A]/8 p-[1rem] phi-text-sm text-[#F4F0E9]/65">
+            These are integration patterns, not prebuilt financial products. The repository includes the verifier, Oracle, SDK and reference Consumer; each use case still needs its own business logic, risk controls and security review. Open Docs → API Reference for separate TypeScript and Noir references.
+          </div>
+        </div>
+      )}
+
       {tab === 'decoder' && (
         <div className="space-y-[1.618rem]">
           <div className="rounded-lg border border-[#D6A66A]/30 bg-[#D6A66A]/10 px-[1rem] py-[0.618rem] phi-text-sm text-[#D6A66A]">
-            Interactive 107-byte Attestation v1 binary decoder. Canonical source of truth is{' '}
+            Non-cryptographic preflight: validates payload structure and decodes fields only. It does not check Poseidon2 digest or Schnorr signatures. Canonical source of truth is{' '}
             <span className="font-mono">spec/vectors.json</span>.
           </div>
 
@@ -163,6 +190,40 @@ export function DevelopersPage() {
             >
               Decode 107-Byte Payload
             </button>
+            <div className="rounded-lg border border-white/10 bg-[#1B1B1B] p-[1rem] space-y-[0.618rem]">
+              <div className="flex flex-wrap items-end gap-[0.786rem]">
+                <label className="phi-text-sm text-[#F4F0E9]/65">Maximum observation age (seconds)
+                  <input value={maxAgeSeconds} onChange={(e) => setMaxAgeSeconds(e.target.value)} inputMode="numeric"
+                    className="mt-[0.382rem] block w-36 rounded border border-white/10 bg-[#292929] px-[0.618rem] py-[0.382rem] font-mono text-[#F4F0E9]" />
+                </label>
+                <button type="button" onClick={() => {
+                  const decoded = decodeAttestationV1Payload(hexInput);
+                  setDecodeResult(decoded);
+                  if (!decoded.ok || !decoded.fields) {
+                    setPreflightResult({ ok: false, checks: ['Payload structure/domain/field rules failed'], errors: decoded.errors });
+                    return;
+                  }
+                  const now = Math.floor(Date.now() / 1000);
+                  const age = now - decoded.fields.observedAt;
+                  const maxAge = Number(maxAgeSeconds);
+                  const checks = [
+                    '107-byte length, domain, version and field rules passed',
+                    decoded.fields.validUntil > now ? 'valid_until is in the future' : 'attestation is expired',
+                    Number.isFinite(maxAge) && maxAge >= 0 && age <= maxAge ? `observation age ${age}s is within ${maxAge}s` : 'observation age exceeds max age or max-age input is invalid',
+                  ];
+                  const errors = checks.filter((item) => item.includes('expired') || item.includes('exceeds'));
+                  setPreflightResult({ ok: errors.length === 0, checks, errors });
+                }} className="rounded-md border border-[#D6A66A]/40 bg-[#D6A66A]/10 px-[1rem] py-[0.618rem] phi-text-sm font-semibold text-[#D6A66A] hover:bg-[#D6A66A]/15">
+                  Run Preflight (No Signature Check)
+                </button>
+              </div>
+              <p className="phi-text-micro text-[#F4F0E9]/45">This checks payload structure and local freshness only. It does not verify Poseidon2, Schnorr signatures, signer quorum, or trusted operator keys.</p>
+              {preflightResult && <div className={`rounded-md p-[0.786rem] phi-text-sm ${preflightResult.ok ? 'border border-[#B7D7C0]/25 bg-[#B7D7C0]/10 text-[#B7D7C0]' : 'border border-red-500/25 bg-red-500/10 text-red-300'}`}>
+                <div className="font-semibold mb-[0.382rem]">{preflightResult.ok ? 'Preflight passed — NOT cryptographically verified' : 'Preflight failed'}</div>
+                {preflightResult.checks.map((check) => <div key={check}>• {check}</div>)}
+                {preflightResult.errors?.map((error) => <div key={error}>• {error}</div>)}
+              </div>}
+            </div>
           </div>
 
           {decodeResult && (
@@ -246,13 +307,13 @@ export function DevelopersPage() {
               onClick={() =>
                 setVerifyMsg(
                   sigInput && !sigInput.startsWith('0x0000') && sigInput.length >= 64
-                    ? { ok: true, text: 'Format check passed (UI preview only). Use vdi_verifier::verify_attestation in Noir or go test ./internal/attest for real cryptographic verification.' }
+                    ? { ok: true, text: 'Format check passed (not cryptographic verification). Use vdi_verifier in Noir or the Go verifier to validate signatures against trusted keys.' }
                     : { ok: false, text: 'Rejected: scalar must be non-zero 32-byte hex.' }
                 )
               }
               className="rounded-md bg-[#D6A66A] text-[#151515] px-[1rem] py-[0.618rem] phi-text-sm font-semibold hover:bg-[#D6A66A]/90"
             >
-              Check Signature Format
+              Demo: Check Signature Scalar Format
             </button>
           </div>
 

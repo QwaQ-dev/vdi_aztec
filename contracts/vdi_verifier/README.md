@@ -1,48 +1,54 @@
-## Delivering the attestation through a capsule (Aztec)
+# `vdi_verifier` — reusable Noir verification library
 
-The legacy single-signer consumer reads the attestation from a PXE capsule. If you do the same, define this struct in your contract crate (it needs `aztec`) and keep the layout exactly: the legacy layout is 111 Fields (the current SDK writes the 132-Field quorum capsule instead) (107 payload bytes, one per Field, then the four 128-bit limbs of the signature scalars).
+This package (`type = "lib"`) provides VDI Attestation v1 encoding/decoding, digest generation and Schnorr verification, plus a fixed 3-of-5 operator quorum verifier. It is intended to be imported by Aztec/Noir applications that need authenticated external data without implementing the VDI cryptographic primitives themselves.
 
-```noir
-use aztec::protocol::traits::{Deserialize, Serialize};
+## External Git dependency
 
-pub global VDI_ATTESTATION_SLOT: Field = 1;
+## Import `vdi_verifier` from Git (external Noir projects)
 
-#[derive(Deserialize, Serialize)]
-pub struct AttestationCapsule {
-    pub payload: [u8; 107],
-    pub s_lo: Field,
-    pub s_hi: Field,
-    pub e_lo: Field,
-    pub e_hi: Field,
-}
+The verifier is a reusable Noir library in this repository. A consumer outside this monorepo can pin it as a Nargo Git dependency: use the repository tag and package directory. The repository tag `v0.2.1` is present in this source snapshot.
+
+```toml
+[dependencies]
+# Aztec dependency should match the contract/toolchain version used by your app.
+aztec = { git = "https://github.com/aztec-labs-eng/aztec-nr", tag = "v6.0.0", directory = "aztec" }
+vdi_verifier = { git = "https://github.com/QwaQ-dev/vdi_aztec", tag = "v0.2.1", directory = "contracts/vdi_verifier" }
 ```
 
-Load it in a private function and verify it. Nothing loaded from a capsule is trusted:
+Then import the library API in Noir: 
 
 ```noir
-use aztec::oracle::capsules;
-use std::embedded_curve_ops::EmbeddedCurveScalar;
-use vdi_verifier::verify_attestation;
-
-let scope = self.msg_sender();
-let maybe: Option<AttestationCapsule> =
-    unsafe { capsules::load(self.address, VDI_ATTESTATION_SLOT, scope) };
-assert(maybe.is_some(), "no attestation capsule");
-let cap = maybe.unwrap();
-
-let attestation = verify_attestation(
-    cap.payload,
-    public_key, // EmbeddedCurvePoint, the trusted operator key stored in your contract
-    EmbeddedCurveScalar::new(cap.s_lo, cap.s_hi),
-    EmbeddedCurveScalar::new(cap.e_lo, cap.e_hi),
-    expected_feed_id,
-    expected_decimals,
-    expected_operator_set_id,
-);
+use vdi_verifier::{
+    Attestation,
+    verify_quorum_attestation,
+    operators_from_coordinates,
+    signatures_from_limbs,
+    operator_set_commitment,
+};
 ```
 
-Then enqueue a public function for freshness and rollback checks, as `contracts/vdi_consumer` does.
+`verify_quorum_attestation` verifies the canonical payload, expected feed/decimals/operator-set ID, committed five-key operator set, three distinct sorted signer indices, and all three Schnorr signatures. Freshness, application-specific limits, round/replay policy, and the use of the returned value remain the calling contract's responsibility. `vdi_consumer_quorum` is the reference implementation.
 
-## 3-of-5 quorum
+For development inside this repository, the local dependency remains convenient: `vdi_verifier = { path = "../../vdi_verifier" }`. For released applications, prefer a pinned Git tag over a moving branch. The dependency is source code compiled into the Noir circuit; it is not a runtime service or npm package.
 
-`verify_quorum_attestation(...)` checks three distinct signatures from a committed set of five operators over one payload digest (`src/quorum.nr`). `operator_set_commitment(...)` computes the value a consumer should store. Freshness and replay checks remain the calling contract's job. The reference consumer does not call this verifier yet.
+## Exported API
+
+From `src/lib.nr`: `Attestation`, `attestation_digest`, `decode_attestation`, `encode_attestation`, `pack31`, `validate_domain`, `validate_fields`, `verify_domain`, `scalar_from_limbs`, `try_verify_attestation`, `verify_attestation`, `verify_signature_only`, `N_OPERATORS`, `THRESHOLD`, `OperatorSignature`, `operators_from_coordinates`, `signatures_from_limbs`, `operator_set_commitment`, and `verify_quorum_attestation`. Confirm exact signatures in the pinned release source when integrating.
+
+### Quorum verification
+
+`verify_quorum_attestation(...)` verifies: canonical 107-byte domain/payload fields; expected feed ID, decimals and operator-set ID; the five public keys against the contract's stored Poseidon2 commitment; distinct operator keys; three sorted, unique signer indices in range; and three valid signatures over the same payload digest. It returns the decoded `Attestation`.
+
+Freshness, max-age, feed business rules, round rollback, one-time use, and application policy are intentionally enforced by the calling contract. The library does not fetch data, contact operators, or create Capsules.
+
+## Capsule integration
+
+The reference quorum consumer uses a 132-Field Capsule in slot `2`. Capsule data is untrusted: it is passed to `verify_quorum_attestation` and validated inside Noir. See [`../vdi_consumer_quorum/README.md`](../vdi_consumer_quorum/README.md) and [`../../client/typescript/README.md`](../../client/typescript/README.md) for the reference transport.
+
+## Tests
+
+```bash
+nargo test
+```
+
+VDI is experimental and unaudited. A valid signature confirms key authorization over a payload, not the truthfulness of upstream data.
