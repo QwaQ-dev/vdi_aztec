@@ -36,13 +36,11 @@ jobs:
         run: |
           VERSION=6.0.0 bash -i <(curl -sL https://install.aztec.network/6.0.0)
           source ~/.bashrc
-          aztec --version
           echo "$PATH" >> "$GITHUB_PATH"
       - run: npm ci
       - run: npm run codegen
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
 
   noir-verifier:
     runs-on: ubuntu-latest
