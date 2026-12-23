@@ -1,6 +1,6 @@
 ## Delivering the attestation through a capsule (Aztec)
 
-The reference consumer reads the attestation from a PXE capsule. If you do the same, define this struct in your contract crate (it needs `aztec`) and keep the layout exactly: the TypeScript SDK writes these 111 Fields (107 payload bytes, one per Field, then the four 128-bit limbs of the signature scalars).
+The legacy single-signer consumer reads the attestation from a PXE capsule. If you do the same, define this struct in your contract crate (it needs `aztec`) and keep the layout exactly: the legacy layout is 111 Fields (the current SDK writes the 132-Field quorum capsule instead) (107 payload bytes, one per Field, then the four 128-bit limbs of the signature scalars).
 
 ```noir
 use aztec::protocol::traits::{Deserialize, Serialize};

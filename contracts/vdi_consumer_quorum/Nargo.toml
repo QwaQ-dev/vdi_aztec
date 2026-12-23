@@ -1,0 +1,2 @@
+[workspace]
+members = ["vdi_consumer_quorum_contract", "vdi_consumer_quorum_test"]

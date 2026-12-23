@@ -12,5 +12,6 @@ pub use verify::{
 };
 
 pub use quorum::{
-    N_OPERATORS, OperatorSignature, THRESHOLD, operator_set_commitment, verify_quorum_attestation,
+    N_OPERATORS, OperatorSignature, THRESHOLD, operators_from_coordinates, signatures_from_limbs,
+    operator_set_commitment, verify_quorum_attestation,
 };

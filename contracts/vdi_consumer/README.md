@@ -9,7 +9,7 @@ Reference consumer for VDI attestations. It loads an attestation from a PXE caps
 | `_consume_round(...)` | public, `only_self` | Freshness (`valid_until`, `max_age`) and rollback protection (`round_id >= last`). |
 | `get_last_round_id()` | public | Last accepted round. |
 
-The capsule layout and slot are defined in `vdi_consumer_contract/src/capsule.nr`. The TypeScript SDK must match it.
+The capsule layout and slot are defined in `vdi_consumer_contract/src/capsule.nr`. The TypeScript SDK targets the quorum layout, not this one.
 
 ## Build and test
 
@@ -18,14 +18,6 @@ aztec compile
 aztec test
 ```
 
-## TypeScript bindings
-
-After recompiling, regenerate the bindings into the SDK. Adjust the output path if your layout differs:
-
-```bash
-aztec codegen target -o ../../client/typescript/src/generated
-```
-
 ## Quorum status
 
-The 3-of-5 operator quorum is working off-chain (nodes, certificates, API, Explorer, Go client). This consumer is not part of it yet: it verifies **one** operator signature.
+This is the legacy single-signer consumer: it verifies **one** signature and the TypeScript SDK no longer supports it. Use [`vdi_consumer_quorum`](../vdi_consumer_quorum/README.md).
