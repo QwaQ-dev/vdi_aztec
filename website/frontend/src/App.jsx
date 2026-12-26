@@ -14,6 +14,7 @@ import { AttestationDetailPage } from './pages/AttestationDetailPage';
 import { DevelopersPage } from './pages/DevelopersPage';
 import { DocsPage } from './pages/DocsPage';
 import { AboutPage } from './pages/AboutPage';
+import { FeedProposalPage } from './pages/FeedProposalPage';
 
 // ---------------------------------------------------------------------------
 // Main Application Component
@@ -208,6 +209,7 @@ export default function App() {
         {route.page === 'feeds' && route.id && (
           <FeedDetailPage feedId={route.id} navigate={navigate} data={data} />
         )}
+        {route.page === 'propose-feed' && <FeedProposalPage navigate={navigate} />}
         {route.page === 'attestations' && !route.id && <AttestationsPage navigate={navigate} data={data} />}
         {route.page === 'attestations' && route.id && (
           <AttestationDetailPage attestationId={route.id} navigate={navigate} data={data} />

@@ -1,4 +1,4 @@
-# `vdi_verifier` — reusable Noir verification library
+# `vdi_verifier` -  reusable Noir verification library
 
 This package (`type = "lib"`) provides VDI Attestation v1 encoding/decoding, digest generation and Schnorr verification, plus a fixed 3-of-5 operator quorum verifier. It is intended to be imported by Aztec/Noir applications that need authenticated external data without implementing the VDI cryptographic primitives themselves.
 

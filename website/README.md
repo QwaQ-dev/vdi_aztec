@@ -35,3 +35,20 @@ Point the backend `-operator-set` flag at the public operator-set JSON. It needs
 ## Developer documentation
 
 The **Developers** page covers the reusable Noir verifier, SDK quickstart, non-cryptographic attestation preflight, API, payload decoder, and use cases. **Docs → API Reference** contains separate TypeScript SDK and Noir verifier references. The canonical SDK reference is [`../client/typescript/README.md`](../client/typescript/README.md); the Noir API is documented in [`../contracts/vdi_verifier/README.md`](../contracts/vdi_verifier/README.md). Check npm registry before claiming a release is published; the source package is version 0.2.1. The repository currently pins Aztec 6.0.0, whereas the current Testnet documentation lists 6.1.0; the testnet E2E compatibility gap is explicitly documented and must be resolved before claiming a current Testnet pass.
+
+
+## Feed Catalog and proposals
+
+The frontend now includes a roadmap-aware Feed Catalog at **Feeds**:
+- `Live` means the feed is implemented in VDI. Current values and telemetry are shown only when the Explorer API returns them.
+- `Planned` means the feed is on the roadmap and is not available for consumption.
+- The public catalog contains four categories: Crypto & Digital Assets, Traditional Financial Markets, Randomness & Entropy, and an open Real-World Data category.
+- The initial crypto catalog includes `AZTEC/USD` and `ZEC/USD`. Initial Forex pairs all include USD and retain conventional quote direction.
+- A feed returned by the live Explorer API is displayed as Live even if its static catalog entry was previously Planned.
+
+The `Propose a Feed` form submits JSON to `POST /api/feed-proposals`, served by the Explorer backend (`oracle/cmd/backend`, see its README).
+
+Expected request fields:
+`category`, `requested_data`, `description`, `use_case`, `suggested_sources`, `desired_update_interval`, `suggested_type`, `unit`, `contact`, `project_url`, and `honeypot`.
+
+The backend must validate and persist the proposal before returning success. Submitted source URLs must never be fetched automatically. Notification delivery must happen after persistence and must not cause a saved proposal to be lost.

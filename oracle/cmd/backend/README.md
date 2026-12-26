@@ -22,6 +22,14 @@ go test ./internal/explorer
 | `-retention` | `720h` | how long certificates are kept |
 | `-static` | empty | directory with the built frontend (empty = API only) |
 
+## Feed proposals
+
+`POST /api/feed-proposals` (see `docs/feed-proposals.md`) stores the request in the `feed_proposals`
+table of the `-db` file and then notifies a Telegram chat. Set `VDI_TELEGRAM_BOT_TOKEN` and
+`VDI_TELEGRAM_CHAT_ID`; without them proposals are still saved and are sent once both are set.
+Failed deliveries are retried with backoff. Limit: 5 requests per hour per IP; behind a reverse
+proxy start with `-trust-proxy`, otherwise all visitors share one limit.
+
 ## API
 
 | Route | Returns |

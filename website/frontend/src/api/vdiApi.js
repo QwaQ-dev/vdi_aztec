@@ -69,3 +69,32 @@ export async function loadSnapshot({ refresh = false } = {}) {
   ]);
   return { overview, operators, feeds, attestations: atts.items, nextCursor: atts.nextCursor };
 }
+
+
+// Feed proposal submission. The Explorer backend must implement this endpoint;
+// a missing endpoint is surfaced to the user rather than silently discarding input.
+export async function submitFeedProposal(payload) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(BASE + '/api/feed-proposals', {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal,
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(body.error || `Proposal submission failed (${res.status})`);
+      err.status = res.status;
+      throw err;
+    }
+    return body;
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('Proposal request timed out');
+    if (error instanceof TypeError) throw new Error('Could not reach the VDI API. Your proposal has not been submitted.');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}

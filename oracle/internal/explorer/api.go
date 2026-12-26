@@ -16,12 +16,24 @@ import (
 type API struct {
 	p          *Poller
 	corsOrigin string
+
+	trustProxy    bool
+	proposalLimit *rateLimiter
 }
+
+// Option adjusts the API.
+type Option func(*API)
+
+// TrustProxy takes the client address from X-Real-IP / X-Forwarded-For.
+func TrustProxy(v bool) Option { return func(a *API) { a.trustProxy = v } }
 
 // NewAPI returns the Explorer's HTTP handler. corsOrigin is the allowed browser origin
 // ("*" for development, the site's origin in production).
-func NewAPI(p *Poller, corsOrigin string) http.Handler {
-	a := &API{p: p, corsOrigin: corsOrigin}
+func NewAPI(p *Poller, corsOrigin string, opts ...Option) http.Handler {
+	a := &API{p: p, corsOrigin: corsOrigin, proposalLimit: &rateLimiter{max: 5, window: time.Hour}}
+	for _, o := range opts {
+		o(a)
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", a.health)
 	mux.HandleFunc("GET /api/v1/overview", a.overview)
@@ -33,6 +45,7 @@ func NewAPI(p *Poller, corsOrigin string) http.Handler {
 	mux.HandleFunc("GET /api/v1/attestations/{id}", a.attestation)
 	mux.HandleFunc("GET /api/v1/decode", a.decode)
 	mux.HandleFunc("GET /api/v1/operator-set", a.operatorSet)
+	mux.HandleFunc("POST /api/feed-proposals", a.createProposal)
 	// Same routes and shapes as an operator's public API, served from the Explorer's verified
 	// store, for the Developers page and for CI checks.
 	mux.HandleFunc("GET /v1/feeds", a.operatorStyleFeeds)
@@ -44,7 +57,7 @@ func (a *API) wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("Access-Control-Allow-Origin", a.corsOrigin)
-		h.Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+		h.Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		h.Set("Access-Control-Allow-Headers", "Content-Type, If-None-Match")
 		h.Set("X-Content-Type-Options", "nosniff")
 		if r.Method == http.MethodOptions {

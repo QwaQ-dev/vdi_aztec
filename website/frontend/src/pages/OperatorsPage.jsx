@@ -73,10 +73,10 @@ export function OperatorsPage({ navigate, data }) {
                 <td className="py-[1rem] px-[1rem]"><StatusBadge status={op.verification} size="xs" /></td>
                 <td className="py-[1rem] px-[1rem]"><StatusBadge status={op.quorumParticipation} size="xs" /></td>
                 <td className="py-[1rem] px-[1rem] font-mono phi-text-sm text-[#F4F0E9]/50">
-                  {op.lastHeartbeat || '—'}
+                  {op.lastHeartbeat || '- '}
                 </td>
                 <td className="py-[1rem] px-[1rem] font-mono phi-text-sm text-[#F4F0E9]/70">
-                  {op.latestRound !== null ? `#${op.latestRound}` : '—'}
+                  {op.latestRound !== null ? `#${op.latestRound}` : '- '}
                 </td>
                 <td className="py-[1rem] px-[1rem] font-mono phi-text-sm text-[#F4F0E9]/60">
                   {op.pubKeyX ? truncateMiddle(op.pubKeyX, 8, 6) : 'Unassigned'}

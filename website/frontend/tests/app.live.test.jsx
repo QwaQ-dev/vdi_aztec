@@ -50,7 +50,7 @@ describe('Explorer against a live 3-of-5 network', () => {
     const rows = screen.getAllByRole('row');
     expect(rows.length).toBeGreaterThan(3);
     fireEvent.click(rows[1]);
-    await wait(() => expect(screen.getByText(/Quorum Signatures — 3 of 3 required/)).toBeTruthy());
+    await wait(() => expect(screen.getByText(/Quorum Signatures -  3 of 3 required/)).toBeTruthy());
     expect(screen.getAllByText(/^s: 0x[0-9a-f]{64}/).length).toBe(3);
     expect(screen.getByText(/operator_set_id = 100/)).toBeTruthy();
     fireEvent.click(screen.getByText('Back to Attestations'));

@@ -121,7 +121,7 @@ export function AttestationDetailPage({ attestationId, navigate, data }) {
       {att.signatures && att.signatures.length > 0 && (
         <div className="rounded-lg border border-white/10 bg-[#292929]/50 p-[1.618rem] space-y-[1rem]">
           <h2 className="font-sora phi-text-body font-semibold text-[#F4F0E9]">
-            Quorum Signatures — {att.signers} of {att.threshold} required
+            Quorum Signatures -  {att.signers} of {att.threshold} required
           </h2>
           {att.signatures.map((sg) => (
             <div key={sg.signerId} className="space-y-[0.236rem]">

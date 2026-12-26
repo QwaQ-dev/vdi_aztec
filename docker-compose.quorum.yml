@@ -48,6 +48,9 @@ services:
     command: ["backend", "-operator-set", "/etc/vdi/operator_set.json", "-listen", ":8080", "-db", "/data/explorer.db", "-tick", "1m", "-static", "/web"]
     volumes: ["explorer-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
     ports: ["127.0.0.1:8080:8080"]
+    environment:
+      VDI_TELEGRAM_BOT_TOKEN: ${VDI_TELEGRAM_BOT_TOKEN:-}
+      VDI_TELEGRAM_CHAT_ID: ${VDI_TELEGRAM_CHAT_ID:-}
     depends_on: [node1, node2, node3, node4, node5]
     restart: unless-stopped
 

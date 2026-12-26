@@ -219,7 +219,7 @@ export function DevelopersPage() {
               </div>
               <p className="phi-text-micro text-[#F4F0E9]/45">This checks payload structure and local freshness only. It does not verify Poseidon2, Schnorr signatures, signer quorum, or trusted operator keys.</p>
               {preflightResult && <div className={`rounded-md p-[0.786rem] phi-text-sm ${preflightResult.ok ? 'border border-[#B7D7C0]/25 bg-[#B7D7C0]/10 text-[#B7D7C0]' : 'border border-red-500/25 bg-red-500/10 text-red-300'}`}>
-                <div className="font-semibold mb-[0.382rem]">{preflightResult.ok ? 'Preflight passed — NOT cryptographically verified' : 'Preflight failed'}</div>
+                <div className="font-semibold mb-[0.382rem]">{preflightResult.ok ? 'Preflight passed -  NOT cryptographically verified' : 'Preflight failed'}</div>
                 {preflightResult.checks.map((check) => <div key={check}>• {check}</div>)}
                 {preflightResult.errors?.map((error) => <div key={error}>• {error}</div>)}
               </div>}
@@ -284,7 +284,7 @@ export function DevelopersPage() {
         <div className="space-y-[1.618rem]">
           <div className="rounded-lg border border-white/10 bg-[#292929]/60 p-[1rem] phi-text-sm text-[#F4F0E9]/75 space-y-[0.382rem]">
             <p className="font-medium text-[#D6A66A]">
-              Non-cryptographic UI preview — canonical verification runs inside Noir.
+              Non-cryptographic UI preview -  canonical verification runs inside Noir.
             </p>
             <p className="font-mono phi-text-micro text-[#F4F0E9]/65">
               R = s·G + e·P &nbsp;|&nbsp; e = Poseidon2([DST, R.x, P.x, P.y, message], 5)

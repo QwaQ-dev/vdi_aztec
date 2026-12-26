@@ -10,7 +10,7 @@ export function StatusBadge({ status, size = 'sm' }) {
   let Icon = HelpCircle;
 
   if (
-    ['implemented', 'online', 'healthy', 'fresh', 'verified', 'valid', 'reachable', 'participating'].includes(s)
+    ['live', 'implemented', 'online', 'healthy', 'fresh', 'verified', 'valid', 'reachable', 'participating'].includes(s)
   ) {
     classes = 'bg-[#B7D7C0]/10 text-[#B7D7C0] border-[#B7D7C0]/25';
     Icon = CheckCircle2;

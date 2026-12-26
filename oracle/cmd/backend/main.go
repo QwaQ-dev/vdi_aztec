@@ -4,7 +4,8 @@
 //
 //	go run ./website/backend -operator-set operator_set.json -listen :8090
 //
-// It holds no secrets: only the public operator set. Every status it reports is measured;
+// Its only secret is the optional Telegram bot token (feed proposals); it holds no signing keys.
+// Every status it reports is measured;
 // what it cannot observe is "Unknown".
 package main
 
@@ -34,6 +35,7 @@ func main() {
 		cors        = flag.String("cors-origin", "*", "allowed browser origin (set the site's origin in production)")
 		retention   = flag.Duration("retention", 30*24*time.Hour, "how long certificates are kept (0 = forever)")
 		static      = flag.String("static", "", "directory with the built frontend (empty = API only)")
+		trustProxy  = flag.Bool("trust-proxy", false, "take client IPs from X-Real-IP / X-Forwarded-For (only behind a reverse proxy)")
 	)
 	flag.Parse()
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
@@ -63,7 +65,15 @@ func main() {
 	defer stop()
 	go p.Run(ctx)
 
-	handler := explorer.NewAPI(p, *cors)
+	handler := explorer.NewAPI(p, *cors, explorer.TrustProxy(*trustProxy))
+
+	// Secrets come from the environment, never from flags or the frontend.
+	tg := &explorer.Telegram{Token: os.Getenv("VDI_TELEGRAM_BOT_TOKEN"), ChatID: os.Getenv("VDI_TELEGRAM_CHAT_ID")}
+	if tg.Token != "" && tg.ChatID != "" {
+		go explorer.RunNotifier(ctx, st, tg, 15*time.Second, log)
+	} else {
+		log.Warn("Telegram is not configured: proposals are saved, notifications stay queued")
+	}
 	if *static != "" {
 		mux := http.NewServeMux()
 		mux.Handle("/api/", handler)

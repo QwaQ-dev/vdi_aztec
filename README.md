@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/%40vdi_aztec%2Fsdk?label=npm)](https://www.npmjs.com/package/%40vdi_aztec/sdk)
 
-VDI (Verifiable Data Infrastructure) is an experimental infrastructure layer for delivering authenticated off-chain data into Aztec smart-contract execution. It lets an application consume a structured attestation—such as a market-price observation—without treating an API response or client-side resolver as trusted.
+VDI (Verifiable Data Infrastructure) is an experimental infrastructure layer for delivering authenticated off-chain data into Aztec smart-contract execution. It lets an application consume a structured attestation- such as a market-price observation- without treating an API response or client-side resolver as trusted.
 
 The project combines a Go oracle/operator implementation, a versioned cryptographic attestation format, Noir verification, an Aztec consumer contract, and a TypeScript SDK.
 
@@ -83,7 +83,7 @@ Poseidon2 hash over BN254
 Schnorr signature over Grumpkin
 ```
 
-The signature is over the digest of the canonical binary payload—not over a JSON string. The reference scheme follows `noir-lang/poseidon` v0.4.0 and `noir-lang/schnorr` v0.4.0. See the protocol specification for the exact domain separator, field ordering, encoding, and signature equations.
+The signature is over the digest of the canonical binary payload- not over a JSON string. The reference scheme follows `noir-lang/poseidon` v0.4.0 and `noir-lang/schnorr` v0.4.0. See the protocol specification for the exact domain separator, field ordering, encoding, and signature equations.
 
 ### Feed IDs and fixed-point values
 

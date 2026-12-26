@@ -12,8 +12,8 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
         { label: 'Network Status', value: ov.networkStatus, sub: 'Measured from operators', badge: <StatusBadge status={ov.networkStatus} size="xs" /> },
         { label: 'Active Operators', value: `${ov.activeOperators} / ${ov.configuredOperators}`, sub: 'reachable / configured' },
         { label: 'Quorum Model', value: ov.quorumModel, sub: `operator set #${ov.operatorSetId}` },
-        { label: 'Supported Feeds', value: String(ov.feedsCount), sub: ov.feeds.join(', ') || '—' },
-        { label: 'Latest Attestation', value: ov.latestAttestationRound != null ? `#${ov.latestAttestationRound}` : '—', sub: ov.latestAttestationFeed || 'none yet', mono: true },
+        { label: 'Supported Feeds', value: String(ov.feedsCount), sub: ov.feeds.join(', ') || '- ' },
+        { label: 'Latest Attestation', value: ov.latestAttestationRound != null ? `#${ov.latestAttestationRound}` : '- ', sub: ov.latestAttestationFeed || 'none yet', mono: true },
         { label: 'Last Status Update', value: lastRefreshed.slice(11, 19), sub: 'UTC', mono: true },
       ]
     : [
@@ -22,7 +22,7 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
     { label: 'Quorum Model', value: '3-of-5', sub: 'quorum certificate' },
     { label: 'Supported Feeds', value: '2', sub: 'BTC/USD, ETH/USD' },
     { label: 'Latest Attestation', value: '#42', sub: 'eth_usd_basic ref', mono: true },
-    { label: 'Last Status Update', value: lastRefreshed === 'Awaiting telemetry' ? '—' : lastRefreshed.slice(11, 19), sub: lastRefreshed === 'Awaiting telemetry' ? 'Awaiting telemetry' : 'UTC (demo)', mono: true },
+    { label: 'Last Status Update', value: lastRefreshed === 'Awaiting telemetry' ? '- ' : lastRefreshed.slice(11, 19), sub: lastRefreshed === 'Awaiting telemetry' ? 'Awaiting telemetry' : 'UTC (demo)', mono: true },
       ];
 
   const steps = [
@@ -218,14 +218,14 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
               </div>
 
               <div className="font-sora phi-text-h2 font-bold text-[#F4F0E9] tabular-nums">
-                {f.latestValue ?? '—'}
+                {f.latestValue ?? '- '}
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-[0.618rem] phi-text-micro font-mono text-[#F4F0E9]/60 pt-[0.618rem] border-t border-white/5">
-                <div>decimals: {f.decimals ?? '—'}</div>
-                <div>sources: {f.sourceCount ?? '—'}</div>
-                <div>spread: {f.spreadBps ?? '—'} bps</div>
-                <div className="text-[#D6A66A]">round #{f.roundId ?? '—'}</div>
+                <div>decimals: {f.decimals ?? '- '}</div>
+                <div>sources: {f.sourceCount ?? '- '}</div>
+                <div>spread: {f.spreadBps ?? '- '} bps</div>
+                <div className="text-[#D6A66A]">round #{f.roundId ?? '- '}</div>
               </div>
             </button>
           ))}
