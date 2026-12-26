@@ -35,7 +35,7 @@ func main() {
 		cors        = flag.String("cors-origin", "*", "allowed browser origin (set the site's origin in production)")
 		retention   = flag.Duration("retention", 30*24*time.Hour, "how long certificates are kept (0 = forever)")
 		static      = flag.String("static", "", "directory with the built frontend (empty = API only)")
-		trustProxy  = flag.Bool("trust-proxy", false, "take client IPs from X-Real-IP / X-Forwarded-For (only behind a reverse proxy)")
+		trustProxy  = flag.Bool("trust-proxy", false, "take client IPs from X-Forwarded-For (only behind a reverse proxy)")
 	)
 	flag.Parse()
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))

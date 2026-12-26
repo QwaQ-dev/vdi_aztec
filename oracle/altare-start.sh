@@ -23,7 +23,7 @@ done
 # the explorer must not inherit the signing keys
 env -u VDI_SK_1 -u VDI_SK_2 -u VDI_SK_3 -u VDI_SK_4 -u VDI_SK_5 -u VDI_OPERATOR_SK \
   ./.altare/explorer -operator-set altare.operator_set.json -listen ":$PORT" \
-  -db data/explorer.db -tick 10m -static "$WEB" &
+  -db data/explorer.db -tick 10m -static "$WEB" -trust-proxy &
 pids="$pids $!"
 
 # if any process dies, stop everything so the supervisor restarts it all

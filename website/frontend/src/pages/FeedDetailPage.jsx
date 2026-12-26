@@ -64,7 +64,7 @@ export function FeedDetailPage({ feedId, navigate, data }) {
             {hasLiveTelemetry ? 'Latest Value' : feed.status === 'live' ? 'Telemetry unavailable' : 'Availability'}
           </span>
           <span className="font-sora phi-text-h3 font-semibold tabular-nums text-[#F4F0E9] block mt-2">
-            {hasLiveTelemetry ? (liveFeed.latestValue ?? '- ') : feed.status === 'planned' ? 'Planned' : '- '}
+            {hasLiveTelemetry ? (liveFeed.latestValue ?? '—') : feed.status === 'planned' ? 'Planned' : '—'}
           </span>
           {hasLiveTelemetry && liveFeed.observedAt && (
             <span className="font-mono phi-text-sm text-[#F4F0E9]/40 block mt-2">Observed {liveFeed.observedAt}</span>
@@ -101,7 +101,7 @@ export function FeedDetailPage({ feedId, navigate, data }) {
             {stats.map(([label, value]) => (
               <div key={label} className="rounded-lg border border-white/10 bg-[#292929]/60 p-4">
                 <span className="font-mono phi-text-sm text-[#F4F0E9]/45 block">{label}</span>
-                <span className="font-mono phi-text-body font-semibold text-[#F4F0E9]">{value ?? '- '}</span>
+                <span className="font-mono phi-text-body font-semibold text-[#F4F0E9]">{value ?? '—'}</span>
               </div>
             ))}
           </section>
@@ -115,7 +115,7 @@ export function FeedDetailPage({ feedId, navigate, data }) {
             </div>
             <p className="phi-text-body text-[#F4F0E9]/50">
               {liveFeed.roundId != null
-                ? `Verified against the operator set: ${liveFeed.signers ?? liveFeed.sourceCount ?? '- '} of ${liveFeed.threshold ?? '- '} operators signed round #${liveFeed.roundId}.`
+                ? `Verified against the operator set: ${liveFeed.signers ?? liveFeed.sourceCount ?? '—'} of ${liveFeed.threshold ?? '—'} operators signed round #${liveFeed.roundId}.`
                 : 'No certified attestation has been reported for this feed.'}
             </p>
           </section>

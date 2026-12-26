@@ -27,7 +27,8 @@ go test ./internal/explorer
 `POST /api/feed-proposals` (see `docs/feed-proposals.md`) stores the request in the `feed_proposals`
 table of the `-db` file and then notifies a Telegram chat. Set `VDI_TELEGRAM_BOT_TOKEN` and
 `VDI_TELEGRAM_CHAT_ID`; without them proposals are still saved and are sent once both are set.
-Failed deliveries are retried with backoff. Limit: 5 requests per hour per IP; behind a reverse
+Failed deliveries are retried with backoff. Limits: one accepted proposal per 10 minutes and 10 requests per hour per IP, 20 proposals per day
+in total, and the same data cannot be requested twice within a day; behind a reverse
 proxy start with `-trust-proxy`, otherwise all visitors share one limit.
 
 ## API

@@ -189,6 +189,19 @@ func (s *Store) MarkNotifyFailed(id string, next time.Time, reason string) error
 	return err
 }
 
+// Limits on saved proposals. The daily one and the duplicate check live in the database, so
+// they survive restarts and hold whatever address a client appears to have.
+const maxProposalsPerDay = 20
+
+// proposalBlocked reports whether the same data was requested in the last day, and how
+// many proposals were saved in that time.
+func (s *Store) proposalBlocked(p Proposal, now time.Time) (duplicate bool, saved int, err error) {
+	err = s.db.QueryRow(`SELECT COALESCE(SUM(category = ? AND lower(requested_data) = lower(?)), 0) > 0, COUNT(*)
+		FROM feed_proposals WHERE created_at > ?`,
+		p.Category, p.RequestedData, now.Add(-24*time.Hour).Unix()).Scan(&duplicate, &saved)
+	return duplicate, saved, err
+}
+
 // rateLimiter is a fixed-window counter per client, in memory.
 type rateLimiter struct {
 	mu     sync.Mutex
@@ -215,9 +228,6 @@ func (l *rateLimiter) allow(key string, now time.Time) bool {
 // otherwise any client could forge them and dodge the limit.
 func clientIP(r *http.Request, trustProxy bool) string {
 	if trustProxy {
-		if v := strings.TrimSpace(r.Header.Get("X-Real-IP")); v != "" {
-			return v
-		}
 		if v := r.Header.Get("X-Forwarded-For"); v != "" {
 			parts := strings.Split(v, ",") // the last entry is the one our proxy appended
 			return strings.TrimSpace(parts[len(parts)-1])
@@ -237,7 +247,8 @@ func (a *API) createProposal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := time.Now()
-	if !a.proposalLimit.allow(clientIP(r, a.trustProxy), now) {
+	ip := clientIP(r, a.trustProxy)
+	if !a.attemptLimit.allow(ip, now) {
 		w.Header().Set("Retry-After", "3600")
 		fail(w, http.StatusTooManyRequests, "too many proposals, try again later")
 		return
@@ -257,12 +268,36 @@ func (a *API) createProposal(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	a.proposalMu.Lock() // check and insert as one step
+	defer a.proposalMu.Unlock()
+	duplicate, today, err := a.p.cfg.Store.proposalBlocked(p, now)
+	if err != nil {
+		a.p.cfg.Log.Error("check feed proposals", "err", err)
+		fail(w, http.StatusInternalServerError, "could not save proposal")
+		return
+	}
+	if duplicate {
+		fail(w, http.StatusConflict, "this data has already been requested")
+		return
+	}
+	if today >= maxProposalsPerDay {
+		fail(w, http.StatusTooManyRequests, "daily proposal limit reached, try again tomorrow")
+		return
+	}
+	if !a.cooldown.allow(ip, now) {
+		w.Header().Set("Retry-After", "600")
+		fail(w, http.StatusTooManyRequests, "please wait 10 minutes before sending another proposal")
+		return
+	}
 	saved, err := a.p.cfg.Store.AddProposal(p, now)
 	if err != nil {
 		a.p.cfg.Log.Error("save feed proposal", "err", err)
 		fail(w, http.StatusInternalServerError, "could not save proposal")
 		return
 	}
+	// Shows which address the limits see behind the hosting proxy.
+	a.p.cfg.Log.Info("feed proposal saved", "id", saved.ID, "client", ip,
+		"remote", r.RemoteAddr, "xff", r.Header.Get("X-Forwarded-For"))
 	writeJSON(w, http.StatusCreated, map[string]any{
 		"id": saved.ID, "status": "submitted",
 		"created_at": time.Unix(saved.CreatedAt, 0).UTC().Format(time.RFC3339),

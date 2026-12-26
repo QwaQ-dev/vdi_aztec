@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/QwaQ-dev/vdi_aztec/internal/quorum"
@@ -17,20 +18,24 @@ type API struct {
 	p          *Poller
 	corsOrigin string
 
-	trustProxy    bool
-	proposalLimit *rateLimiter
+	trustProxy   bool
+	attemptLimit *rateLimiter // every request
+	cooldown     *rateLimiter // accepted proposals
+	proposalMu   sync.Mutex
 }
 
 // Option adjusts the API.
 type Option func(*API)
 
-// TrustProxy takes the client address from X-Real-IP / X-Forwarded-For.
+// TrustProxy takes the client address from X-Forwarded-For.
 func TrustProxy(v bool) Option { return func(a *API) { a.trustProxy = v } }
 
 // NewAPI returns the Explorer's HTTP handler. corsOrigin is the allowed browser origin
 // ("*" for development, the site's origin in production).
 func NewAPI(p *Poller, corsOrigin string, opts ...Option) http.Handler {
-	a := &API{p: p, corsOrigin: corsOrigin, proposalLimit: &rateLimiter{max: 5, window: time.Hour}}
+	a := &API{p: p, corsOrigin: corsOrigin,
+		attemptLimit: &rateLimiter{max: 10, window: time.Hour},
+		cooldown:     &rateLimiter{max: 1, window: 10 * time.Minute}}
 	for _, o := range opts {
 		o(a)
 	}

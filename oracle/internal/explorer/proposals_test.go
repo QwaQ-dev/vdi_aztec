@@ -19,7 +19,9 @@ func TestFeedProposals(t *testing.T) {
 	}
 	defer st.Close()
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	a := &API{p: &Poller{cfg: Config{Store: st, Log: log}}, proposalLimit: &rateLimiter{max: 4, window: time.Hour}}
+	a := &API{p: &Poller{cfg: Config{Store: st, Log: log}},
+		attemptLimit: &rateLimiter{max: 7, window: time.Hour},
+		cooldown:     &rateLimiter{max: 1, window: 10 * time.Minute}}
 	post := func(body string) int {
 		r := httptest.NewRequest(http.MethodPost, "/api/feed-proposals", strings.NewReader(body))
 		r.Header.Set("Content-Type", "application/json")
@@ -28,8 +30,12 @@ func TestFeedProposals(t *testing.T) {
 		return w.Code
 	}
 	ok := `{"category":"real_world_data","requested_data":"X","description":"d","use_case":"u","unit":null}`
+	if got := post(ok); got != 201 {
+		t.Fatalf("first proposal: got %d", got)
+	}
 	for body, want := range map[string]int{
-		ok: 201,
+		ok:                                   409, // duplicate
+		strings.Replace(ok, `"X"`, `"Y"`, 1): 429, // cooldown
 		strings.Replace(ok, `"unit":null`, `"status":"approved"`, 1): 400,
 		strings.Replace(ok, `"unit":null`, `"honeypot":"bot"`, 1):    400,
 		strings.Replace(ok, "real_world_data", "nope", 1):            400,
@@ -38,6 +44,7 @@ func TestFeedProposals(t *testing.T) {
 			t.Errorf("%s: got %d, want %d", body, got, want)
 		}
 	}
+	post(ok) // the seventh and last allowed attempt
 	if got := post(ok); got != 429 {
 		t.Errorf("rate limit: got %d", got)
 	}
