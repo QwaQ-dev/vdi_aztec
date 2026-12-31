@@ -1,10 +1,8 @@
-// Roadmap catalog. "Live" means the feed is implemented in VDI; current telemetry
-// is shown separately and must come from the Explorer API.
 export const FEED_CATEGORIES = [
   { id: 'crypto_digital_assets', name: 'Crypto & Digital Assets', description: 'Digital asset spot prices quoted in USD.' },
-  { id: 'traditional_financial_markets', name: 'Traditional Financial Markets', description: 'Stocks, ETFs, USD-related FX pairs and market sessions.' },
+  { id: 'traditional_financial_markets', name: 'Traditional Financial Markets', description: 'Stocks, ETFs, foreign-currency prices quoted in USD, and market sessions.' },
   { id: 'randomness_entropy', name: 'Randomness & Entropy', description: 'Publicly verifiable randomness sources.' },
-  { id: 'real_world_data', name: 'Real-World Data', description: 'An open category shaped by concrete developer requirements.' },
+  { id: 'real_world_data', name: 'Real-World Data', description: 'Propose a new data source and describe how your application would use it.' },
 ];
 
 const price = (id, name, category, status, description, subcategory) => ({
@@ -13,12 +11,12 @@ const price = (id, name, category, status, description, subcategory) => ({
 
 export const FEED_CATALOG = [
   ...[
-    ['BTC/USD', 'Bitcoin', 'live'], ['ETH/USD', 'Ethereum', 'live'],
-    ['SOL/USD', 'Solana', 'planned'], ['BNB/USD', 'BNB', 'planned'],
-    ['XRP/USD', 'XRP', 'planned'], ['ADA/USD', 'Cardano', 'planned'],
-    ['DOGE/USD', 'Dogecoin', 'planned'], ['AVAX/USD', 'Avalanche', 'planned'],
-    ['LINK/USD', 'Chainlink', 'planned'], ['DOT/USD', 'Polkadot', 'planned'],
-    ['AZTEC/USD', 'AZTEC', 'planned'], ['ZEC/USD', 'Zcash', 'planned'],
+    ['BTC/USD', 'Bitcoin', 'implemented'], ['ETH/USD', 'Ethereum', 'implemented'],
+    ['SOL/USD', 'Solana', 'implemented'], ['BNB/USD', 'BNB', 'implemented'],
+    ['XRP/USD', 'XRP', 'implemented'], ['ADA/USD', 'Cardano', 'implemented'],
+    ['DOGE/USD', 'Dogecoin', 'implemented'], ['AVAX/USD', 'Avalanche', 'implemented'],
+    ['LINK/USD', 'Chainlink', 'implemented'], ['DOT/USD', 'Polkadot', 'implemented'],
+    ['AZTEC/USD', 'AZTEC', 'implemented'], ['ZEC/USD', 'Zcash', 'implemented'],
   ].map(([id, name, status]) => price(
     id, name, 'crypto_digital_assets', status,
     `${name} spot price quoted in USD.`, 'crypto'
@@ -37,22 +35,20 @@ export const FEED_CATALOG = [
   ...[
     ['EUR/USD', 'Euro / US Dollar'], ['GBP/USD', 'Pound Sterling / US Dollar'],
     ['AUD/USD', 'Australian Dollar / US Dollar'], ['NZD/USD', 'New Zealand Dollar / US Dollar'],
-    ['USD/JPY', 'US Dollar / Japanese Yen'], ['USD/CHF', 'US Dollar / Swiss Franc'],
-    ['USD/CAD', 'US Dollar / Canadian Dollar'], ['USD/CNY', 'US Dollar / Chinese Yuan'],
-    ['USD/KZT', 'US Dollar / Kazakhstani Tenge'],
+    ['JPY/USD', 'Japanese Yen / US Dollar'], ['CHF/USD', 'Swiss Franc / US Dollar'],
+    ['CAD/USD', 'Canadian Dollar / US Dollar'], ['CNY/USD', 'Chinese Yuan / US Dollar'],
   ].map(([id, name]) => ({
     id, name, category: 'traditional_financial_markets', subcategory: 'forex',
-    status: 'planned', valueType: 'decimal', unit: 'quote currency per base currency',
-    description: `Conventional Forex quotation: ${name}.`,
+    status: 'implemented', valueType: 'decimal', unit: 'USD per 1 unit of foreign currency',
+    description: `USD value of one unit of ${name.split(" / ")[0]}.`,
   })),
   ...[
     ['NYSE/MARKET_STATUS', 'NYSE Market Status'],
     ['NASDAQ/MARKET_STATUS', 'Nasdaq Market Status'],
     ['LSE/MARKET_STATUS', 'London Stock Exchange Market Status'],
-    ['FOREX/MARKET_STATUS', 'Forex Market Status'],
   ].map(([id, name]) => ({
     id, name, category: 'traditional_financial_markets', subcategory: 'market_status',
-    status: 'planned', valueType: 'enum', unit: null,
+    status: 'implemented', valueType: 'enum', unit: null,
     description: 'Market session status. A missing price update is not evidence of a trading halt.',
     possibleValues: ['pre_market', 'open', 'post_market', 'closed', 'halted', 'unknown'],
   })),
@@ -60,9 +56,9 @@ export const FEED_CATALOG = [
     ['DRAND/MAINNET', 'drand Mainnet'],
     ['DRAND/QUICKNET', 'drand Quicknet'],
   ].map(([id, name]) => ({
-    id, name, category: 'randomness_entropy', status: 'planned',
-    valueType: 'bytes', unit: null,
-    description: 'Verifiable randomness beacon output with original proof and round metadata.',
+    id, name, category: 'randomness_entropy', status: 'implemented',
+    valueType: 'object', unit: null,
+    description: 'Beacon round, randomness, chain hash and signature metadata. Operators verify the BLS signature.',
   })),
 ];
 
