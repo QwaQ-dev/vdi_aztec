@@ -1,3 +1,4 @@
+import { SDK_SOURCE } from './constants/sdk';
 import React, { useState, useEffect, useCallback } from 'react';
 import { AlertTriangle, ExternalLink, GitBranch, Menu, RefreshCw, X } from 'lucide-react';
 import { API_ENABLED, loadSnapshot } from './api/vdiApi';
@@ -11,20 +12,27 @@ import { FeedsPage } from './pages/FeedsPage';
 import { FeedDetailPage } from './pages/FeedDetailPage';
 import { AttestationsPage } from './pages/AttestationsPage';
 import { AttestationDetailPage } from './pages/AttestationDetailPage';
-import { DevelopersPage } from './pages/DevelopersPage';
-import { DocsPage } from './pages/DocsPage';
 import { AboutPage } from './pages/AboutPage';
 import { FeedProposalPage } from './pages/FeedProposalPage';
+ 
+const DocsPage = React.lazy(() => import("./pages/DocsPage").then(module => ({ default: module.DocsPage })));
 
 // ---------------------------------------------------------------------------
 // Main Application Component
 // ---------------------------------------------------------------------------
+function readRoute() {
+  const prefix = '#/docs/';
+  return window.location.hash.startsWith(prefix)
+    ? { page: 'docs', id: window.location.hash.slice(prefix.length) || 'introduction/overview' }
+    : window.history.state?.vdiRoute || { page: 'overview', id: null };
+}
+
 export default function App() {
-  const [route, setRoute] = useState({ page: 'overview', id: null });
+  const [route, setRoute] = useState(readRoute);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Live data from the Explorer backend (VITE_API_URL). Without it, or when the backend cannot
+  // Live data from the Explorer backend (VITE_API_URL). Defaults to same origin. When the backend cannot
   // be reached, the built-in demo data is shown and labelled as such.
   const [data, setData] = useState({
     live: false,
@@ -65,7 +73,19 @@ export default function App() {
     return () => clearInterval(t);
   }, [loadAll]);
 
+  useEffect(() => {
+    const restore = () => {
+      setRoute(readRoute());
+      setMobileMenuOpen(false);
+    };
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
+
   const navigate = (page, id = null) => {
+    const url = new URL(window.location.href);
+    url.hash = page === 'docs' ? '/docs/' + (id || 'introduction/overview') : '';
+    window.history.pushState({ vdiRoute: { page, id } }, '', url);
     setRoute({ page, id });
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -214,8 +234,11 @@ export default function App() {
         {route.page === 'attestations' && route.id && (
           <AttestationDetailPage attestationId={route.id} navigate={navigate} data={data} />
         )}
-        {route.page === 'developers' && <DevelopersPage />}
-        {route.page === 'docs' && <DocsPage initialSlug={route.id || 'introduction/overview'} />}
+        {['developers', 'docs'].includes(route.page) && (
+          <React.Suspense fallback={<p>Loading documentation...</p>}>
+            <DocsPage key={route.page + ':' + route.id} initialSlug={route.page === 'developers' ? 'sdk/typescript' : route.id || 'introduction/overview'} />
+          </React.Suspense>
+        )}
         {route.page === 'about' && <AboutPage navigate={navigate} />}
       </main>
 
@@ -229,8 +252,8 @@ export default function App() {
                 <span className="font-sora font-bold phi-text-body tracking-tight">VDI Explorer</span>
               </div>
               <p className="phi-text-sm text-[#F4F0E9]/55 leading-[1.618] max-w-xs">
-                Verifiable Data Infrastructure for private Aztec applications. Go Oracle, canonical
-                107-byte Attestation v1, Poseidon2, Schnorr/Grumpkin, Aztec Capsules, and Noir.
+                Inspect prices, market sessions and drand beacons signed by a 3-of-5 quorum.
+                Aztec applications verify V2 certificates in Noir.
               </p>
             </div>
 
@@ -261,21 +284,18 @@ export default function App() {
                 Network Status
               </button>
               <a
-                href="https://www.npmjs.com/package/@vdi_aztec/sdk"
+                href={SDK_SOURCE}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-[#D6A66A]"
               >
-                npm SDK
+                SDK source
               </a>
             </div>
 
             <div className="md:text-right space-y-[0.382rem]">
-              <p className="phi-text-sm font-medium text-[#D6A66A]">
-                Not audited · Experimental · Not production-ready
-              </p>
               <p className="phi-text-sm text-[#F4F0E9]/45">
-                Aztec 6.0.0 · Attestation v1 · 3-of-5 Quorum · MIT License
+                Aztec 6.2.0 · Attestation V2 · 3-of-5 Quorum · MIT License
               </p>
             </div>
           </div>

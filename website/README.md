@@ -1,41 +1,14 @@
 # VDI website
 
+[Use Explorer](../docs/explorer.md) · [Frontend development](frontend/README.md) · [HTTP examples](frontend/API_INTEGRATION.md) · [Testnet checks](../docs/migration.md)
+
+The documentation ships in the frontend bundle. Open `/#/docs/introduction/overview` or share `/#/docs/guides/integration`. Rebuild the Explorer image from the repository root with `docker compose -f docker-compose.quorum.yml build explorer`. Deploy the matching backend and frontend together.
+
 The website consists of the Explorer backend (`oracle/cmd/backend`) and the React frontend (`website/frontend`). The Explorer reads operator public APIs, verifies quorum certificates against its configured operator set, persists verified history, and serves the dashboard API. The frontend labels fallback content as demo data and never presents it as live telemetry.
 
-## Run locally with a simulated 3-of-5 quorum
+## Local V2 network
 
-Start the five-node simulated devnet (terminal 1):
-
-```bash
-cd oracle
-go run ./cmd/vdi-devnet -tick 5s -dir /tmp/vdi
-```
-
-Start the Explorer backend (terminal 2):
-
-```bash
-cd oracle
-go run ./cmd/backend -operator-set /tmp/vdi/operator_set.json -listen :8090 -poll 5s -tick 5s
-```
-
-Start the frontend (terminal 3):
-
-```bash
-cd website/frontend
-npm install
-VITE_API_URL=http://localhost:8090 npm run dev
-```
-
-If two operators are unavailable, the network can still form a 3-of-5 certificate. If three are unavailable, quorum cannot be reached. The Explorer reports measured states; missing observations remain `Unknown` rather than being fabricated.
-
-## Deploy with real operators
-
-Point the backend `-operator-set` flag at the public operator-set JSON. It needs read access to operator public APIs and must not receive operator private keys. Configure `-cors-origin` to the deployed site's exact origin rather than `*`. Build the frontend with the deployed Explorer API URL in `VITE_API_URL`, or serve it from the same origin as the backend.
-
-## Developer documentation
-
-The **Developers** page covers the reusable Noir verifier, SDK quickstart, non-cryptographic attestation preflight, API, payload decoder, and use cases. **Docs → API Reference** contains separate TypeScript SDK and Noir verifier references. The canonical SDK reference is [`../client/typescript/README.md`](../client/typescript/README.md); the Noir API is documented in [`../contracts/vdi_verifier/README.md`](../contracts/vdi_verifier/README.md). Check npm registry before claiming a release is published; the source package is version 0.2.1. The repository currently pins Aztec 6.0.0, whereas the current Testnet documentation lists 6.1.0; the testnet E2E compatibility gap is explicitly documented and must be resolved before claiming a current Testnet pass.
-
+See the [operator guide](../oracle/typed-v2-runtime.md). The local Explorer is served at http://localhost:8080.
 
 ## Feed Catalog and proposals
 
