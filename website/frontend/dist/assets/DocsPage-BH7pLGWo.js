@@ -1,4 +1,4 @@
-import{a as e,c as t,d as n,f as r,i,l as a,n as o,o as s,p as c,r as l,s as u,t as d,u as f}from"./index-BWOq1F3R.js";var p={name:`chevron-down`,size:24,node:[[`path`,{d:`m6 9 6 6 6-6`,key:`qrunsl`}]]};p.node;var m=s(p),h=c(f(),1),g=l();function _({code:e,language:t=`ts`,title:n}){return g.jsxs(`div`,{className:`rounded-lg border border-white/10 bg-[#1B1B1B] overflow-hidden`,children:[n&&g.jsxs(`div`,{className:`flex items-center justify-between px-[1rem] py-[0.618rem] border-b border-white/10 bg-[#222222]`,children:[g.jsx(`span`,{className:`phi-text-sm font-mono text-[#F4F0E9]/60`,children:n}),g.jsxs(`div`,{className:`flex items-center gap-[0.618rem]`,children:[g.jsx(`span`,{className:`phi-text-micro uppercase tracking-wider text-[#F4F0E9]/40 font-mono`,children:t}),g.jsx(d,{text:e})]})]}),g.jsx(`pre`,{className:`p-[1rem] overflow-x-auto phi-text-sm leading-[1.618] font-mono text-[#F4F0E9]/90`,children:g.jsx(`code`,{children:e})})]})}function v(e,t){let n=t||{};return(e[e.length-1]===``?[...e,``]:e).join((n.padRight?` `:``)+`,`+(n.padLeft===!1?``:` `)).trim()}var y=/^[$_\p{ID_Start}][$_\u{200C}\u{200D}\p{ID_Continue}]*$/u,b=/^[$_\p{ID_Start}][-$_\u{200C}\u{200D}\p{ID_Continue}]*$/u,x={};function S(e,t){return((t||x).jsx?b:y).test(e)}var ee=/[ \t\n\f\r]/g;function C(e){return e.replace(ee,``)===``}var w=class{constructor(e,t,n){this.normal=t,this.property=e,n&&(this.space=n)}};w.prototype.normal={},w.prototype.property={},w.prototype.space=void 0;function T(e,t){let n={},r={};for(let t of e)Object.assign(n,t.property),Object.assign(r,t.normal);return new w(n,r,t)}function E(e){return e.toLowerCase()}var D=class{constructor(e,t){this.attribute=t,this.property=e}};D.prototype.attribute=``,D.prototype.booleanish=!1,D.prototype.boolean=!1,D.prototype.commaOrSpaceSeparated=!1,D.prototype.commaSeparated=!1,D.prototype.defined=!1,D.prototype.mustUseProperty=!1,D.prototype.number=!1,D.prototype.overloadedBoolean=!1,D.prototype.property=``,D.prototype.spaceSeparated=!1,D.prototype.space=void 0;var te=r({boolean:()=>O,booleanish:()=>k,commaOrSpaceSeparated:()=>N,commaSeparated:()=>M,number:()=>A,overloadedBoolean:()=>re,spaceSeparated:()=>j}),ne=0,O=ie(),k=ie(),re=ie(),A=ie(),j=ie(),M=ie(),N=ie();function ie(){return 2**++ne}var ae=Object.keys(te),oe=class extends D{constructor(e,t,n,r){let i=-1;if(super(e,t),se(this,`space`,r),typeof n==`number`)for(;++i<ae.length;){let e=ae[i];se(this,ae[i],(n&te[e])===te[e])}}};oe.prototype.defined=!0;function se(e,t,n){n&&(e[t]=n)}function ce(e){let t={},n={};for(let[r,i]of Object.entries(e.properties)){let a=new oe(r,e.transform(e.attributes||{},r),i,e.space);e.mustUseProperty&&e.mustUseProperty.includes(r)&&(a.mustUseProperty=!0),t[r]=a,n[E(r)]=r,n[E(a.attribute)]=r}return new w(t,n,e.space)}var le=ce({properties:{ariaActiveDescendant:null,ariaAtomic:k,ariaAutoComplete:null,ariaBusy:k,ariaChecked:k,ariaColCount:A,ariaColIndex:A,ariaColSpan:A,ariaControls:j,ariaCurrent:null,ariaDescribedBy:j,ariaDetails:null,ariaDisabled:k,ariaDropEffect:j,ariaErrorMessage:null,ariaExpanded:k,ariaFlowTo:j,ariaGrabbed:k,ariaHasPopup:null,ariaHidden:k,ariaInvalid:null,ariaKeyShortcuts:null,ariaLabel:null,ariaLabelledBy:j,ariaLevel:A,ariaLive:null,ariaModal:k,ariaMultiLine:k,ariaMultiSelectable:k,ariaOrientation:null,ariaOwns:j,ariaPlaceholder:null,ariaPosInSet:A,ariaPressed:k,ariaReadOnly:k,ariaRelevant:null,ariaRequired:k,ariaRoleDescription:j,ariaRowCount:A,ariaRowIndex:A,ariaRowSpan:A,ariaSelected:k,ariaSetSize:A,ariaSort:null,ariaValueMax:A,ariaValueMin:A,ariaValueNow:A,ariaValueText:null,role:null},transform(e,t){return t===`role`?t:`aria-`+t.slice(4).toLowerCase()}});function ue(e,t){return t in e?e[t]:t}function de(e,t){return ue(e,t.toLowerCase())}var fe=ce({attributes:{acceptcharset:`accept-charset`,classname:`class`,htmlfor:`for`,httpequiv:`http-equiv`},mustUseProperty:[`checked`,`multiple`,`muted`,`selected`],properties:{abbr:null,accept:M,acceptCharset:j,accessKey:j,action:null,allow:null,allowFullScreen:O,allowPaymentRequest:O,allowUserMedia:O,alpha:O,alt:null,as:null,async:O,autoCapitalize:null,autoComplete:j,autoFocus:O,autoPlay:O,blocking:j,capture:null,charSet:null,checked:O,cite:null,className:j,closedBy:null,colorSpace:null,cols:A,colSpan:A,command:null,commandFor:null,content:null,contentEditable:k,controls:O,controlsList:j,coords:A|M,crossOrigin:null,data:null,dateTime:null,decoding:null,default:O,defer:O,dir:null,dirName:null,disabled:O,download:re,draggable:k,encType:null,enterKeyHint:null,fetchPriority:null,form:null,formAction:null,formEncType:null,formMethod:null,formNoValidate:O,formTarget:null,headers:j,height:A,hidden:re,high:A,href:null,hrefLang:null,htmlFor:j,httpEquiv:j,id:null,imageSizes:null,imageSrcSet:null,inert:O,inputMode:null,integrity:null,is:null,isMap:O,itemId:null,itemProp:j,itemRef:j,itemScope:O,itemType:j,kind:null,label:null,lang:null,language:null,list:null,loading:null,loop:O,low:A,manifest:null,max:null,maxLength:A,media:null,method:null,min:null,minLength:A,multiple:O,muted:O,name:null,nonce:null,noModule:O,noValidate:O,onAbort:null,onAfterPrint:null,onAuxClick:null,onBeforeMatch:null,onBeforePrint:null,onBeforeToggle:null,onBeforeUnload:null,onBlur:null,onCancel:null,onCanPlay:null,onCanPlayThrough:null,onChange:null,onClick:null,onClose:null,onContextLost:null,onContextMenu:null,onContextRestored:null,onCopy:null,onCueChange:null,onCut:null,onDblClick:null,onDrag:null,onDragEnd:null,onDragEnter:null,onDragExit:null,onDragLeave:null,onDragOver:null,onDragStart:null,onDrop:null,onDurationChange:null,onEmptied:null,onEnded:null,onError:null,onFocus:null,onFormData:null,onHashChange:null,onInput:null,onInvalid:null,onKeyDown:null,onKeyPress:null,onKeyUp:null,onLanguageChange:null,onLoad:null,onLoadedData:null,onLoadedMetadata:null,onLoadEnd:null,onLoadStart:null,onMessage:null,onMessageError:null,onMouseDown:null,onMouseEnter:null,onMouseLeave:null,onMouseMove:null,onMouseOut:null,onMouseOver:null,onMouseUp:null,onOffline:null,onOnline:null,onPageHide:null,onPageShow:null,onPaste:null,onPause:null,onPlay:null,onPlaying:null,onPopState:null,onProgress:null,onRateChange:null,onRejectionHandled:null,onReset:null,onResize:null,onScroll:null,onScrollEnd:null,onSecurityPolicyViolation:null,onSeeked:null,onSeeking:null,onSelect:null,onSlotChange:null,onStalled:null,onStorage:null,onSubmit:null,onSuspend:null,onTimeUpdate:null,onToggle:null,onUnhandledRejection:null,onUnload:null,onVolumeChange:null,onWaiting:null,onWheel:null,open:O,optimum:A,pattern:null,ping:j,placeholder:null,playsInline:O,popover:null,popoverTarget:null,popoverTargetAction:null,poster:null,preload:null,readOnly:O,referrerPolicy:null,rel:j,required:O,reversed:O,rows:A,rowSpan:A,sandbox:j,scope:null,scoped:O,seamless:O,selected:O,shadowRootClonable:O,shadowRootCustomElementRegistry:O,shadowRootDelegatesFocus:O,shadowRootMode:null,shadowRootSerializable:O,shape:null,size:A,sizes:null,slot:null,span:A,spellCheck:k,src:null,srcDoc:null,srcLang:null,srcSet:null,start:A,step:null,style:null,tabIndex:A,target:null,title:null,translate:null,type:null,typeMustMatch:O,useMap:null,value:k,width:A,wrap:null,writingSuggestions:null,align:null,aLink:null,archive:j,axis:null,background:null,bgColor:null,border:A,borderColor:null,bottomMargin:A,cellPadding:null,cellSpacing:null,char:null,charOff:null,classId:null,clear:null,code:null,codeBase:null,codeType:null,color:null,compact:O,declare:O,event:null,face:null,frame:null,frameBorder:null,hSpace:A,leftMargin:A,link:null,longDesc:null,lowSrc:null,marginHeight:A,marginWidth:A,noResize:O,noHref:O,noShade:O,noWrap:O,object:null,profile:null,prompt:null,rev:null,rightMargin:A,rules:null,scheme:null,scrolling:k,standby:null,summary:null,text:null,topMargin:A,valueType:null,version:null,vAlign:null,vLink:null,vSpace:A,allowTransparency:null,autoCorrect:null,autoSave:null,credentialless:O,disablePictureInPicture:O,disableRemotePlayback:O,exportParts:M,part:j,prefix:null,property:null,results:A,security:null,unselectable:null},space:`html`,transform:de}),pe=ce({attributes:{accentHeight:`accent-height`,alignmentBaseline:`alignment-baseline`,arabicForm:`arabic-form`,baselineShift:`baseline-shift`,capHeight:`cap-height`,className:`class`,clipPath:`clip-path`,clipRule:`clip-rule`,colorInterpolation:`color-interpolation`,colorInterpolationFilters:`color-interpolation-filters`,colorProfile:`color-profile`,colorRendering:`color-rendering`,crossOrigin:`crossorigin`,dataType:`datatype`,dominantBaseline:`dominant-baseline`,enableBackground:`enable-background`,fillOpacity:`fill-opacity`,fillRule:`fill-rule`,floodColor:`flood-color`,floodOpacity:`flood-opacity`,fontFamily:`font-family`,fontSize:`font-size`,fontSizeAdjust:`font-size-adjust`,fontStretch:`font-stretch`,fontStyle:`font-style`,fontVariant:`font-variant`,fontWeight:`font-weight`,glyphName:`glyph-name`,glyphOrientationHorizontal:`glyph-orientation-horizontal`,glyphOrientationVertical:`glyph-orientation-vertical`,hrefLang:`hreflang`,horizAdvX:`horiz-adv-x`,horizOriginX:`horiz-origin-x`,horizOriginY:`horiz-origin-y`,imageRendering:`image-rendering`,letterSpacing:`letter-spacing`,lightingColor:`lighting-color`,markerEnd:`marker-end`,markerMid:`marker-mid`,markerStart:`marker-start`,maskType:`mask-type`,navDown:`nav-down`,navDownLeft:`nav-down-left`,navDownRight:`nav-down-right`,navLeft:`nav-left`,navNext:`nav-next`,navPrev:`nav-prev`,navRight:`nav-right`,navUp:`nav-up`,navUpLeft:`nav-up-left`,navUpRight:`nav-up-right`,onAbort:`onabort`,onActivate:`onactivate`,onAfterPrint:`onafterprint`,onBeforePrint:`onbeforeprint`,onBegin:`onbegin`,onCancel:`oncancel`,onCanPlay:`oncanplay`,onCanPlayThrough:`oncanplaythrough`,onChange:`onchange`,onClick:`onclick`,onClose:`onclose`,onCopy:`oncopy`,onCueChange:`oncuechange`,onCut:`oncut`,onDblClick:`ondblclick`,onDrag:`ondrag`,onDragEnd:`ondragend`,onDragEnter:`ondragenter`,onDragExit:`ondragexit`,onDragLeave:`ondragleave`,onDragOver:`ondragover`,onDragStart:`ondragstart`,onDrop:`ondrop`,onDurationChange:`ondurationchange`,onEmptied:`onemptied`,onEnd:`onend`,onEnded:`onended`,onError:`onerror`,onFocus:`onfocus`,onFocusIn:`onfocusin`,onFocusOut:`onfocusout`,onHashChange:`onhashchange`,onInput:`oninput`,onInvalid:`oninvalid`,onKeyDown:`onkeydown`,onKeyPress:`onkeypress`,onKeyUp:`onkeyup`,onLoad:`onload`,onLoadedData:`onloadeddata`,onLoadedMetadata:`onloadedmetadata`,onLoadStart:`onloadstart`,onMessage:`onmessage`,onMouseDown:`onmousedown`,onMouseEnter:`onmouseenter`,onMouseLeave:`onmouseleave`,onMouseMove:`onmousemove`,onMouseOut:`onmouseout`,onMouseOver:`onmouseover`,onMouseUp:`onmouseup`,onMouseWheel:`onmousewheel`,onOffline:`onoffline`,onOnline:`ononline`,onPageHide:`onpagehide`,onPageShow:`onpageshow`,onPaste:`onpaste`,onPause:`onpause`,onPlay:`onplay`,onPlaying:`onplaying`,onPopState:`onpopstate`,onProgress:`onprogress`,onRateChange:`onratechange`,onRepeat:`onrepeat`,onReset:`onreset`,onResize:`onresize`,onScroll:`onscroll`,onSeeked:`onseeked`,onSeeking:`onseeking`,onSelect:`onselect`,onShow:`onshow`,onStalled:`onstalled`,onStorage:`onstorage`,onSubmit:`onsubmit`,onSuspend:`onsuspend`,onTimeUpdate:`ontimeupdate`,onToggle:`ontoggle`,onUnload:`onunload`,onVolumeChange:`onvolumechange`,onWaiting:`onwaiting`,onZoom:`onzoom`,overlinePosition:`overline-position`,overlineThickness:`overline-thickness`,paintOrder:`paint-order`,panose1:`panose-1`,pointerEvents:`pointer-events`,referrerPolicy:`referrerpolicy`,renderingIntent:`rendering-intent`,shapeRendering:`shape-rendering`,stopColor:`stop-color`,stopOpacity:`stop-opacity`,strikethroughPosition:`strikethrough-position`,strikethroughThickness:`strikethrough-thickness`,strokeDashArray:`stroke-dasharray`,strokeDashOffset:`stroke-dashoffset`,strokeLineCap:`stroke-linecap`,strokeLineJoin:`stroke-linejoin`,strokeMiterLimit:`stroke-miterlimit`,strokeOpacity:`stroke-opacity`,strokeWidth:`stroke-width`,tabIndex:`tabindex`,textAnchor:`text-anchor`,textDecoration:`text-decoration`,textRendering:`text-rendering`,transformOrigin:`transform-origin`,typeOf:`typeof`,underlinePosition:`underline-position`,underlineThickness:`underline-thickness`,unicodeBidi:`unicode-bidi`,unicodeRange:`unicode-range`,unitsPerEm:`units-per-em`,vAlphabetic:`v-alphabetic`,vHanging:`v-hanging`,vIdeographic:`v-ideographic`,vMathematical:`v-mathematical`,vectorEffect:`vector-effect`,vertAdvY:`vert-adv-y`,vertOriginX:`vert-origin-x`,vertOriginY:`vert-origin-y`,wordSpacing:`word-spacing`,writingMode:`writing-mode`,xHeight:`x-height`,playbackOrder:`playbackorder`,timelineBegin:`timelinebegin`},properties:{about:N,accentHeight:A,accumulate:null,additive:null,alignmentBaseline:null,alphabetic:A,amplitude:A,arabicForm:null,ascent:A,attributeName:null,attributeType:null,azimuth:A,bandwidth:null,baselineShift:null,baseFrequency:null,baseProfile:null,bbox:null,begin:null,bias:A,by:null,calcMode:null,capHeight:A,className:j,clip:null,clipPath:null,clipPathUnits:null,clipRule:null,color:null,colorInterpolation:null,colorInterpolationFilters:null,colorProfile:null,colorRendering:null,content:null,contentScriptType:null,contentStyleType:null,crossOrigin:null,cursor:null,cx:null,cy:null,d:null,dataType:null,defaultAction:null,descent:A,diffuseConstant:A,direction:null,display:null,dur:null,divisor:A,dominantBaseline:null,download:O,dx:null,dy:null,edgeMode:null,editable:null,elevation:A,enableBackground:null,end:null,event:null,exponent:A,externalResourcesRequired:null,fill:null,fillOpacity:A,fillRule:null,filter:null,filterRes:null,filterUnits:null,floodColor:null,floodOpacity:null,focusable:null,focusHighlight:null,fontFamily:null,fontSize:null,fontSizeAdjust:null,fontStretch:null,fontStyle:null,fontVariant:null,fontWeight:null,format:null,fr:null,from:null,fx:null,fy:null,g1:M,g2:M,glyphName:M,glyphOrientationHorizontal:null,glyphOrientationVertical:null,glyphRef:null,gradientTransform:null,gradientUnits:null,handler:null,hanging:A,hatchContentUnits:null,hatchUnits:null,height:null,href:null,hrefLang:null,horizAdvX:A,horizOriginX:A,horizOriginY:A,id:null,ideographic:A,imageRendering:null,initialVisibility:null,in:null,in2:null,intercept:A,k:A,k1:A,k2:A,k3:A,k4:A,kernelMatrix:N,kernelUnitLength:null,keyPoints:null,keySplines:null,keyTimes:null,kerning:null,lang:null,lengthAdjust:null,letterSpacing:null,lightingColor:null,limitingConeAngle:A,local:null,markerEnd:null,markerMid:null,markerStart:null,markerHeight:null,markerUnits:null,markerWidth:null,mask:null,maskContentUnits:null,maskType:null,maskUnits:null,mathematical:null,max:null,media:null,mediaCharacterEncoding:null,mediaContentEncodings:null,mediaSize:A,mediaTime:null,method:null,min:null,mode:null,name:null,navDown:null,navDownLeft:null,navDownRight:null,navLeft:null,navNext:null,navPrev:null,navRight:null,navUp:null,navUpLeft:null,navUpRight:null,numOctaves:null,observer:null,offset:null,onAbort:null,onActivate:null,onAfterPrint:null,onBeforePrint:null,onBegin:null,onCancel:null,onCanPlay:null,onCanPlayThrough:null,onChange:null,onClick:null,onClose:null,onCopy:null,onCueChange:null,onCut:null,onDblClick:null,onDrag:null,onDragEnd:null,onDragEnter:null,onDragExit:null,onDragLeave:null,onDragOver:null,onDragStart:null,onDrop:null,onDurationChange:null,onEmptied:null,onEnd:null,onEnded:null,onError:null,onFocus:null,onFocusIn:null,onFocusOut:null,onHashChange:null,onInput:null,onInvalid:null,onKeyDown:null,onKeyPress:null,onKeyUp:null,onLoad:null,onLoadedData:null,onLoadedMetadata:null,onLoadStart:null,onMessage:null,onMouseDown:null,onMouseEnter:null,onMouseLeave:null,onMouseMove:null,onMouseOut:null,onMouseOver:null,onMouseUp:null,onMouseWheel:null,onOffline:null,onOnline:null,onPageHide:null,onPageShow:null,onPaste:null,onPause:null,onPlay:null,onPlaying:null,onPopState:null,onProgress:null,onRateChange:null,onRepeat:null,onReset:null,onResize:null,onScroll:null,onSeeked:null,onSeeking:null,onSelect:null,onShow:null,onStalled:null,onStorage:null,onSubmit:null,onSuspend:null,onTimeUpdate:null,onToggle:null,onUnload:null,onVolumeChange:null,onWaiting:null,onZoom:null,opacity:null,operator:null,order:null,orient:null,orientation:null,origin:null,overflow:null,overlay:null,overlinePosition:A,overlineThickness:A,paintOrder:null,panose1:null,path:null,pathLength:A,patternContentUnits:null,patternTransform:null,patternUnits:null,phase:null,ping:j,pitch:null,playbackOrder:null,pointerEvents:null,points:null,pointsAtX:A,pointsAtY:A,pointsAtZ:A,preserveAlpha:null,preserveAspectRatio:null,primitiveUnits:null,propagate:null,property:N,r:null,radius:null,referrerPolicy:null,refX:null,refY:null,rel:N,rev:N,renderingIntent:null,repeatCount:null,repeatDur:null,requiredExtensions:N,requiredFeatures:N,requiredFonts:N,requiredFormats:N,resource:null,restart:null,result:null,rotate:null,rx:null,ry:null,scale:null,seed:null,shapeRendering:null,side:null,slope:null,snapshotTime:null,specularConstant:A,specularExponent:A,spreadMethod:null,spacing:null,startOffset:null,stdDeviation:null,stemh:null,stemv:null,stitchTiles:null,stopColor:null,stopOpacity:null,strikethroughPosition:A,strikethroughThickness:A,string:null,stroke:null,strokeDashArray:N,strokeDashOffset:null,strokeLineCap:null,strokeLineJoin:null,strokeMiterLimit:A,strokeOpacity:A,strokeWidth:null,style:null,surfaceScale:A,syncBehavior:null,syncBehaviorDefault:null,syncMaster:null,syncTolerance:null,syncToleranceDefault:null,systemLanguage:N,tabIndex:A,tableValues:null,target:null,targetX:A,targetY:A,textAnchor:null,textDecoration:null,textRendering:null,textLength:null,timelineBegin:null,title:null,transformBehavior:null,type:null,typeOf:N,to:null,transform:null,transformOrigin:null,u1:null,u2:null,underlinePosition:A,underlineThickness:A,unicode:null,unicodeBidi:null,unicodeRange:null,unitsPerEm:A,values:null,vAlphabetic:A,vMathematical:A,vectorEffect:null,vHanging:A,vIdeographic:A,version:null,vertAdvY:A,vertOriginX:A,vertOriginY:A,viewBox:null,viewTarget:null,visibility:null,width:null,widths:null,wordSpacing:null,writingMode:null,x:null,x1:null,x2:null,xChannelSelector:null,xHeight:A,y:null,y1:null,y2:null,yChannelSelector:null,z:null,zoomAndPan:null},space:`svg`,transform:ue}),me=ce({properties:{xLinkActuate:null,xLinkArcRole:null,xLinkHref:null,xLinkRole:null,xLinkShow:null,xLinkTitle:null,xLinkType:null},space:`xlink`,transform(e,t){return`xlink:`+t.slice(5).toLowerCase()}}),he=ce({attributes:{xmlnsxlink:`xmlns:xlink`},properties:{xmlnsXLink:null,xmlns:null},space:`xmlns`,transform:de}),ge=ce({properties:{xmlBase:null,xmlLang:null,xmlSpace:null},space:`xml`,transform(e,t){return`xml:`+t.slice(3).toLowerCase()}}),_e={classId:`classID`,dataType:`datatype`,itemId:`itemID`,strokeDashArray:`strokeDasharray`,strokeDashOffset:`strokeDashoffset`,strokeLineCap:`strokeLinecap`,strokeLineJoin:`strokeLinejoin`,strokeMiterLimit:`strokeMiterlimit`,typeOf:`typeof`,xLinkActuate:`xlinkActuate`,xLinkArcRole:`xlinkArcrole`,xLinkHref:`xlinkHref`,xLinkRole:`xlinkRole`,xLinkShow:`xlinkShow`,xLinkTitle:`xlinkTitle`,xLinkType:`xlinkType`,xmlnsXLink:`xmlnsXlink`},et=/[A-Z]/g,tt=/-[a-z]/g,nt=/^data[-\w.:]+$/i;function rt(e,t){let n=E(t),r=t,i=D;if(n in e.normal)return e.property[e.normal[n]];if(n.length>4&&n.slice(0,4)===`data`&&nt.test(t)){if(t.charAt(4)===`-`){let e=t.slice(5).replace(tt,at);r=`data`+e.charAt(0).toUpperCase()+e.slice(1)}else{let e=t.slice(4);if(!tt.test(e)){let n=e.replace(et,it);n.charAt(0)!==`-`&&(n=`-`+n),t=`data`+n}}i=oe}return new i(r,t)}function it(e){return`-`+e.toLowerCase()}function at(e){return e.charAt(1).toUpperCase()}var ot=T([le,fe,me,he,ge],`html`),st=T([le,pe,me,he,ge],`svg`),ct=/\/\*(?:[^*]|\*(?!\/))*\*\//g,lt=/\n/g,ut=/^\s*/,dt=/^(\*?[-#/*\\\w]+(\[[0-9a-z_-]+\])?)\s*/,ft=/^:\s*/,pt=/^((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|url\((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[^)]*)\)|[^};])+)/,mt=/^[;\s]*/,ht=`
+import{a as e,c as t,d as n,f as r,i,l as a,n as o,o as s,p as c,r as l,s as u,t as d,u as f}from"./index-P0Tpnkbq.js";var p={name:`chevron-down`,size:24,node:[[`path`,{d:`m6 9 6 6 6-6`,key:`qrunsl`}]]};p.node;var m=s(p),h=c(f(),1),g=l();function _({code:e,language:t=`ts`,title:n}){return g.jsxs(`div`,{className:`rounded-lg border border-white/10 bg-[#1B1B1B] overflow-hidden`,children:[n&&g.jsxs(`div`,{className:`flex items-center justify-between px-[1rem] py-[0.618rem] border-b border-white/10 bg-[#222222]`,children:[g.jsx(`span`,{className:`phi-text-sm font-mono text-[#F4F0E9]/60`,children:n}),g.jsxs(`div`,{className:`flex items-center gap-[0.618rem]`,children:[g.jsx(`span`,{className:`phi-text-micro uppercase tracking-wider text-[#F4F0E9]/40 font-mono`,children:t}),g.jsx(d,{text:e})]})]}),g.jsx(`pre`,{className:`p-[1rem] overflow-x-auto phi-text-sm leading-[1.618] font-mono text-[#F4F0E9]/90`,children:g.jsx(`code`,{children:e})})]})}function v(e,t){let n=t||{};return(e[e.length-1]===``?[...e,``]:e).join((n.padRight?` `:``)+`,`+(n.padLeft===!1?``:` `)).trim()}var y=/^[$_\p{ID_Start}][$_\u{200C}\u{200D}\p{ID_Continue}]*$/u,b=/^[$_\p{ID_Start}][-$_\u{200C}\u{200D}\p{ID_Continue}]*$/u,x={};function S(e,t){return((t||x).jsx?b:y).test(e)}var ee=/[ \t\n\f\r]/g;function C(e){return e.replace(ee,``)===``}var w=class{constructor(e,t,n){this.normal=t,this.property=e,n&&(this.space=n)}};w.prototype.normal={},w.prototype.property={},w.prototype.space=void 0;function T(e,t){let n={},r={};for(let t of e)Object.assign(n,t.property),Object.assign(r,t.normal);return new w(n,r,t)}function E(e){return e.toLowerCase()}var D=class{constructor(e,t){this.attribute=t,this.property=e}};D.prototype.attribute=``,D.prototype.booleanish=!1,D.prototype.boolean=!1,D.prototype.commaOrSpaceSeparated=!1,D.prototype.commaSeparated=!1,D.prototype.defined=!1,D.prototype.mustUseProperty=!1,D.prototype.number=!1,D.prototype.overloadedBoolean=!1,D.prototype.property=``,D.prototype.spaceSeparated=!1,D.prototype.space=void 0;var te=r({boolean:()=>O,booleanish:()=>k,commaOrSpaceSeparated:()=>N,commaSeparated:()=>M,number:()=>A,overloadedBoolean:()=>re,spaceSeparated:()=>j}),ne=0,O=ie(),k=ie(),re=ie(),A=ie(),j=ie(),M=ie(),N=ie();function ie(){return 2**++ne}var ae=Object.keys(te),oe=class extends D{constructor(e,t,n,r){let i=-1;if(super(e,t),se(this,`space`,r),typeof n==`number`)for(;++i<ae.length;){let e=ae[i];se(this,ae[i],(n&te[e])===te[e])}}};oe.prototype.defined=!0;function se(e,t,n){n&&(e[t]=n)}function ce(e){let t={},n={};for(let[r,i]of Object.entries(e.properties)){let a=new oe(r,e.transform(e.attributes||{},r),i,e.space);e.mustUseProperty&&e.mustUseProperty.includes(r)&&(a.mustUseProperty=!0),t[r]=a,n[E(r)]=r,n[E(a.attribute)]=r}return new w(t,n,e.space)}var le=ce({properties:{ariaActiveDescendant:null,ariaAtomic:k,ariaAutoComplete:null,ariaBusy:k,ariaChecked:k,ariaColCount:A,ariaColIndex:A,ariaColSpan:A,ariaControls:j,ariaCurrent:null,ariaDescribedBy:j,ariaDetails:null,ariaDisabled:k,ariaDropEffect:j,ariaErrorMessage:null,ariaExpanded:k,ariaFlowTo:j,ariaGrabbed:k,ariaHasPopup:null,ariaHidden:k,ariaInvalid:null,ariaKeyShortcuts:null,ariaLabel:null,ariaLabelledBy:j,ariaLevel:A,ariaLive:null,ariaModal:k,ariaMultiLine:k,ariaMultiSelectable:k,ariaOrientation:null,ariaOwns:j,ariaPlaceholder:null,ariaPosInSet:A,ariaPressed:k,ariaReadOnly:k,ariaRelevant:null,ariaRequired:k,ariaRoleDescription:j,ariaRowCount:A,ariaRowIndex:A,ariaRowSpan:A,ariaSelected:k,ariaSetSize:A,ariaSort:null,ariaValueMax:A,ariaValueMin:A,ariaValueNow:A,ariaValueText:null,role:null},transform(e,t){return t===`role`?t:`aria-`+t.slice(4).toLowerCase()}});function ue(e,t){return t in e?e[t]:t}function de(e,t){return ue(e,t.toLowerCase())}var fe=ce({attributes:{acceptcharset:`accept-charset`,classname:`class`,htmlfor:`for`,httpequiv:`http-equiv`},mustUseProperty:[`checked`,`multiple`,`muted`,`selected`],properties:{abbr:null,accept:M,acceptCharset:j,accessKey:j,action:null,allow:null,allowFullScreen:O,allowPaymentRequest:O,allowUserMedia:O,alpha:O,alt:null,as:null,async:O,autoCapitalize:null,autoComplete:j,autoFocus:O,autoPlay:O,blocking:j,capture:null,charSet:null,checked:O,cite:null,className:j,closedBy:null,colorSpace:null,cols:A,colSpan:A,command:null,commandFor:null,content:null,contentEditable:k,controls:O,controlsList:j,coords:A|M,crossOrigin:null,data:null,dateTime:null,decoding:null,default:O,defer:O,dir:null,dirName:null,disabled:O,download:re,draggable:k,encType:null,enterKeyHint:null,fetchPriority:null,form:null,formAction:null,formEncType:null,formMethod:null,formNoValidate:O,formTarget:null,headers:j,height:A,hidden:re,high:A,href:null,hrefLang:null,htmlFor:j,httpEquiv:j,id:null,imageSizes:null,imageSrcSet:null,inert:O,inputMode:null,integrity:null,is:null,isMap:O,itemId:null,itemProp:j,itemRef:j,itemScope:O,itemType:j,kind:null,label:null,lang:null,language:null,list:null,loading:null,loop:O,low:A,manifest:null,max:null,maxLength:A,media:null,method:null,min:null,minLength:A,multiple:O,muted:O,name:null,nonce:null,noModule:O,noValidate:O,onAbort:null,onAfterPrint:null,onAuxClick:null,onBeforeMatch:null,onBeforePrint:null,onBeforeToggle:null,onBeforeUnload:null,onBlur:null,onCancel:null,onCanPlay:null,onCanPlayThrough:null,onChange:null,onClick:null,onClose:null,onContextLost:null,onContextMenu:null,onContextRestored:null,onCopy:null,onCueChange:null,onCut:null,onDblClick:null,onDrag:null,onDragEnd:null,onDragEnter:null,onDragExit:null,onDragLeave:null,onDragOver:null,onDragStart:null,onDrop:null,onDurationChange:null,onEmptied:null,onEnded:null,onError:null,onFocus:null,onFormData:null,onHashChange:null,onInput:null,onInvalid:null,onKeyDown:null,onKeyPress:null,onKeyUp:null,onLanguageChange:null,onLoad:null,onLoadedData:null,onLoadedMetadata:null,onLoadEnd:null,onLoadStart:null,onMessage:null,onMessageError:null,onMouseDown:null,onMouseEnter:null,onMouseLeave:null,onMouseMove:null,onMouseOut:null,onMouseOver:null,onMouseUp:null,onOffline:null,onOnline:null,onPageHide:null,onPageShow:null,onPaste:null,onPause:null,onPlay:null,onPlaying:null,onPopState:null,onProgress:null,onRateChange:null,onRejectionHandled:null,onReset:null,onResize:null,onScroll:null,onScrollEnd:null,onSecurityPolicyViolation:null,onSeeked:null,onSeeking:null,onSelect:null,onSlotChange:null,onStalled:null,onStorage:null,onSubmit:null,onSuspend:null,onTimeUpdate:null,onToggle:null,onUnhandledRejection:null,onUnload:null,onVolumeChange:null,onWaiting:null,onWheel:null,open:O,optimum:A,pattern:null,ping:j,placeholder:null,playsInline:O,popover:null,popoverTarget:null,popoverTargetAction:null,poster:null,preload:null,readOnly:O,referrerPolicy:null,rel:j,required:O,reversed:O,rows:A,rowSpan:A,sandbox:j,scope:null,scoped:O,seamless:O,selected:O,shadowRootClonable:O,shadowRootCustomElementRegistry:O,shadowRootDelegatesFocus:O,shadowRootMode:null,shadowRootSerializable:O,shape:null,size:A,sizes:null,slot:null,span:A,spellCheck:k,src:null,srcDoc:null,srcLang:null,srcSet:null,start:A,step:null,style:null,tabIndex:A,target:null,title:null,translate:null,type:null,typeMustMatch:O,useMap:null,value:k,width:A,wrap:null,writingSuggestions:null,align:null,aLink:null,archive:j,axis:null,background:null,bgColor:null,border:A,borderColor:null,bottomMargin:A,cellPadding:null,cellSpacing:null,char:null,charOff:null,classId:null,clear:null,code:null,codeBase:null,codeType:null,color:null,compact:O,declare:O,event:null,face:null,frame:null,frameBorder:null,hSpace:A,leftMargin:A,link:null,longDesc:null,lowSrc:null,marginHeight:A,marginWidth:A,noResize:O,noHref:O,noShade:O,noWrap:O,object:null,profile:null,prompt:null,rev:null,rightMargin:A,rules:null,scheme:null,scrolling:k,standby:null,summary:null,text:null,topMargin:A,valueType:null,version:null,vAlign:null,vLink:null,vSpace:A,allowTransparency:null,autoCorrect:null,autoSave:null,credentialless:O,disablePictureInPicture:O,disableRemotePlayback:O,exportParts:M,part:j,prefix:null,property:null,results:A,security:null,unselectable:null},space:`html`,transform:de}),pe=ce({attributes:{accentHeight:`accent-height`,alignmentBaseline:`alignment-baseline`,arabicForm:`arabic-form`,baselineShift:`baseline-shift`,capHeight:`cap-height`,className:`class`,clipPath:`clip-path`,clipRule:`clip-rule`,colorInterpolation:`color-interpolation`,colorInterpolationFilters:`color-interpolation-filters`,colorProfile:`color-profile`,colorRendering:`color-rendering`,crossOrigin:`crossorigin`,dataType:`datatype`,dominantBaseline:`dominant-baseline`,enableBackground:`enable-background`,fillOpacity:`fill-opacity`,fillRule:`fill-rule`,floodColor:`flood-color`,floodOpacity:`flood-opacity`,fontFamily:`font-family`,fontSize:`font-size`,fontSizeAdjust:`font-size-adjust`,fontStretch:`font-stretch`,fontStyle:`font-style`,fontVariant:`font-variant`,fontWeight:`font-weight`,glyphName:`glyph-name`,glyphOrientationHorizontal:`glyph-orientation-horizontal`,glyphOrientationVertical:`glyph-orientation-vertical`,hrefLang:`hreflang`,horizAdvX:`horiz-adv-x`,horizOriginX:`horiz-origin-x`,horizOriginY:`horiz-origin-y`,imageRendering:`image-rendering`,letterSpacing:`letter-spacing`,lightingColor:`lighting-color`,markerEnd:`marker-end`,markerMid:`marker-mid`,markerStart:`marker-start`,maskType:`mask-type`,navDown:`nav-down`,navDownLeft:`nav-down-left`,navDownRight:`nav-down-right`,navLeft:`nav-left`,navNext:`nav-next`,navPrev:`nav-prev`,navRight:`nav-right`,navUp:`nav-up`,navUpLeft:`nav-up-left`,navUpRight:`nav-up-right`,onAbort:`onabort`,onActivate:`onactivate`,onAfterPrint:`onafterprint`,onBeforePrint:`onbeforeprint`,onBegin:`onbegin`,onCancel:`oncancel`,onCanPlay:`oncanplay`,onCanPlayThrough:`oncanplaythrough`,onChange:`onchange`,onClick:`onclick`,onClose:`onclose`,onCopy:`oncopy`,onCueChange:`oncuechange`,onCut:`oncut`,onDblClick:`ondblclick`,onDrag:`ondrag`,onDragEnd:`ondragend`,onDragEnter:`ondragenter`,onDragExit:`ondragexit`,onDragLeave:`ondragleave`,onDragOver:`ondragover`,onDragStart:`ondragstart`,onDrop:`ondrop`,onDurationChange:`ondurationchange`,onEmptied:`onemptied`,onEnd:`onend`,onEnded:`onended`,onError:`onerror`,onFocus:`onfocus`,onFocusIn:`onfocusin`,onFocusOut:`onfocusout`,onHashChange:`onhashchange`,onInput:`oninput`,onInvalid:`oninvalid`,onKeyDown:`onkeydown`,onKeyPress:`onkeypress`,onKeyUp:`onkeyup`,onLoad:`onload`,onLoadedData:`onloadeddata`,onLoadedMetadata:`onloadedmetadata`,onLoadStart:`onloadstart`,onMessage:`onmessage`,onMouseDown:`onmousedown`,onMouseEnter:`onmouseenter`,onMouseLeave:`onmouseleave`,onMouseMove:`onmousemove`,onMouseOut:`onmouseout`,onMouseOver:`onmouseover`,onMouseUp:`onmouseup`,onMouseWheel:`onmousewheel`,onOffline:`onoffline`,onOnline:`ononline`,onPageHide:`onpagehide`,onPageShow:`onpageshow`,onPaste:`onpaste`,onPause:`onpause`,onPlay:`onplay`,onPlaying:`onplaying`,onPopState:`onpopstate`,onProgress:`onprogress`,onRateChange:`onratechange`,onRepeat:`onrepeat`,onReset:`onreset`,onResize:`onresize`,onScroll:`onscroll`,onSeeked:`onseeked`,onSeeking:`onseeking`,onSelect:`onselect`,onShow:`onshow`,onStalled:`onstalled`,onStorage:`onstorage`,onSubmit:`onsubmit`,onSuspend:`onsuspend`,onTimeUpdate:`ontimeupdate`,onToggle:`ontoggle`,onUnload:`onunload`,onVolumeChange:`onvolumechange`,onWaiting:`onwaiting`,onZoom:`onzoom`,overlinePosition:`overline-position`,overlineThickness:`overline-thickness`,paintOrder:`paint-order`,panose1:`panose-1`,pointerEvents:`pointer-events`,referrerPolicy:`referrerpolicy`,renderingIntent:`rendering-intent`,shapeRendering:`shape-rendering`,stopColor:`stop-color`,stopOpacity:`stop-opacity`,strikethroughPosition:`strikethrough-position`,strikethroughThickness:`strikethrough-thickness`,strokeDashArray:`stroke-dasharray`,strokeDashOffset:`stroke-dashoffset`,strokeLineCap:`stroke-linecap`,strokeLineJoin:`stroke-linejoin`,strokeMiterLimit:`stroke-miterlimit`,strokeOpacity:`stroke-opacity`,strokeWidth:`stroke-width`,tabIndex:`tabindex`,textAnchor:`text-anchor`,textDecoration:`text-decoration`,textRendering:`text-rendering`,transformOrigin:`transform-origin`,typeOf:`typeof`,underlinePosition:`underline-position`,underlineThickness:`underline-thickness`,unicodeBidi:`unicode-bidi`,unicodeRange:`unicode-range`,unitsPerEm:`units-per-em`,vAlphabetic:`v-alphabetic`,vHanging:`v-hanging`,vIdeographic:`v-ideographic`,vMathematical:`v-mathematical`,vectorEffect:`vector-effect`,vertAdvY:`vert-adv-y`,vertOriginX:`vert-origin-x`,vertOriginY:`vert-origin-y`,wordSpacing:`word-spacing`,writingMode:`writing-mode`,xHeight:`x-height`,playbackOrder:`playbackorder`,timelineBegin:`timelinebegin`},properties:{about:N,accentHeight:A,accumulate:null,additive:null,alignmentBaseline:null,alphabetic:A,amplitude:A,arabicForm:null,ascent:A,attributeName:null,attributeType:null,azimuth:A,bandwidth:null,baselineShift:null,baseFrequency:null,baseProfile:null,bbox:null,begin:null,bias:A,by:null,calcMode:null,capHeight:A,className:j,clip:null,clipPath:null,clipPathUnits:null,clipRule:null,color:null,colorInterpolation:null,colorInterpolationFilters:null,colorProfile:null,colorRendering:null,content:null,contentScriptType:null,contentStyleType:null,crossOrigin:null,cursor:null,cx:null,cy:null,d:null,dataType:null,defaultAction:null,descent:A,diffuseConstant:A,direction:null,display:null,dur:null,divisor:A,dominantBaseline:null,download:O,dx:null,dy:null,edgeMode:null,editable:null,elevation:A,enableBackground:null,end:null,event:null,exponent:A,externalResourcesRequired:null,fill:null,fillOpacity:A,fillRule:null,filter:null,filterRes:null,filterUnits:null,floodColor:null,floodOpacity:null,focusable:null,focusHighlight:null,fontFamily:null,fontSize:null,fontSizeAdjust:null,fontStretch:null,fontStyle:null,fontVariant:null,fontWeight:null,format:null,fr:null,from:null,fx:null,fy:null,g1:M,g2:M,glyphName:M,glyphOrientationHorizontal:null,glyphOrientationVertical:null,glyphRef:null,gradientTransform:null,gradientUnits:null,handler:null,hanging:A,hatchContentUnits:null,hatchUnits:null,height:null,href:null,hrefLang:null,horizAdvX:A,horizOriginX:A,horizOriginY:A,id:null,ideographic:A,imageRendering:null,initialVisibility:null,in:null,in2:null,intercept:A,k:A,k1:A,k2:A,k3:A,k4:A,kernelMatrix:N,kernelUnitLength:null,keyPoints:null,keySplines:null,keyTimes:null,kerning:null,lang:null,lengthAdjust:null,letterSpacing:null,lightingColor:null,limitingConeAngle:A,local:null,markerEnd:null,markerMid:null,markerStart:null,markerHeight:null,markerUnits:null,markerWidth:null,mask:null,maskContentUnits:null,maskType:null,maskUnits:null,mathematical:null,max:null,media:null,mediaCharacterEncoding:null,mediaContentEncodings:null,mediaSize:A,mediaTime:null,method:null,min:null,mode:null,name:null,navDown:null,navDownLeft:null,navDownRight:null,navLeft:null,navNext:null,navPrev:null,navRight:null,navUp:null,navUpLeft:null,navUpRight:null,numOctaves:null,observer:null,offset:null,onAbort:null,onActivate:null,onAfterPrint:null,onBeforePrint:null,onBegin:null,onCancel:null,onCanPlay:null,onCanPlayThrough:null,onChange:null,onClick:null,onClose:null,onCopy:null,onCueChange:null,onCut:null,onDblClick:null,onDrag:null,onDragEnd:null,onDragEnter:null,onDragExit:null,onDragLeave:null,onDragOver:null,onDragStart:null,onDrop:null,onDurationChange:null,onEmptied:null,onEnd:null,onEnded:null,onError:null,onFocus:null,onFocusIn:null,onFocusOut:null,onHashChange:null,onInput:null,onInvalid:null,onKeyDown:null,onKeyPress:null,onKeyUp:null,onLoad:null,onLoadedData:null,onLoadedMetadata:null,onLoadStart:null,onMessage:null,onMouseDown:null,onMouseEnter:null,onMouseLeave:null,onMouseMove:null,onMouseOut:null,onMouseOver:null,onMouseUp:null,onMouseWheel:null,onOffline:null,onOnline:null,onPageHide:null,onPageShow:null,onPaste:null,onPause:null,onPlay:null,onPlaying:null,onPopState:null,onProgress:null,onRateChange:null,onRepeat:null,onReset:null,onResize:null,onScroll:null,onSeeked:null,onSeeking:null,onSelect:null,onShow:null,onStalled:null,onStorage:null,onSubmit:null,onSuspend:null,onTimeUpdate:null,onToggle:null,onUnload:null,onVolumeChange:null,onWaiting:null,onZoom:null,opacity:null,operator:null,order:null,orient:null,orientation:null,origin:null,overflow:null,overlay:null,overlinePosition:A,overlineThickness:A,paintOrder:null,panose1:null,path:null,pathLength:A,patternContentUnits:null,patternTransform:null,patternUnits:null,phase:null,ping:j,pitch:null,playbackOrder:null,pointerEvents:null,points:null,pointsAtX:A,pointsAtY:A,pointsAtZ:A,preserveAlpha:null,preserveAspectRatio:null,primitiveUnits:null,propagate:null,property:N,r:null,radius:null,referrerPolicy:null,refX:null,refY:null,rel:N,rev:N,renderingIntent:null,repeatCount:null,repeatDur:null,requiredExtensions:N,requiredFeatures:N,requiredFonts:N,requiredFormats:N,resource:null,restart:null,result:null,rotate:null,rx:null,ry:null,scale:null,seed:null,shapeRendering:null,side:null,slope:null,snapshotTime:null,specularConstant:A,specularExponent:A,spreadMethod:null,spacing:null,startOffset:null,stdDeviation:null,stemh:null,stemv:null,stitchTiles:null,stopColor:null,stopOpacity:null,strikethroughPosition:A,strikethroughThickness:A,string:null,stroke:null,strokeDashArray:N,strokeDashOffset:null,strokeLineCap:null,strokeLineJoin:null,strokeMiterLimit:A,strokeOpacity:A,strokeWidth:null,style:null,surfaceScale:A,syncBehavior:null,syncBehaviorDefault:null,syncMaster:null,syncTolerance:null,syncToleranceDefault:null,systemLanguage:N,tabIndex:A,tableValues:null,target:null,targetX:A,targetY:A,textAnchor:null,textDecoration:null,textRendering:null,textLength:null,timelineBegin:null,title:null,transformBehavior:null,type:null,typeOf:N,to:null,transform:null,transformOrigin:null,u1:null,u2:null,underlinePosition:A,underlineThickness:A,unicode:null,unicodeBidi:null,unicodeRange:null,unitsPerEm:A,values:null,vAlphabetic:A,vMathematical:A,vectorEffect:null,vHanging:A,vIdeographic:A,version:null,vertAdvY:A,vertOriginX:A,vertOriginY:A,viewBox:null,viewTarget:null,visibility:null,width:null,widths:null,wordSpacing:null,writingMode:null,x:null,x1:null,x2:null,xChannelSelector:null,xHeight:A,y:null,y1:null,y2:null,yChannelSelector:null,z:null,zoomAndPan:null},space:`svg`,transform:ue}),me=ce({properties:{xLinkActuate:null,xLinkArcRole:null,xLinkHref:null,xLinkRole:null,xLinkShow:null,xLinkTitle:null,xLinkType:null},space:`xlink`,transform(e,t){return`xlink:`+t.slice(5).toLowerCase()}}),he=ce({attributes:{xmlnsxlink:`xmlns:xlink`},properties:{xmlnsXLink:null,xmlns:null},space:`xmlns`,transform:de}),ge=ce({properties:{xmlBase:null,xmlLang:null,xmlSpace:null},space:`xml`,transform(e,t){return`xml:`+t.slice(3).toLowerCase()}}),_e={classId:`classID`,dataType:`datatype`,itemId:`itemID`,strokeDashArray:`strokeDasharray`,strokeDashOffset:`strokeDashoffset`,strokeLineCap:`strokeLinecap`,strokeLineJoin:`strokeLinejoin`,strokeMiterLimit:`strokeMiterlimit`,typeOf:`typeof`,xLinkActuate:`xlinkActuate`,xLinkArcRole:`xlinkArcrole`,xLinkHref:`xlinkHref`,xLinkRole:`xlinkRole`,xLinkShow:`xlinkShow`,xLinkTitle:`xlinkTitle`,xLinkType:`xlinkType`,xmlnsXLink:`xmlnsXlink`},et=/[A-Z]/g,tt=/-[a-z]/g,nt=/^data[-\w.:]+$/i;function rt(e,t){let n=E(t),r=t,i=D;if(n in e.normal)return e.property[e.normal[n]];if(n.length>4&&n.slice(0,4)===`data`&&nt.test(t)){if(t.charAt(4)===`-`){let e=t.slice(5).replace(tt,at);r=`data`+e.charAt(0).toUpperCase()+e.slice(1)}else{let e=t.slice(4);if(!tt.test(e)){let n=e.replace(et,it);n.charAt(0)!==`-`&&(n=`-`+n),t=`data`+n}}i=oe}return new i(r,t)}function it(e){return`-`+e.toLowerCase()}function at(e){return e.charAt(1).toUpperCase()}var ot=T([le,fe,me,he,ge],`html`),st=T([le,pe,me,he,ge],`svg`),ct=/\/\*(?:[^*]|\*(?!\/))*\*\//g,lt=/\n/g,ut=/^\s*/,dt=/^(\*?[-#/*\\\w]+(\[[0-9a-z_-]+\])?)\s*/,ft=/^:\s*/,pt=/^((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|url\((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[^)]*)\)|[^};])+)/,mt=/^[;\s]*/,ht=`
 `,gt=`/`,_t=`*`,en=``,tn=`comment`,nn=`declaration`;function rn(e,t){if(typeof e!=`string`)throw TypeError(`First argument must be a string`);if(!e)return[];t||={};var n=1,r=1;function i(e){var t=e.match(lt);t&&(n+=t.length);var i=e.lastIndexOf(ht);r=~i?e.length-i:r+e.length}function a(){var e={line:n,column:r};return function(t){return t.position=new o(e),l(),t}}function o(e){this.start=e,this.end={line:n,column:r},this.source=t.source}o.prototype.content=e;function s(i){var a=Error(t.source+`:`+n+`:`+r+`: `+i);if(a.reason=i,a.filename=t.source,a.line=n,a.column=r,a.source=e,!t.silent)throw a}function c(t){var n=t.exec(e);if(n){var r=n[0];return i(r),e=e.slice(r.length),n}}function l(){c(ut)}function u(e){for(var t;t=d();)e.push(t);return e}function d(){var t=a();if(gt==e.charAt(0)&&_t==e.charAt(1)){for(var n=2;en!=e.charAt(n)&&(_t!=e.charAt(n)||gt!=e.charAt(n+1));)++n;if(n+=2,en===e.charAt(n-1))return s(`End of comment missing`);var o=e.slice(2,n-2);return r+=2,i(o),e=e.slice(n),r+=2,t({type:tn,comment:o})}}function f(){var e=a(),t=c(dt);if(t){if(d(),!c(ft))return s(`property missing ':'`);var n=c(pt),r=e({type:nn,property:t[0].replace(ct,en).trim(),value:n?n[0].replace(ct,en).trim():en});return c(mt),r}}return l(),function(){var e=[];u(e);for(var t;t=f();)e.push(t),u(e);return e}()}function an(e,t){let n=null;if(!e||typeof e!=`string`)return n;let r=rn(e),i=typeof t==`function`;return r.forEach(e=>{if(e.type!==`declaration`)return;let{property:r,value:a}=e;i?t(r,a,e):a&&(n??={},n[r]=a)}),n}var on=cn(`end`),sn=cn(`start`);function cn(e){return function(t){let n=t&&t.position&&t.position[e]||{};if(typeof n.line==`number`&&n.line>0&&typeof n.column==`number`&&n.column>0)return{line:n.line,column:n.column,offset:typeof n.offset==`number`&&n.offset>-1?n.offset:void 0}}}function ln(e){return!e||typeof e!=`object`?``:`position`in e||`type`in e?dn(e.position):`start`in e||`end`in e?dn(e):`line`in e||`column`in e?un(e):``}function un(e){return fn(e&&e.line)+`:`+fn(e&&e.column)}function dn(e){return un(e&&e.start)+`-`+un(e&&e.end)}function fn(e){return e&&typeof e==`number`?e:1}var pn=class extends Error{constructor(e,t,n){super(),typeof t==`string`&&(n=t,t=void 0);let r=``,i={},a=!1;if(t&&(i=`line`in t&&`column`in t||`start`in t&&`end`in t?{place:t}:`type`in t?{ancestors:[t],place:t.position}:{...t}),typeof e==`string`?r=e:!i.cause&&e&&(a=!0,r=e.message,i.cause=e),!i.ruleId&&!i.source&&typeof n==`string`){let e=n.indexOf(`:`);e===-1?i.ruleId=n:(i.source=n.slice(0,e),i.ruleId=n.slice(e+1))}if(!i.place&&i.ancestors){let e=i.ancestors[i.ancestors.length-1];e&&(i.place=e.position)}let o=i.place&&`start`in i.place?i.place.start:i.place;this.ancestors=i.ancestors||void 0,this.cause=i.cause||void 0,this.column=o?o.column:void 0,this.fatal=void 0,this.file=``,this.message=r,this.line=o?o.line:void 0,this.name=ln(i.place)||`1:1`,this.place=i.place||void 0,this.reason=this.message,this.ruleId=i.ruleId||void 0,this.source=i.source||void 0,this.stack=a&&i.cause&&typeof i.cause.stack==`string`?i.cause.stack:``,this.actual=void 0,this.expected=void 0,this.note=void 0,this.url=void 0}};Object.defineProperties(pn.prototype,{file:{configurable:!0,enumerable:!0,value:``,writable:!0},name:{configurable:!0,enumerable:!0,value:``,writable:!0},reason:{configurable:!0,enumerable:!0,value:``,writable:!0},message:{configurable:!0,enumerable:!0,value:``,writable:!0},stack:{configurable:!0,enumerable:!0,value:``,writable:!0},column:{configurable:!0,enumerable:!0,writable:!0},line:{configurable:!0,enumerable:!0,writable:!0},ancestors:{configurable:!0,enumerable:!0,writable:!0},cause:{configurable:!0,enumerable:!0,writable:!0},fatal:{configurable:!0,enumerable:!0,writable:!0},place:{configurable:!0,enumerable:!0,writable:!0},ruleId:{configurable:!0,enumerable:!0,writable:!0},source:{configurable:!0,enumerable:!0,writable:!0}});var mn={}.hasOwnProperty,hn=new Map,gn=/[A-Z]/g,_n=/-([a-z])/g,er=new Set([`table`,`tbody`,`thead`,`tfoot`,`tr`]),tr=new Set([`td`,`th`]),nr=`https://github.com/syntax-tree/hast-util-to-jsx-runtime`;function rr(e,t){if(!t||t.Fragment===void 0)throw TypeError("Expected `Fragment` in options");let n=t.filePath||void 0,r;if(t.development){if(typeof t.jsxDEV!=`function`)throw TypeError("Expected `jsxDEV` in options when `development: true`");r=function(e,t){return function(n,r,i,a){let o=Array.isArray(i.children),s=sn(n);return t(r,i,a,o,{columnNumber:s?s.column-1:void 0,fileName:e,lineNumber:s?s.line:void 0},void 0)}}(n,t.jsxDEV)}else{if(typeof t.jsx!=`function`)throw TypeError("Expected `jsx` in production options");if(typeof t.jsxs!=`function`)throw TypeError("Expected `jsxs` in production options");r=function(e,t,n){return function(e,r,i,a){let o=Array.isArray(i.children)?n:t;return a?o(r,i,a):o(r,i)}}(n,t.jsx,t.jsxs)}let i={Fragment:t.Fragment,ancestors:[],components:t.components||{},create:r,elementAttributeNameCase:t.elementAttributeNameCase||`react`,evaluater:t.createEvaluater?t.createEvaluater():void 0,filePath:n,ignoreInvalidStyle:t.ignoreInvalidStyle||!1,passKeys:t.passKeys!==!1,passNode:t.passNode||!1,schema:t.space===`svg`?st:ot,stylePropertyNameCase:t.stylePropertyNameCase||`dom`,tableCellAlignToStyle:t.tableCellAlignToStyle!==!1},a=ir(i,e,void 0);return a&&typeof a!=`string`?a:i.create(e,i.Fragment,{children:a||void 0},void 0)}function ir(e,t,n){if(t.type===`element`)return ar(e,t,n);if(t.type===`mdxFlowExpression`||t.type===`mdxTextExpression`)return or(e,t);if(t.type===`mdxJsxFlowElement`||t.type===`mdxJsxTextElement`)return sr(e,t,n);if(t.type===`mdxjsEsm`)return function(e,t){if(t.data&&t.data.estree&&e.evaluater)return e.evaluater.evaluateProgram(t.data.estree);gr(e,t.position)}(e,t);if(t.type===`root`)return function(e,t,n){let r={};return lr(r,fr(e,t)),e.create(t,e.Fragment,r,n)}(e,t,n);if(t.type===`text`)return t.value}function ar(e,t,n){let r=e.schema,i=r;t.tagName.toLowerCase()===`svg`&&r.space===`html`&&(i=st,e.schema=i),e.ancestors.push(t);let a=hr(e,t.tagName,!1),o=ur(e,t),s=fr(e,t);return er.has(t.tagName)&&(s=s.filter(function(e){return typeof e!=`string`||!(typeof e==`object`?e.type===`text`&&C(e.value):C(e))})),cr(e,o,a,t),lr(o,s),e.ancestors.pop(),e.schema=r,e.create(t,a,o,n)}function or(e,t){if(t.data&&t.data.estree&&e.evaluater){let n=t.data.estree.body[0];return n.type,e.evaluater.evaluateExpression(n.expression)}gr(e,t.position)}function sr(e,t,n){let r=e.schema,i=r;t.name===`svg`&&r.space===`html`&&(i=st,e.schema=i),e.ancestors.push(t);let a=t.name===null?e.Fragment:hr(e,t.name,!0),o=dr(e,t),s=fr(e,t);return cr(e,o,a,t),lr(o,s),e.ancestors.pop(),e.schema=r,e.create(t,a,o,n)}function cr(e,t,n,r){typeof n!=`string`&&n!==e.Fragment&&e.passNode&&(t.node=r)}function lr(e,t){if(t.length>0){let n=t.length>1?t:t[0];n&&(e.children=n)}}function ur(e,t){let n={},r,i;for(i in t.properties)if(i!==`children`&&mn.call(t.properties,i)){let a=pr(e,i,t.properties[i]);if(a){let[i,o]=a;e.tableCellAlignToStyle&&i===`align`&&typeof o==`string`&&tr.has(t.tagName)?r=o:n[i]=o}}if(r){let t=n.style||={};t[e.stylePropertyNameCase===`css`?`text-align`:`textAlign`]=r}return n}function dr(e,t){let n={};for(let r of t.attributes)if(r.type===`mdxJsxExpressionAttribute`){if(r.data&&r.data.estree&&e.evaluater){let t=r.data.estree.body[0];t.type;let i=t.expression;i.type;let a=i.properties[0];a.type,Object.assign(n,e.evaluater.evaluateExpression(a.argument))}else gr(e,t.position)}else{let{name:i}=r,a;if(r.value&&typeof r.value==`object`){if(r.value.data&&r.value.data.estree&&e.evaluater){let t=r.value.data.estree.body[0];t.type,a=e.evaluater.evaluateExpression(t.expression)}else gr(e,t.position)}else a=r.value===null||r.value;n[i]=a}return n}function fr(e,t){let n=[],r=-1,i=e.passKeys?new Map:hn;for(;++r<t.children.length;){let a=t.children[r],o;if(e.passKeys){let e=a.type===`element`?a.tagName:a.type===`mdxJsxFlowElement`||a.type===`mdxJsxTextElement`?a.name:void 0;if(e){let t=i.get(e)||0;o=e+`-`+t,i.set(e,t+1)}}let s=ir(e,a,o);s!==void 0&&n.push(s)}return n}function pr(e,t,n){if(n==null||typeof n==`number`&&Number.isNaN(n))return;let r=rt(e.schema,t);return Array.isArray(n)&&(n=r.commaSeparated?v(n):n.join(` `).trim()),r.property===`style`?[`style`,typeof n==`object`?e.stylePropertyNameCase===`dom`?n:_r(n):mr(e,String(n))]:[e.elementAttributeNameCase===`react`&&r.space?_e[r.property]||r.property:r.attribute,n]}function mr(e,t){let n={};try{an(t,function(t,r){if(t&&r){let i=t;i.slice(0,2)!==`--`&&(i=i.toLowerCase(),e.stylePropertyNameCase===`dom`&&(i.slice(0,4)===`-ms-`&&(i=i.slice(1)),i=i.replace(_n,ni))),n[i]=r}})}catch(t){if(e.ignoreInvalidStyle)return{};let n=t,r=new pn("Cannot parse `style` attribute",{ancestors:e.ancestors,cause:n,ruleId:`style`,source:`hast-util-to-jsx-runtime`});throw r.file=e.filePath||void 0,r.url=nr+`#cannot-parse-style-attribute`,r}return n}function hr(e,t,n){let r;if(!n)r={type:`Literal`,value:t};else if(t.includes(`.`)){let e=t.split(`.`),n=-1,i;for(;++n<e.length;){let t=S(e[n])?{type:`Identifier`,name:e[n]}:{type:`Literal`,value:e[n]};i=i?{type:`MemberExpression`,object:i,property:t,computed:!!(n&&t.type===`Literal`),optional:!1}:t}r=i}else r=S(t)&&!/^[a-z]/.test(t)?{type:`Identifier`,name:t}:{type:`Literal`,value:t};if(r.type===`Literal`){let t=r.value;return mn.call(e.components,t)?e.components[t]:t}if(e.evaluater)return e.evaluater.evaluateExpression(r);gr(e)}function gr(e,t){let n=new pn("Cannot handle MDX estrees without `createEvaluater`",{ancestors:e.ancestors,place:t,ruleId:`mdx-estree`,source:`hast-util-to-jsx-runtime`});throw n.file=e.filePath||void 0,n.url=nr+`#cannot-handle-mdx-estrees-without-createevaluater`,n}function _r(e){let t={},n;for(n in e)mn.call(e,n)&&(t[ei(n)]=e[n]);return t}function ei(e){if(e.slice(0,2)===`--`)return e;let t=e.replace(gn,ti);return t.slice(0,3)===`ms-`&&(t=`-`+t),t}function ti(e){return`-`+e.toLowerCase()}function ni(e,t){return t.toUpperCase()}var ri={action:[`form`],cite:[`blockquote`,`del`,`ins`,`q`],data:[`object`],formAction:[`button`,`input`],href:[`a`,`area`,`base`,`link`],icon:[`menuitem`],itemId:null,manifest:[`html`],ping:[`a`,`area`],poster:[`video`],src:[`audio`,`embed`,`iframe`,`img`,`input`,`script`,`source`,`track`,`video`]},ii={};function ai(e,t){let n=t||ii;return oi(e,typeof n.includeImageAlt!=`boolean`||n.includeImageAlt,typeof n.includeHtml!=`boolean`||n.includeHtml)}function oi(e,t,n){if(e&&typeof e==`object`){if(`value`in e)return e.type===`html`&&!n?``:e.value;if(t&&`alt`in e&&e.alt)return e.alt;if(`children`in e)return si(e.children,t,n)}return Array.isArray(e)?si(e,t,n):``}function si(e,t,n){let r=[],i=-1;for(;++i<e.length;)r[i]=oi(e[i],t,n);return r.join(``)}var ci=document.createElement(`i`);function li(e){let t=`&`+e+`;`;ci.innerHTML=t;let n=ci.textContent;return n.charCodeAt(n.length-1)===59&&e!==`semi`?!1:n!==t&&n}function P(e,t,n,r){let i=e.length,a=0,o;if(t=t<0?-t>i?0:i+t:t>i?i:t,n=n>0?n:0,r.length<1e4)(o=Array.from(r)).unshift(t,n),e.splice(...o);else for(n&&e.splice(t,n);a<r.length;)(o=r.slice(a,a+1e4)).unshift(t,0),e.splice(...o),a+=1e4,t+=1e4}function F(e,t){return e.length>0?(P(e,e.length,0,t),e):t}var ui={}.hasOwnProperty;function di(e){let t={},n=-1;for(;++n<e.length;)fi(t,e[n]);return t}function fi(e,t){let n;for(n in t){let r=(ui.call(e,n)?e[n]:void 0)||(e[n]={}),i=t[n],a;if(i)for(a in i){ui.call(r,a)||(r[a]=[]);let e=i[a];pi(r[a],Array.isArray(e)?e:e?[e]:[])}}}function pi(e,t){let n=-1,r=[];for(;++n<t.length;)(t[n].add===`after`?e:r).push(t[n]);P(e,0,0,r)}function mi(e,t){let n=Number.parseInt(e,t);return n<9||n===11||n>13&&n<32||n>126&&n<160||n>55295&&n<57344||n>64975&&n<65008||(n&65535)==65535||(n&65535)==65534||n>1114111?`�`:String.fromCodePoint(n)}function I(e){return e.replace(/[\t\n\r ]+/g,` `).replace(/^ | $/g,``).toLowerCase().toUpperCase()}var L=H(/[A-Za-z]/),R=H(/[\dA-Za-z]/),hi=H(/[#-'*+\--9=?A-Z^-~]/);function gi(e){return e!==null&&(e<32||e===127)}var _i=H(/\d/),ea=H(/[\dA-Fa-f]/),ta=H(/[!-/:-@[-`{-~]/);function z(e){return e!==null&&e<-2}function B(e){return e!==null&&(e<0||e===32)}function V(e){return e===-2||e===-1||e===32}var na=H(/\p{P}|\p{S}/u),ra=H(/\s/);function H(e){return function(t){return t!==null&&t>-1&&e.test(String.fromCharCode(t))}}function ia(e){let t=[],n=-1,r=0,i=0;for(;++n<e.length;){let a=e.charCodeAt(n),o=``;if(a===37&&R(e.charCodeAt(n+1))&&R(e.charCodeAt(n+2)))i=2;else if(a<128)/[!#$&-;=?-Z_a-z~]/.test(String.fromCharCode(a))||(o=String.fromCharCode(a));else if(a>55295&&a<57344){let t=e.charCodeAt(n+1);a<56320&&t>56319&&t<57344?(o=String.fromCharCode(a,t),i=1):o=`�`}else o=String.fromCharCode(a);o&&=(t.push(e.slice(r,n),encodeURIComponent(o)),r=n+i+1,``),i&&=(n+=i,0)}return t.join(``)+e.slice(r)}function U(e,t,n,r){let i=r?r-1:1/0,a=0;return function(r){return V(r)?(e.enter(n),o(r)):t(r)};function o(r){return V(r)&&a++<i?(e.consume(r),o):(e.exit(n),t(r))}}function aa(e,t,n,r,i,a){let o=0;return function(t){return a>0&&V(t)?(e.enter(r),s(t)):c(t)};function s(t){return V(t)&&o<a?(e.consume(t),o++,s):(e.exit(r),c(t))}function c(e){return o>=i?t(e):n(e)}}var oa={tokenize:function(e){let t=e.attempt(this.parser.constructs.contentInitial,function(n){if(n===null)e.consume(n);else return e.enter(`lineEnding`),e.consume(n),e.exit(`lineEnding`),U(e,t,`linePrefix`)},function(t){return e.enter(`paragraph`),r(t)}),n;return t;function r(t){let r=e.enter(`chunkText`,{contentType:`text`,previous:n});return n&&(n.next=r),n=r,i(t)}function i(t){if(t===null)e.exit(`chunkText`),e.exit(`paragraph`),e.consume(t);else return z(t)?(e.consume(t),e.exit(`chunkText`),r):(e.consume(t),i)}}},sa=class{constructor(){this.index=new Map,this.map=[]}add(e,t,n){ca(this,e,t,n,!1)}addBefore(e,t,n){ca(this,e,t,n,!0)}consume(e){if(this.map.sort(function(e,t){return e[0]-t[0]}),this.map.length===0)return;let t=this.map.length,n=[];for(;t>0;)--t,n.push(e.slice(this.map[t][0]+this.map[t][1]),this.map[t][2]),e.length=this.map[t][0];n.push(e.slice()),e.length=0;let r=n.pop();for(;r;){for(let t of r)e.push(t);r=n.pop()}this.map.length=0,this.index.clear()}};function ca(e,t,n,r,i){if(n===0&&r.length===0)return;let a=e.index.get(t);if(a){a[1]+=n,i?(r.push(...a[2]),a[2]=r):a[2].push(...r);return}let o=[t,n,r];e.map.push(o),e.index.set(t,o)}var la={tokenize:function(e){let t=this,n=[],r=0,i,a,o;return s;function s(i){if(r<n.length){let a=n[r];return t.containerState=a[1],e.attempt(a[0].continuation,c,l)(i)}return l(i)}function c(e){if(r++,t.containerState._closeFlow){t.containerState._closeFlow=void 0,i&&v();let n=t.events.length,a=n,o;for(;a--;)if(t.events[a][0]===`exit`&&t.events[a][1].type===`chunkFlow`){o=t.events[a][1].end;break}_(r);let s=n;for(;s<t.events.length;)t.events[s][1].end={...o},s++;let c=new sa;return c.add(a+1,0,t.events.slice(n)),c.add(n,s-n,[]),c.consume(t.events),l(e)}return s(e)}function l(a){if(r===n.length){if(!i)return f(a);if(i.currentConstruct&&i.currentConstruct.concrete)return m(a);t.interrupt=!(!i.currentConstruct||i._gfmTableDynamicInterruptHack)}return t.containerState={},e.check(ua,u,d)(a)}function u(e){return i&&v(),_(r),f(e)}function d(e){return t.parser.lazy[t.now().line]=r!==n.length,o=t.now().offset,m(e)}function f(n){return t.containerState={},e.attempt(ua,p,m)(n)}function p(e){return r++,n.push([t.currentConstruct,t.containerState]),f(e)}function m(n){if(n===null)i&&v(),_(0),e.consume(n);else return i||=t.parser.flow(t.now()),e.enter(`chunkFlow`,{_tokenizer:i,contentType:`flow`,previous:a}),h(n)}function h(n){if(n===null)g(e.exit(`chunkFlow`),!0),_(0),e.consume(n);else return z(n)?(e.consume(n),g(e.exit(`chunkFlow`)),r=0,t.interrupt=void 0,s):(e.consume(n),h)}function g(e,n){let s=t.sliceStream(e);if(n&&s.push(null),e.previous=a,a&&(a.next=e),a=e,i.defineSkip(e.start),i.write(s),t.parser.lazy[e.start.line]){let e=i.events.length;for(;e--;)if(i.events[e][1].start.offset<o&&(!i.events[e][1].end||i.events[e][1].end.offset>o))return;let n=t.events.length,a=n,s,c;for(;a--;)if(t.events[a][0]===`exit`&&t.events[a][1].type===`chunkFlow`){if(s){c=t.events[a][1].end;break}s=!0}for(_(r),e=n;e<t.events.length;)t.events[e][1].end={...c},e++;let l=new sa;l.add(a+1,0,t.events.slice(n)),l.add(n,e-n,[]),l.consume(t.events)}}function _(r){let i=n.length;for(;i-->r;){let r=n[i];t.containerState=r[1],r[0].exit.call(t,e)}n.length=r}function v(){i.write([null]),a=void 0,i=void 0,t.containerState._closeFlow=void 0}}},ua={tokenize:function(e,t,n){return U(e,e.attempt(this.parser.constructs.document,t,n),`linePrefix`,this.parser.constructs.disable.null.includes(`codeIndented`)?void 0:4)}};function W(e){if(e===null||B(e)||ra(e))return 1;if(na(e))return 2}function da(e,t,n){let r=[],i=-1;for(;++i<e.length;){let a=e[i].resolveAll;a&&!r.includes(a)&&(t=a(t,n),r.push(a))}return t}var fa={name:`attention`,resolveAll:function(e,t){let n=-1,r;for(;++n<e.length;)if(e[n][0]===`enter`&&e[n][1].type===`attentionSequence`&&e[n][1]._close){let i=n;for(;i--;)if(e[i][0]===`exit`&&e[i][1].type===`attentionSequence`&&e[i][1]._open&&t.sliceSerialize(e[i][1]).charCodeAt(0)===t.sliceSerialize(e[n][1]).charCodeAt(0)){if((e[i][1]._close||e[n][1]._open)&&(e[n][1].end.offset-e[n][1].start.offset)%3&&!((e[i][1].end.offset-e[i][1].start.offset+e[n][1].end.offset-e[n][1].start.offset)%3))continue;let a=e[i][1].end.offset-e[i][1].start.offset>1&&e[n][1].end.offset-e[n][1].start.offset>1?2:1,o={...e[i][1].end},s={...e[n][1].start};pa(o,-a),pa(s,a);let c={type:a>1?`strongSequence`:`emphasisSequence`,start:o,end:{...e[i][1].end}},l={type:a>1?`strongSequence`:`emphasisSequence`,start:{...e[n][1].start},end:s},u={type:a>1?`strongText`:`emphasisText`,start:{...e[i][1].end},end:{...e[n][1].start}},d={type:a>1?`strong`:`emphasis`,start:{...c.start},end:{...l.end}};e[i][1].end={...c.start},e[n][1].start={...l.end},r=[],e[i][1].end.offset-e[i][1].start.offset&&(r=F(r,[[`enter`,e[i][1],t],[`exit`,e[i][1],t]])),r=F(r,[[`enter`,d,t],[`enter`,c,t],[`exit`,c,t],[`enter`,u,t]]),r=F(r,da(t.parser.constructs.insideSpan.null,e.slice(i+1,n),t)),r=F(r,[[`exit`,u,t],[`enter`,l,t],[`exit`,l,t],[`exit`,d,t]]);let f=0;e[n][1].end.offset-e[n][1].start.offset&&(f=2,r=F(r,[[`enter`,e[n][1],t],[`exit`,e[n][1],t]])),P(e,i-1,n-i+3,r),n=i+r.length-f-2;break}}for(n=-1;++n<e.length;)e[n][1].type===`attentionSequence`&&(e[n][1].type=`data`);return e},tokenize:function(e,t){let n=this.parser.constructs.attentionMarkers.null,r=this.previous,i=W(r),a;return function(t){return a=t,e.enter(`attentionSequence`),o(t)};function o(s){if(s===a)return e.consume(s),o;let c=e.exit(`attentionSequence`),l=W(s),u=!l||l===2&&i||n.includes(s)&&s!==42&&s!==95,d=!i||i===2&&l||n.includes(r)&&r!==42&&r!==95;return c._open=!!(a===42?u:u&&(i||!d)),c._close=!!(a===42?d:d&&(l||!u)),t(s)}}};function pa(e,t){e.column+=t,e.offset+=t,e._bufferIndex+=t}var ma={name:`autolink`,tokenize:function(e,t,n){let r=0;return function(t){return e.enter(`autolink`),e.enter(`autolinkMarker`),e.consume(t),e.exit(`autolinkMarker`),e.enter(`autolinkProtocol`),i};function i(t){return L(t)?(e.consume(t),a):t===64?n(t):c(t)}function a(e){return e===43||e===45||e===46||R(e)?(r=1,o(e)):c(e)}function o(t){return t===58?(e.consume(t),r=0,s):(t===43||t===45||t===46||R(t))&&r++<32?(e.consume(t),o):(r=0,c(t))}function s(r){return r===62?(e.exit(`autolinkProtocol`),e.enter(`autolinkMarker`),e.consume(r),e.exit(`autolinkMarker`),e.exit(`autolink`),t):r===null||r===32||r===60||gi(r)?n(r):(e.consume(r),s)}function c(t){return t===64?(e.consume(t),l):hi(t)?(e.consume(t),c):n(t)}function l(e){return R(e)?u(e):n(e)}function u(n){return n===46?(e.consume(n),r=0,l):n===62?(e.exit(`autolinkProtocol`).type=`autolinkEmail`,e.enter(`autolinkMarker`),e.consume(n),e.exit(`autolinkMarker`),e.exit(`autolink`),t):d(n)}function d(t){if((t===45||R(t))&&r++<63){let n=t===45?d:u;return e.consume(t),n}return n(t)}}},ha={partial:!0,tokenize:function(e,t,n){return function(t){return V(t)?U(e,r,`linePrefix`)(t):r(t)};function r(e){return e===null||z(e)?t(e):n(e)}}},ga={continuation:{tokenize:function(e,t,n){let r=this;return function(t){return V(t)?U(e,i,`linePrefix`,r.parser.constructs.disable.null.includes(`codeIndented`)?void 0:4)(t):i(t)};function i(r){return e.attempt(ga,t,n)(r)}}},exit:function(e){e.exit(`blockQuote`)},name:`blockQuote`,tokenize:function(e,t,n){let r=this;return function(t){if(t===62){let n=r.containerState;return n.open||=(e.enter(`blockQuote`,{_container:!0}),!0),e.enter(`blockQuotePrefix`),e.enter(`blockQuoteMarker`),e.consume(t),e.exit(`blockQuoteMarker`),i}return n(t)};function i(n){return V(n)?(e.enter(`blockQuotePrefixWhitespace`),e.consume(n),e.exit(`blockQuotePrefixWhitespace`),e.exit(`blockQuotePrefix`),t):(e.exit(`blockQuotePrefix`),t(n))}}},_a={name:`characterEscape`,tokenize:function(e,t,n){return function(t){return e.enter(`characterEscape`),e.enter(`escapeMarker`),e.consume(t),e.exit(`escapeMarker`),r};function r(r){return ta(r)?(e.enter(`characterEscapeValue`),e.consume(r),e.exit(`characterEscapeValue`),e.exit(`characterEscape`),t):n(r)}}},eo={name:`characterReference`,tokenize:function(e,t,n){let r=this,i=0,a,o;return function(t){return e.enter(`characterReference`),e.enter(`characterReferenceMarker`),e.consume(t),e.exit(`characterReferenceMarker`),s};function s(t){return t===35?(e.enter(`characterReferenceMarkerNumeric`),e.consume(t),e.exit(`characterReferenceMarkerNumeric`),c):(e.enter(`characterReferenceValue`),a=31,o=R,l(t))}function c(t){return t===88||t===120?(e.enter(`characterReferenceMarkerHexadecimal`),e.consume(t),e.exit(`characterReferenceMarkerHexadecimal`),e.enter(`characterReferenceValue`),a=6,o=ea,l):(e.enter(`characterReferenceValue`),a=7,o=_i,l(t))}function l(s){if(s===59&&i){let i=e.exit(`characterReferenceValue`);return o===R&&!li(r.sliceSerialize(i))?n(s):(e.enter(`characterReferenceMarker`),e.consume(s),e.exit(`characterReferenceMarker`),e.exit(`characterReference`),t)}return o(s)&&i++<a?(e.consume(s),l):n(s)}}},to={partial:!0,tokenize:function(e,t,n){let r=this;return function(t){return t===null?n(t):(e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),i)};function i(e){return r.parser.lazy[r.now().line]?n(e):t(e)}}},no={concrete:!0,name:`codeFenced`,tokenize:function(e,t,n){let r=this,i={partial:!0,tokenize:function(e,t,n){let i=0;return function(t){return e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),a};function a(t){return e.enter(`codeFencedFence`),V(t)?U(e,c,`linePrefix`,r.parser.constructs.disable.null.includes(`codeIndented`)?void 0:4)(t):c(t)}function c(t){return t===s?(e.enter(`codeFencedFenceSequence`),l(t)):n(t)}function l(t){return t===s?(i++,e.consume(t),l):i>=o?(e.exit(`codeFencedFenceSequence`),V(t)?U(e,u,`whitespace`)(t):u(t)):n(t)}function u(r){return r===null||z(r)?(e.exit(`codeFencedFence`),t(r)):n(r)}}},a=0,o=0,s;return function(e){return c(e)};function c(t){let n=r.events[r.events.length-1];return a=n&&n[1].type===`linePrefix`?n[2].sliceSerialize(n[1],!0).length:0,s=t,e.enter(`codeFenced`),e.enter(`codeFencedFence`),e.enter(`codeFencedFenceSequence`),l(t)}function l(t){return t===s?(o++,e.consume(t),l):o<3?n(t):(e.exit(`codeFencedFenceSequence`),V(t)?U(e,u,`whitespace`)(t):u(t))}function u(n){return n===null||z(n)?(e.exit(`codeFencedFence`),r.interrupt?t(n):e.check(to,m,y)(n)):(e.enter(`codeFencedFenceInfo`),e.enter(`chunkString`,{contentType:`string`}),d(n))}function d(t){return t===null||z(t)?(e.exit(`chunkString`),e.exit(`codeFencedFenceInfo`),u(t)):V(t)?(e.exit(`chunkString`),e.exit(`codeFencedFenceInfo`),U(e,f,`whitespace`)(t)):t===96&&t===s?n(t):(e.consume(t),d)}function f(t){return t===null||z(t)?u(t):(e.enter(`codeFencedFenceMeta`),e.enter(`chunkString`,{contentType:`string`}),p(t))}function p(t){return t===null||z(t)?(e.exit(`chunkString`),e.exit(`codeFencedFenceMeta`),u(t)):t===96&&t===s?n(t):(e.consume(t),p)}function m(t){return e.attempt(i,y,h)(t)}function h(t){return e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),g}function g(t){return a>0&&V(t)?U(e,_,`linePrefix`,a+1)(t):_(t)}function _(t){return t===null||z(t)?e.check(to,m,y)(t):(e.enter(`codeFlowValue`),v(t))}function v(t){return t===null||z(t)?(e.exit(`codeFlowValue`),_(t)):(e.consume(t),v)}function y(n){return e.exit(`codeFenced`),t(n)}}},ro={name:`codeIndented`,tokenize:function(e,t,n){return function(t){return e.enter(`codeIndented`),aa(e,r,n,`linePrefix`,4,4)(t)};function r(t){return t===null?a(t):z(t)?e.attempt(io,r,a)(t):(e.enter(`codeFlowValue`),i(t))}function i(t){return t===null||z(t)?(e.exit(`codeFlowValue`),r(t)):(e.consume(t),i)}function a(n){return e.exit(`codeIndented`),t(n)}}},io={partial:!0,tokenize:function(e,t,n){let r=this;return i;function i(o){return r.parser.lazy[r.now().line]?n(o):z(o)?(e.enter(`lineEnding`),e.consume(o),e.exit(`lineEnding`),i):aa(e,t,a,`linePrefix`,4,4)(o)}function a(e){return z(e)?i(e):n(e)}}},ao={name:`codeText`,previous:function(e){return e!==96||this.events[this.events.length-1][1].type===`characterEscape`},resolve:function(e){let t=e.length-4,n=3,r,i;if((e[n][1].type===`lineEnding`||e[n][1].type===`space`)&&(e[t][1].type===`lineEnding`||e[t][1].type===`space`)){for(r=n;++r<t;)if(e[r][1].type===`codeTextData`){e[n][1].type=`codeTextPadding`,e[t][1].type=`codeTextPadding`,n+=2,t-=2;break}}for(r=n-1,t++;++r<=t;)i===void 0?r!==t&&e[r][1].type!==`lineEnding`&&(i=r):(r===t||e[r][1].type===`lineEnding`)&&(e[i][1].type=`codeTextData`,r!==i+2&&(e[i][1].end=e[r-1][1].end,e.splice(i+2,r-i-2),t-=r-i-2,r=i+2),i=void 0);return e},tokenize:function(e,t,n){let r=0,i,a;return function(t){return e.enter(`codeText`),e.enter(`codeTextSequence`),o(t)};function o(t){return t===96?(e.consume(t),r++,o):(e.exit(`codeTextSequence`),s(t))}function s(t){return t===null?n(t):t===32?(e.enter(`space`),e.consume(t),e.exit(`space`),s):t===96?(a=e.enter(`codeTextSequence`),i=0,l(t)):z(t)?(e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),s):(e.enter(`codeTextData`),c(t))}function c(t){return t===null||t===32||t===96||z(t)?(e.exit(`codeTextData`),s(t)):(e.consume(t),c)}function l(n){return n===96?(e.consume(n),i++,l):i===r?(e.exit(`codeTextSequence`),e.exit(`codeText`),t(n)):(a.type=`codeTextData`,c(n))}}},oo=class{constructor(e){this.left=e?[...e]:[],this.right=[]}get(e){if(e<0||e>=this.left.length+this.right.length)throw RangeError("Cannot access index `"+e+"` in a splice buffer of size `"+(this.left.length+this.right.length)+"`");return e<this.left.length?this.left[e]:this.right[this.right.length-e+this.left.length-1]}get length(){return this.left.length+this.right.length}shift(){return this.setCursor(0),this.right.pop()}slice(e,t){let n=t??1/0;return n<this.left.length?this.left.slice(e,n):e>this.left.length?this.right.slice(this.right.length-n+this.left.length,this.right.length-e+this.left.length).reverse():this.left.slice(e).concat(this.right.slice(this.right.length-n+this.left.length).reverse())}splice(e,t,n){let r=t||0;this.setCursor(Math.trunc(e));let i=this.right.splice(this.right.length-r,1/0);return n&&so(this.left,n),i.reverse()}pop(){return this.setCursor(1/0),this.left.pop()}push(e){this.setCursor(1/0),this.left.push(e)}pushMany(e){this.setCursor(1/0),so(this.left,e)}unshift(e){this.setCursor(0),this.right.push(e)}unshiftMany(e){this.setCursor(0),so(this.right,e.reverse())}setCursor(e){if(!(e===this.left.length||e>this.left.length&&this.right.length===0||e<0&&this.left.length===0)){if(e<this.left.length){let t=this.left.splice(e,1/0);so(this.right,t.reverse())}else{let t=this.right.splice(this.left.length+this.right.length-e,1/0);so(this.left,t.reverse())}}}};function so(e,t){let n=0;if(t.length<1e4)e.push(...t);else for(;n<t.length;)e.push(...t.slice(n,n+1e4)),n+=1e4}function co(e){let t={},n=-1,r,i,a,o,s,c,l,u=new oo(e);for(;++n<u.length;){for(;n in t;)n=t[n];if(r=u.get(n),n&&r[1].type===`chunkFlow`&&u.get(n-1)[1].type===`listItemPrefix`&&(c=r[1]._tokenizer.events,(a=0)<c.length&&c[a][1].type===`lineEndingBlank`&&(a+=2),a<c.length&&c[a][1].type===`content`))for(;++a<c.length&&c[a][1].type!==`content`;)c[a][1].type===`chunkText`&&(c[a][1]._isInFirstContentOfListItem=!0,a++);if(r[0]===`enter`)r[1].contentType&&(Object.assign(t,lo(u,n)),n=t[n],l=!0);else if(r[1]._container){for(a=n,i=void 0;a--;)if((o=u.get(a))[1].type===`lineEnding`||o[1].type===`lineEndingBlank`)o[0]===`enter`&&(i&&(u.get(i)[1].type=`lineEndingBlank`),o[1].type=`lineEnding`,i=a);else if(o[1].type!==`linePrefix`&&o[1].type!==`listItemIndent`)break;i&&(r[1].end={...u.get(i)[1].start},(s=u.slice(i,n)).unshift(r),u.splice(i,n-i+1,s))}}return P(e,0,1/0,u.slice(0)),!l}function lo(e,t){let n=e.get(t)[1],r=e.get(t)[2],i=t-1,a=[],o=n._tokenizer;o||(o=r.parser[n.contentType](n.start),n._contentTypeTextTrailing&&(o._contentTypeTextTrailing=!0));let s=o.events,c=[],l={},u,d,f=-1,p=n,m=0,h=0,g=[h];for(;p;){for(;e.get(++i)[1]!==p;);a.push(i),p._tokenizer||(u=r.sliceStream(p),p.next||u.push(null),d&&o.defineSkip(p.start),p._isInFirstContentOfListItem&&(o._gfmTasklistFirstContentOfListItem=!0),o.write(u),p._isInFirstContentOfListItem&&(o._gfmTasklistFirstContentOfListItem=void 0)),d=p,p=p.next}for(p=n;++f<s.length;)s[f][0]===`exit`&&s[f-1][0]===`enter`&&s[f][1].type===s[f-1][1].type&&s[f][1].start.line!==s[f][1].end.line&&(h=f+1,g.push(h),p._tokenizer=void 0,p.previous=void 0,p=p.next);for(o.events=[],p?(p._tokenizer=void 0,p.previous=void 0):g.pop(),f=g.length;f--;){let t=s.slice(g[f],g[f+1]),n=a.pop();c.push([n,n+t.length-1]),e.splice(n,2,t)}for(c.reverse(),f=-1;++f<c.length;)l[m+c[f][0]]=m+c[f][1],m+=c[f][1]-c[f][0]-1;return l}var uo={resolve:function(e){return co(e),e},tokenize:function(e,t){let n;return function(t){return e.enter(`content`),n=e.enter(`chunkContent`,{contentType:`content`}),r(t)};function r(t){return t===null?i(t):z(t)?e.check(fo,a,i)(t):(e.consume(t),r)}function i(n){return e.exit(`chunkContent`),e.exit(`content`),t(n)}function a(t){return e.consume(t),e.exit(`chunkContent`),n.next=e.enter(`chunkContent`,{contentType:`content`,previous:n}),n=n.next,r}}},fo={partial:!0,tokenize:function(e,t,n){let r=this;return function(t){return e.exit(`chunkContent`),e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),U(e,i,`linePrefix`)};function i(i){if(i===null||z(i))return n(i);let a=r.events[r.events.length-1];return!r.parser.constructs.disable.null.includes(`codeIndented`)&&a&&a[1].type===`linePrefix`&&a[2].sliceSerialize(a[1],!0).length>=4?t(i):e.interrupt(r.parser.constructs.flow,n,t)(i)}}};function po(e,t,n,r,i,a,o,s,c){let l=c||1/0,u=0;return function(t){return t===60?(e.enter(r),e.enter(i),e.enter(a),e.consume(t),e.exit(a),d):t===null||t===32||t===41||gi(t)?n(t):(e.enter(r),e.enter(o),e.enter(s),e.enter(`chunkString`,{contentType:`string`}),m(t))};function d(n){return n===62?(e.enter(a),e.consume(n),e.exit(a),e.exit(i),e.exit(r),t):(e.enter(s),e.enter(`chunkString`,{contentType:`string`}),f(n))}function f(t){return t===62?(e.exit(`chunkString`),e.exit(s),d(t)):t===null||t===60||z(t)?n(t):(e.consume(t),t===92?p:f)}function p(t){return t===60||t===62||t===92?(e.consume(t),f):f(t)}function m(i){return!u&&(i===null||i===41||B(i))?(e.exit(`chunkString`),e.exit(s),e.exit(o),e.exit(r),t(i)):u<l&&i===40?(e.consume(i),u++,m):i===41?(e.consume(i),u--,m):i===null||i===32||i===40||gi(i)?n(i):(e.consume(i),i===92?h:m)}function h(t){return t===40||t===41||t===92?(e.consume(t),m):m(t)}}function mo(e,t,n,r,i,a){let o=this,s=0,c;return function(t){return e.enter(r),e.enter(i),e.consume(t),e.exit(i),e.enter(a),l};function l(d){return s>999||d===null||d===91||d===93&&!c||d===94&&!s&&`_hiddenFootnoteSupport`in o.parser.constructs?n(d):d===93?(e.exit(a),e.enter(i),e.consume(d),e.exit(i),e.exit(r),t):z(d)?(e.enter(`lineEnding`),e.consume(d),e.exit(`lineEnding`),l):(e.enter(`chunkString`,{contentType:`string`}),u(d))}function u(t){return t===null||t===91||t===93||z(t)||s++>999?(e.exit(`chunkString`),l(t)):(e.consume(t),c||=!V(t),t===92?d:u)}function d(t){return t===91||t===92||t===93?(e.consume(t),s++,u):u(t)}}function ho(e,t,n,r,i,a){let o;return function(t){return t===34||t===39||t===40?(e.enter(r),e.enter(i),e.consume(t),e.exit(i),o=t===40?41:t,s):n(t)};function s(n){return n===o?(e.enter(i),e.consume(n),e.exit(i),e.exit(r),t):(e.enter(a),c(n))}function c(t){return t===o?(e.exit(a),s(o)):t===null?n(t):z(t)?(e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),U(e,c,`linePrefix`)):(e.enter(`chunkString`,{contentType:`string`}),l(t))}function l(t){return t===o||t===null||z(t)?(e.exit(`chunkString`),c(t)):(e.consume(t),t===92?u:l)}function u(t){return t===o||t===92?(e.consume(t),l):l(t)}}function go(e,t){let n;return r;function r(i){return z(i)?(e.enter(`lineEnding`),e.consume(i),e.exit(`lineEnding`),n=!0,r):V(i)?U(e,r,n?`linePrefix`:`lineSuffix`)(i):t(i)}}var _o={name:`definition`,tokenize:function(e,t,n){let r=this,i;return function(t){return e.enter(`definition`),function(t){return mo.call(r,e,a,n,`definitionLabel`,`definitionLabelMarker`,`definitionLabelString`)(t)}(t)};function a(t){return i=I(r.sliceSerialize(r.events[r.events.length-1][1]).slice(1,-1)),t===58?(e.enter(`definitionMarker`),e.consume(t),e.exit(`definitionMarker`),o):n(t)}function o(t){return B(t)?go(e,s)(t):s(t)}function s(t){return po(e,c,n,`definitionDestination`,`definitionDestinationLiteral`,`definitionDestinationLiteralMarker`,`definitionDestinationRaw`,`definitionDestinationString`)(t)}function c(t){return e.attempt(es,l,l)(t)}function l(t){return V(t)?U(e,u,`whitespace`)(t):u(t)}function u(a){return a===null||z(a)?(e.exit(`definition`),r.parser.defined.push(i),t(a)):n(a)}}},es={partial:!0,tokenize:function(e,t,n){return function(t){return B(t)?go(e,r)(t):n(t)};function r(t){return ho(e,i,n,`definitionTitle`,`definitionTitleMarker`,`definitionTitleString`)(t)}function i(t){return V(t)?U(e,a,`whitespace`)(t):a(t)}function a(e){return e===null||z(e)?t(e):n(e)}}},ts={name:`hardBreakEscape`,tokenize:function(e,t,n){return function(t){return e.enter(`hardBreakEscape`),e.consume(t),r};function r(r){return z(r)?(e.exit(`hardBreakEscape`),t(r)):n(r)}}},ns={name:`headingAtx`,resolve:function(e,t){let n=e.length-2,r=3;if(e[r][1].type===`whitespace`&&(r+=2),n-2>r&&e[n][1].type===`whitespace`&&(n-=2),e[n][1].type===`atxHeadingSequence`&&(r===n-1||n-4>r&&e[n-2][1].type===`whitespace`)&&(n-=r+1===n?2:4),n>r){let i={type:`atxHeadingText`,start:e[r][1].start,end:e[n][1].end},a={type:`chunkText`,start:e[r][1].start,end:e[n][1].end,contentType:`text`};P(e,r,n-r+1,[[`enter`,i,t],[`enter`,a,t],[`exit`,a,t],[`exit`,i,t]])}return e},tokenize:function(e,t,n){let r=0;return function(t){return e.enter(`atxHeading`),function(t){return e.enter(`atxHeadingSequence`),i(t)}(t)};function i(t){return t===35&&r++<6?(e.consume(t),i):t===null||B(t)?(e.exit(`atxHeadingSequence`),a(t)):n(t)}function a(n){return n===35?(e.enter(`atxHeadingSequence`),o(n)):n===null||z(n)?(e.exit(`atxHeading`),t(n)):V(n)?U(e,a,`whitespace`)(n):(e.enter(`atxHeadingText`),s(n))}function o(t){return t===35?(e.consume(t),o):(e.exit(`atxHeadingSequence`),a(t))}function s(t){return t===null||t===35||B(t)?(e.exit(`atxHeadingText`),a(t)):(e.consume(t),s)}}},rs=`address.article.aside.base.basefont.blockquote.body.caption.center.col.colgroup.dd.details.dialog.dir.div.dl.dt.fieldset.figcaption.figure.footer.form.frame.frameset.h1.h2.h3.h4.h5.h6.head.header.hr.html.iframe.legend.li.link.main.menu.menuitem.nav.noframes.ol.optgroup.option.p.param.search.section.summary.table.tbody.td.tfoot.th.thead.title.tr.track.ul`.split(`.`),is=[`pre`,`script`,`style`,`textarea`],as={concrete:!0,name:`htmlFlow`,resolveTo:function(e){let t=e.length;for(;t--&&(e[t][0]!==`enter`||e[t][1].type!==`htmlFlow`););return t>1&&e[t-2][1].type===`linePrefix`&&(e[t][1].start=e[t-2][1].start,e[t+1][1].start=e[t-2][1].start,e.splice(t-2,2)),e},tokenize:function(e,t,n){let r=this,i,a,o,s,c;return function(t){return function(t){return e.enter(`htmlFlow`),e.enter(`htmlFlowData`),e.consume(t),l}(t)};function l(s){return s===33?(e.consume(s),u):s===47?(e.consume(s),a=!0,p):s===63?(e.consume(s),i=3,r.interrupt?t:A):L(s)?(e.consume(s),o=String.fromCharCode(s),m):n(s)}function u(a){return a===45?(e.consume(a),i=2,d):a===91?(e.consume(a),i=5,s=0,f):L(a)?(e.consume(a),i=4,r.interrupt?t:A):n(a)}function d(i){return i===45?(e.consume(i),r.interrupt?t:A):n(i)}function f(i){return i===`CDATA[`.charCodeAt(s++)?(e.consume(i),s===6?r.interrupt?t:T:f):n(i)}function p(t){return L(t)?(e.consume(t),o=String.fromCharCode(t),m):n(t)}function m(s){if(s===null||s===47||s===62||B(s)){let c=s===47,l=o.toLowerCase();return!c&&!a&&is.includes(l)?(i=1,r.interrupt?t(s):T(s)):rs.includes(o.toLowerCase())?(i=6,c?(e.consume(s),h):r.interrupt?t(s):T(s)):(i=7,r.interrupt&&!r.parser.lazy[r.now().line]?n(s):a?g(s):_(s))}return s===45||R(s)?(e.consume(s),o+=String.fromCharCode(s),m):n(s)}function h(i){return i===62?(e.consume(i),r.interrupt?t:T):n(i)}function g(t){return V(t)?(e.consume(t),g):C(t)}function _(t){return t===47?(e.consume(t),C):t===58||t===95||L(t)?(e.consume(t),v):V(t)?(e.consume(t),_):C(t)}function v(t){return t===45||t===46||t===58||t===95||R(t)?(e.consume(t),v):y(t)}function y(t){return t===61?(e.consume(t),b):V(t)?(e.consume(t),y):_(t)}function b(t){return t===null||t===60||t===61||t===62||t===96?n(t):t===34||t===39?(e.consume(t),c=t,x):V(t)?(e.consume(t),b):S(t)}function x(t){return t===c?(e.consume(t),c=null,ee):t===null||z(t)?n(t):(e.consume(t),x)}function S(t){return t===null||t===34||t===39||t===47||t===60||t===61||t===62||t===96||B(t)?y(t):(e.consume(t),S)}function ee(e){return e===47||e===62||V(e)?_(e):n(e)}function C(t){return t===62?(e.consume(t),w):n(t)}function w(t){return t===null||z(t)?T(t):V(t)?(e.consume(t),w):n(t)}function T(t){return t===45&&i===2?(e.consume(t),ne):t===60&&i===1?(e.consume(t),O):t===62&&i===4?(e.consume(t),j):t===63&&i===3?(e.consume(t),A):t===93&&i===5?(e.consume(t),re):z(t)&&(i===6||i===7)?(e.exit(`htmlFlowData`),e.check(os,M,E)(t)):t===null||z(t)?(e.exit(`htmlFlowData`),E(t)):(e.consume(t),T)}function E(t){return e.check(to,D,M)(t)}function D(t){return e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),te}function te(t){return t===null||z(t)?E(t):(e.enter(`htmlFlowData`),T(t))}function ne(t){return t===45?(e.consume(t),A):T(t)}function O(t){return t===47?(e.consume(t),o=``,k):T(t)}function k(t){if(t===62){let n=o.toLowerCase();return is.includes(n)?(e.consume(t),j):T(t)}return L(t)&&o.length<8?(e.consume(t),o+=String.fromCharCode(t),k):T(t)}function re(t){return t===93?(e.consume(t),A):T(t)}function A(t){return t===62?(e.consume(t),j):t===45&&i===2?(e.consume(t),A):T(t)}function j(t){return t===null||z(t)?(e.exit(`htmlFlowData`),M(t)):(e.consume(t),j)}function M(n){return e.exit(`htmlFlow`),t(n)}}},os={partial:!0,tokenize:function(e,t,n){return function(r){return e.enter(`lineEnding`),e.consume(r),e.exit(`lineEnding`),e.attempt(ha,t,n)}}},ss={name:`htmlText`,tokenize:function(e,t,n){let r=this,i,a,o;return function(t){return e.enter(`htmlText`),e.enter(`htmlTextData`),e.consume(t),s};function s(t){return t===33?(e.consume(t),c):t===47?(e.consume(t),b):t===63?(e.consume(t),v):L(t)?(e.consume(t),ee):n(t)}function c(t){return t===45?(e.consume(t),l):t===91?(e.consume(t),a=0,p):L(t)?(e.consume(t),_):n(t)}function l(t){return t===45?(e.consume(t),f):n(t)}function u(t){return t===null?n(t):t===45?(e.consume(t),d):z(t)?(o=u,k(t)):(e.consume(t),u)}function d(t){return t===45?(e.consume(t),f):u(t)}function f(e){return e===62?O(e):e===45?d(e):u(e)}function p(t){return t===`CDATA[`.charCodeAt(a++)?(e.consume(t),a===6?m:p):n(t)}function m(t){return t===null?n(t):t===93?(e.consume(t),h):z(t)?(o=m,k(t)):(e.consume(t),m)}function h(t){return t===93?(e.consume(t),g):m(t)}function g(t){return t===62?O(t):t===93?(e.consume(t),g):m(t)}function _(t){return t===null||t===62?O(t):z(t)?(o=_,k(t)):(e.consume(t),_)}function v(t){return t===null?n(t):t===63?(e.consume(t),y):z(t)?(o=v,k(t)):(e.consume(t),v)}function y(e){return e===62?O(e):v(e)}function b(t){return L(t)?(e.consume(t),x):n(t)}function x(t){return t===45||R(t)?(e.consume(t),x):S(t)}function S(t){return z(t)?(o=S,k(t)):V(t)?(e.consume(t),S):O(t)}function ee(t){return t===45||R(t)?(e.consume(t),ee):t===47||t===62||B(t)?C(t):n(t)}function C(t){return t===47?(e.consume(t),O):t===58||t===95||L(t)?(e.consume(t),w):z(t)?(o=C,k(t)):V(t)?(e.consume(t),C):O(t)}function w(t){return t===45||t===46||t===58||t===95||R(t)?(e.consume(t),w):T(t)}function T(t){return t===61?(e.consume(t),E):z(t)?(o=T,k(t)):V(t)?(e.consume(t),T):C(t)}function E(t){return t===null||t===60||t===61||t===62||t===96?n(t):t===34||t===39?(e.consume(t),i=t,D):z(t)?(o=E,k(t)):V(t)?(e.consume(t),E):(e.consume(t),te)}function D(t){return t===i?(e.consume(t),i=void 0,ne):t===null?n(t):z(t)?(o=D,k(t)):(e.consume(t),D)}function te(t){return t===null||t===34||t===39||t===60||t===61||t===96?n(t):t===47||t===62||B(t)?C(t):(e.consume(t),te)}function ne(e){return e===47||e===62||B(e)?C(e):n(e)}function O(r){return r===62?(e.consume(r),e.exit(`htmlTextData`),e.exit(`htmlText`),t):n(r)}function k(t){return e.exit(`htmlTextData`),e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),re}function re(t){return V(t)?U(e,A,`linePrefix`,r.parser.constructs.disable.null.includes(`codeIndented`)?void 0:4)(t):A(t)}function A(t){return e.enter(`htmlTextData`),o(t)}}},cs={name:`labelEnd`,resolveAll:function(e){let t=-1,n=[];for(;++t<e.length;){let r=e[t][1];if(n.push(e[t]),r.type===`labelImage`||r.type===`labelLink`||r.type===`labelEnd`){let e=r.type===`labelImage`?4:2;r.type=`data`,t+=e}}return e.length!==n.length&&P(e,0,e.length,n),e},resolveTo:function(e,t){let n=e.length,r=0,i,a,o;for(;n--;){let t=e[n][1];if(i){if(t.type===`link`||t.type===`labelLink`&&t._inactive)break;e[n][0]===`enter`&&t.type===`labelLink`&&(t._inactive=!0)}else if(a){if(e[n][0]===`enter`&&(t.type===`labelImage`||t.type===`labelLink`)&&!t._balanced&&(i=n,t.type!==`labelLink`)){r=2;break}}else t.type===`labelEnd`&&(a=n)}let s={type:e[i][1].type===`labelLink`?`link`:`image`,start:{...e[i][1].start},end:{...e[e.length-1][1].end}},c={type:`label`,start:{...e[i][1].start},end:{...e[a][1].end}},l={type:`labelText`,start:{...e[i+r+2][1].end},end:{...e[a-2][1].start}};return o=[[`enter`,s,t],[`enter`,c,t]],o=F(o,e.slice(i+1,i+r+3)),o=F(o,[[`enter`,l,t]]),o=F(o,da(t.parser.constructs.insideSpan.null,e.slice(i+r+4,a-3),t)),o=F(o,[[`exit`,l,t],e[a-2],e[a-1],[`exit`,c,t]]),o=F(o,e.slice(a+1)),o=F(o,[[`exit`,s,t]]),P(e,i,e.length,o),e},tokenize:function(e,t,n){let r=this,i=r._labelStarts,a,o;if(i){for(;i.length>0&&i[i.length-1]._balanced;)i.pop();a=i[i.length-1]}return function(t){return a?a._inactive?u(t):(o=r.parser.defined.includes(I(r.sliceSerialize({start:a.end,end:r.now()}))),e.enter(`labelEnd`),e.enter(`labelMarker`),e.consume(t),e.exit(`labelMarker`),e.exit(`labelEnd`),s):n(t)};function s(t){return t===40?e.attempt(ls,l,o?l:u)(t):t===91?e.attempt(us,l,o?c:u)(t):o?l(t):u(t)}function c(t){return e.attempt(ds,l,u)(t)}function l(e){return i.pop(),t(e)}function u(e){return a._balanced=!0,n(e)}}},ls={tokenize:function(e,t,n){return function(t){return e.enter(`resource`),e.enter(`resourceMarker`),e.consume(t),e.exit(`resourceMarker`),r};function r(t){return B(t)?go(e,i)(t):i(t)}function i(t){return t===41?l(t):po(e,a,o,`resourceDestination`,`resourceDestinationLiteral`,`resourceDestinationLiteralMarker`,`resourceDestinationRaw`,`resourceDestinationString`,32)(t)}function a(t){return B(t)?go(e,s)(t):l(t)}function o(e){return n(e)}function s(t){return t===34||t===39||t===40?ho(e,c,n,`resourceTitle`,`resourceTitleMarker`,`resourceTitleString`)(t):l(t)}function c(t){return B(t)?go(e,l)(t):l(t)}function l(r){return r===41?(e.enter(`resourceMarker`),e.consume(r),e.exit(`resourceMarker`),e.exit(`resource`),t):n(r)}}},us={tokenize:function(e,t,n){let r=this;return function(t){return mo.call(r,e,i,a,`reference`,`referenceMarker`,`referenceString`)(t)};function i(e){return r.parser.defined.includes(I(r.sliceSerialize(r.events[r.events.length-1][1]).slice(1,-1)))?t(e):n(e)}function a(e){return n(e)}}},ds={tokenize:function(e,t,n){return function(t){return e.enter(`reference`),e.enter(`referenceMarker`),e.consume(t),e.exit(`referenceMarker`),r};function r(r){return r===93?(e.enter(`referenceMarker`),e.consume(r),e.exit(`referenceMarker`),e.exit(`reference`),t):n(r)}}},fs={name:`labelStartImage`,resolveAll:cs.resolveAll,tokenize:function(e,t,n){let r=this,i;return function(t){return e.enter(`labelImage`),e.enter(`labelImageMarker`),e.consume(t),e.exit(`labelImageMarker`),a};function a(t){return t===91?(e.enter(`labelMarker`),e.consume(t),e.exit(`labelMarker`),i=e.exit(`labelImage`),o):n(t)}function o(e){return e===94&&`_hiddenFootnoteSupport`in r.parser.constructs?n(e):(r._labelStarts=r._labelStarts||[],r._labelStarts.push(i),t(e))}}},ps={name:`labelStartLink`,resolveAll:cs.resolveAll,tokenize:function(e,t,n){let r=this,i;return function(t){return e.enter(`labelLink`),e.enter(`labelMarker`),e.consume(t),e.exit(`labelMarker`),i=e.exit(`labelLink`),a};function a(e){return e===94&&`_hiddenFootnoteSupport`in r.parser.constructs?n(e):(r._labelStarts=r._labelStarts||[],r._labelStarts.push(i),t(e))}}},ms={name:`lineEnding`,tokenize:function(e,t){return function(n){return e.enter(`lineEnding`),e.consume(n),e.exit(`lineEnding`),U(e,t,`linePrefix`)}}},hs={name:`thematicBreak`,tokenize:function(e,t,n){let r=0,i;return function(t){return e.enter(`thematicBreak`),i=t,a(t)};function a(a){return a===i?(e.enter(`thematicBreakSequence`),o(a)):r>=3&&(a===null||z(a))?(e.exit(`thematicBreak`),t(a)):n(a)}function o(t){return t===i?(e.consume(t),r++,o):(e.exit(`thematicBreakSequence`),V(t)?U(e,a,`whitespace`)(t):a(t))}}},G={continuation:{tokenize:function(e,t,n){let r=this;return r.containerState._closeFlow=void 0,e.check(ha,function(n){return r.containerState.furtherBlankLines=r.containerState.furtherBlankLines||r.containerState.initialBlankLine,U(e,t,`listItemIndent`,r.containerState.size+1)(n)},function(n){return r.containerState.furtherBlankLines||!V(n)?(r.containerState.furtherBlankLines=void 0,r.containerState.initialBlankLine=void 0,i(n)):(r.containerState.furtherBlankLines=void 0,r.containerState.initialBlankLine=void 0,e.attempt(_s,t,i)(n))});function i(i){return r.containerState._closeFlow=!0,r.interrupt=void 0,U(e,e.attempt(G,t,n),`linePrefix`,r.parser.constructs.disable.null.includes(`codeIndented`)?void 0:4)(i)}}},exit:function(e){e.exit(this.containerState.type)},name:`list`,tokenize:function(e,t,n){let r=this,i=r.events[r.events.length-1],a=i&&i[1].type===`linePrefix`?i[2].sliceSerialize(i[1],!0).length:0,o=0;return function(t){let i=r.containerState.type||(t===42||t===43||t===45?`listUnordered`:`listOrdered`);if(i===`listUnordered`?!r.containerState.marker||t===r.containerState.marker:_i(t)){if(r.containerState.type||(r.containerState.type=i,e.enter(i,{_container:!0})),i===`listUnordered`)return e.enter(`listItemPrefix`),t===42||t===45?e.check(hs,n,c)(t):c(t);if(!r.interrupt||t===49)return e.enter(`listItemPrefix`),e.enter(`listItemValue`),s(t)}return n(t)};function s(t){return _i(t)&&++o<10?(e.consume(t),s):(!r.interrupt||o<2)&&(r.containerState.marker?t===r.containerState.marker:t===41||t===46)?(e.exit(`listItemValue`),c(t)):n(t)}function c(t){return e.enter(`listItemMarker`),e.consume(t),e.exit(`listItemMarker`),r.containerState.marker=r.containerState.marker||t,e.check(ha,r.interrupt?n:l,e.attempt(gs,d,u))}function l(e){return r.containerState.initialBlankLine=!0,a++,d(e)}function u(t){return V(t)?(e.enter(`listItemPrefixWhitespace`),e.consume(t),e.exit(`listItemPrefixWhitespace`),d):n(t)}function d(n){return r.containerState.size=a+r.sliceSerialize(e.exit(`listItemPrefix`),!0).length,t(n)}}},gs={partial:!0,tokenize:function(e,t,n){let r=this;return U(e,function(e){let i=r.events[r.events.length-1];return!V(e)&&i&&i[1].type===`listItemPrefixWhitespace`?t(e):n(e)},`listItemPrefixWhitespace`,r.parser.constructs.disable.null.includes(`codeIndented`)?void 0:5)}},_s={partial:!0,tokenize:function(e,t,n){let r=this;return U(e,function(e){let i=r.events[r.events.length-1];return i&&i[1].type===`listItemIndent`&&i[2].sliceSerialize(i[1],!0).length===r.containerState.size?t(e):n(e)},`listItemIndent`,r.containerState.size+1)}},ec={name:`setextUnderline`,resolveTo:function(e,t){let n=new sa,r=e.length,i,a,o;for(;r--;)if(e[r][0]===`enter`){if(e[r][1].type===`content`){i=r;break}e[r][1].type===`paragraph`&&(a=r)}else e[r][1].type===`content`&&n.add(r,1,[]),!o&&e[r][1].type===`definition`&&(o=r);let s={type:`setextHeading`,start:{...e[i][1].start},end:{...e[e.length-1][1].end}};return e[a][1].type=`setextHeadingText`,o?(n.add(a,0,[[`enter`,s,t]]),n.add(o+1,0,[[`exit`,e[i][1],t]]),e[i][1].end={...e[o][1].end}):e[i][1]=s,n.add(e.length,0,[[`exit`,s,t]]),n.consume(e),e},tokenize:function(e,t,n){let r=this,i;return function(t){let o=r.events.length,s;for(;o--;)if(r.events[o][1].type!==`lineEnding`&&r.events[o][1].type!==`linePrefix`&&r.events[o][1].type!==`content`){s=r.events[o][1].type===`paragraph`;break}return!r.parser.lazy[r.now().line]&&(r.interrupt||s)?(e.enter(`setextHeadingLine`),i=t,function(t){return e.enter(`setextHeadingLineSequence`),a(t)}(t)):n(t)};function a(t){return t===i?(e.consume(t),a):(e.exit(`setextHeadingLineSequence`),V(t)?U(e,o,`lineSuffix`)(t):o(t))}function o(r){return r===null||z(r)?(e.exit(`setextHeadingLine`),t(r)):n(r)}}},tc={tokenize:function(e){let t=this,n=e.attempt(ha,function(r){if(r===null)e.consume(r);else return e.enter(`lineEndingBlank`),e.consume(r),e.exit(`lineEndingBlank`),t.currentConstruct=void 0,n},e.attempt(this.parser.constructs.flowInitial,r,U(e,e.attempt(this.parser.constructs.flow,r,e.attempt(uo,r)),`linePrefix`)));return n;function r(r){if(r===null)e.consume(r);else return e.enter(`lineEnding`),e.consume(r),e.exit(`lineEnding`),t.currentConstruct=void 0,n}}},nc={resolveAll:oc()},rc=ac(`string`),ic=ac(`text`);function ac(e){return{resolveAll:oc(e===`text`?sc:void 0),tokenize:function(t){let n=this,r=this.parser.constructs[e],i=t.attempt(r,a,o);return a;function a(e){return c(e)?i(e):o(e)}function o(e){if(e===null)t.consume(e);else return t.enter(`data`),t.consume(e),s}function s(e){return c(e)?(t.exit(`data`),i(e)):(t.consume(e),s)}function c(e){if(e===null)return!0;let t=r[e],i=-1;if(t)for(;++i<t.length;){let e=t[i];if(!e.previous||e.previous.call(n,n.previous))return!0}return!1}}}}function oc(e){return function(t,n){let r=-1,i;for(;++r<=t.length;)i===void 0?t[r]&&t[r][1].type===`data`&&(i=r,r++):t[r]&&t[r][1].type===`data`||(r!==i+2&&(t[i][1].end=t[r-1][1].end,t.splice(i+2,r-i-2),r=i+2),i=void 0);return e?e(t,n):t}}function sc(e,t){let n=new sa,r=0;for(;++r<=e.length;)if((r===e.length||e[r][1].type===`lineEnding`)&&e[r-1][1].type===`data`){let i=e[r-1][1],a=t.sliceStream(i),o=a.length,s=-1,c=0,l;for(;o--;){let e=a[o];if(typeof e==`string`){for(s=e.length;e.charCodeAt(s-1)===32;)c++,s--;if(s)break;s=-1}else if(e===-2)l=!0,c++;else if(e!==-1){o++;break}}if(t._contentTypeTextTrailing&&r===e.length&&(c=0),c){let a={type:r===e.length||l||c<2?`lineSuffix`:`hardBreakTrailing`,start:{_bufferIndex:o?s:i.start._bufferIndex+s,_index:i.start._index+o,line:i.end.line,column:i.end.column-c,offset:i.end.offset-c},end:{...i.end}};i.end={...a.start},i.start.offset===i.end.offset?Object.assign(i,a):n.add(r,0,[[`enter`,a,t],[`exit`,a,t]])}r++}return n.consume(e),e}var cc=r({attentionMarkers:()=>gc,contentInitial:()=>uc,disable:()=>_c,document:()=>lc,flow:()=>fc,flowInitial:()=>dc,insideSpan:()=>hc,string:()=>pc,text:()=>mc}),lc={42:G,43:G,45:G,48:G,49:G,50:G,51:G,52:G,53:G,54:G,55:G,56:G,57:G,62:ga},uc={91:_o},dc={[-2]:ro,[-1]:ro,32:ro},fc={35:ns,42:hs,45:[ec,hs],60:as,61:ec,95:hs,96:no,126:no},pc={38:eo,92:_a},mc={[-5]:ms,[-4]:ms,[-3]:ms,33:fs,38:eo,42:fa,60:[ma,ss],91:ps,92:[ts,_a],93:cs,95:fa,96:ao},hc={null:[fa,nc]},gc={null:[42,95]},_c={null:[]};function el(e,t,n){let r={_bufferIndex:-1,_index:0,line:n&&n.line||1,column:n&&n.column||1,offset:n&&n.offset||0},i={},a=[],o=[],s=[],c={attempt:g(function(e,t){_(e,t.from)}),check:g(h),consume:function(e){z(e)?(r.line++,r.column=1,r.offset+=e===-3?2:1,v()):e!==-1&&(r.column++,r.offset++),r._bufferIndex<0?r._index++:(r._bufferIndex++,r._bufferIndex===o[r._index].length&&(r._bufferIndex=-1,r._index++)),l.previous=e},enter:function(e,t){let n=t||{};return n.type=e,n.start=f(),l.events.push([`enter`,n,l]),s.push(n),n},exit:function(e){let t=s.pop();return t.end=f(),l.events.push([`exit`,t,l]),t},interrupt:g(h,{interrupt:!0})},l={code:null,containerState:{},defineSkip:function(e){i[e.line]=e.column,v()},events:[],now:f,parser:e,previous:null,sliceSerialize:function(e,t){return nl(d(e),t)},sliceStream:d,write:function(e){return o=F(o,e),p(),o[o.length-1]===null?(_(t,0),l.events=da(a,l.events,l),l.events):[]}},u=t.tokenize.call(l,c);return t.resolveAll&&a.push(t),l;function d(e){return tl(o,e)}function f(){let{_bufferIndex:e,_index:t,line:n,column:i,offset:a}=r;return{_bufferIndex:e,_index:t,line:n,column:i,offset:a}}function p(){for(;r._index<o.length;){let e=o[r._index];if(typeof e==`string`){let t=r._index;for(r._bufferIndex<0&&(r._bufferIndex=0);r._index===t&&r._bufferIndex<e.length;)m(e.charCodeAt(r._bufferIndex))}else m(e)}}function m(e){u=u(e)}function h(e,t){t.restore()}function g(e,t){return function(n,i,a){let o,u,d,p;return Array.isArray(n)?m(n):`tokenize`in n?m([n]):function(e){return function(t){let n=t!==null&&e[t],r=t!==null&&e.null;return m([...Array.isArray(n)?n:n?[n]:[],...Array.isArray(r)?r:r?[r]:[]])(t)}}(n);function m(e){return o=e,u=0,e.length===0?a:h(e[u])}function h(e){return function(n){return p=function(){let e=f(),t=l.previous,n=l.currentConstruct,i=l.events.length,a=Array.from(s);return{from:i,restore:function(){r=e,l.previous=t,l.currentConstruct=n,l.events.length=i,s=a,v()}}}(),d=e,e.partial||(l.currentConstruct=e),e.name&&l.parser.constructs.disable.null.includes(e.name)?_(n):e.tokenize.call(t?Object.assign(Object.create(l),t):l,c,g,_)(n)}}function g(t){return e(d,p),i}function _(e){return p.restore(),++u<o.length?h(o[u]):a}}}function _(e,t){e.resolveAll&&!a.includes(e)&&a.push(e),e.resolve&&P(l.events,t,l.events.length-t,e.resolve(l.events.slice(t),l)),e.resolveTo&&(l.events=e.resolveTo(l.events,l))}function v(){r.line in i&&r.column<2&&(r.column=i[r.line],r.offset+=i[r.line]-1)}}function tl(e,t){let n=t.start._index,r=t.start._bufferIndex,i=t.end._index,a=t.end._bufferIndex,o;if(n===i)o=[e[n].slice(r,a)];else{if(o=e.slice(n,i),r>-1){let e=o[0];typeof e==`string`?o[0]=e.slice(r):o.shift()}a>0&&o.push(e[i].slice(0,a))}return o}function nl(e,t){let n=-1,r=[],i;for(;++n<e.length;){let a=e[n],o;if(typeof a==`string`)o=a;else switch(a){case-5:o=`\r`;break;case-4:o=`
 `;break;case-3:o=`\r
 `;break;case-2:o=t?` `:`	`;break;case-1:if(!t&&i)continue;o=` `;break;default:o=String.fromCharCode(a)}i=a===-2,r.push(o)}return r.join(``)}function rl(e){let t={constructs:di([cc,...(e||{}).extensions||[]]),content:n(oa),defined:[],document:n(la),flow:n(tc),lazy:{},string:n(rc),text:n(ic)};return t;function n(e){return function(n){return el(t,e,n)}}}var il=/[\0\t\n\r]/g;function al(){let e=1,t=``,n=!0,r;return function(i,a,o){i=t+(typeof i==`string`?i.toString():new TextDecoder(a||void 0).decode(i));let s=[],c=0;for(t=``,n&&=(i.charCodeAt(0)===65279&&c++,void 0);c<i.length;){il.lastIndex=c;let n=il.exec(i),a=n&&n.index!==void 0?n.index:i.length,o=i.charCodeAt(a);if(!n){t=i.slice(c);break}if(o===10&&c===a&&r)s.push(-3),r=void 0;else switch(r&&=(s.push(-5),void 0),c<a&&(s.push(i.slice(c,a)),e+=a-c),o){case 0:s.push(65533),e++;break;case 9:{let t=Math.ceil(e/4)*4;for(s.push(-2);e++<t;)s.push(-1);break}case 10:s.push(-4),e=1;break;default:r=!0,e=1}c=a+1}return o&&(r&&s.push(-5),t&&s.push(t),s.push(null)),s}}var ol=/\\([!-/:-@[-`{-~])|&(#(?:\d{1,7}|x[\da-f]{1,6})|[\da-z]{1,31});/gi;function sl(e,t,n){if(t)return t;if(n.charCodeAt(0)===35){let e=n.charCodeAt(1),t=e===120||e===88;return mi(n.slice(t?2:1),t?16:10)}return li(n)||e}var cl={}.hasOwnProperty;function ll(e,t,n){return t&&typeof t==`object`&&(n=t,t=void 0),ul(n)(function(e){for(;!co(e););return e}(rl(n).document().write(al()(e,t,!0))))}function ul(e){let t={afterExit:[],beforeEnter:[],transforms:[],canContainEols:[`emphasis`,`fragment`,`heading`,`paragraph`,`strong`],enter:{autolink:a(y),autolinkProtocol:d,autolinkEmail:d,atxHeading:a(g),blockQuote:a(function(){return{type:`blockquote`,children:[],position:void 0}}),characterEscape:d,characterReference:d,codeFenced:a(h),codeFencedFenceInfo:o,codeFencedFenceMeta:o,codeIndented:a(h,o),codeText:a(function(){return{type:`inlineCode`,value:``,position:void 0}},o),codeTextData:d,data:d,codeFlowValue:d,definition:a(function(){return{type:`definition`,identifier:``,label:null,title:null,url:``,position:void 0}}),definitionDestinationString:o,definitionLabelString:o,definitionTitleString:o,emphasis:a(function(){return{type:`emphasis`,children:[],position:void 0}}),hardBreakEscape:a(_),hardBreakTrailing:a(_),htmlFlow:a(v,o),htmlFlowData:d,htmlText:a(v,o),htmlTextData:d,image:a(function(){return{type:`image`,title:null,url:``,alt:null,position:void 0}}),label:o,link:a(y),listItem:a(function(e){return{type:`listItem`,spread:e._spread,checked:null,children:[],position:void 0}}),listItemValue:function(e){if(this.data.expectingFirstListItemValue){let t=this.stack[this.stack.length-2];t.start=Number.parseInt(this.sliceSerialize(e),10),this.data.expectingFirstListItemValue=void 0}},listOrdered:a(b,function(){this.data.expectingFirstListItemValue=!0}),listUnordered:a(b),paragraph:a(function(){return{type:`paragraph`,children:[],position:void 0}}),reference:function(){this.data.referenceType=`collapsed`},referenceString:o,resourceDestinationString:o,resourceTitleString:o,setextHeading:a(g),strong:a(function(){return{type:`strong`,children:[],position:void 0}}),thematicBreak:a(function(){return{type:`thematicBreak`,position:void 0}})},exit:{atxHeading:c(),atxHeadingSequence:function(e){let t=this.stack[this.stack.length-1];t.depth||=this.sliceSerialize(e).length},autolink:c(),autolinkEmail:function(e){f.call(this,e);let t=this.stack[this.stack.length-1];t.url=`mailto:`+this.sliceSerialize(e)},autolinkProtocol:function(e){f.call(this,e);let t=this.stack[this.stack.length-1];t.url=this.sliceSerialize(e)},blockQuote:c(),characterEscapeValue:f,characterReferenceMarkerHexadecimal:m,characterReferenceMarkerNumeric:m,characterReferenceValue:function(e){let t=this.sliceSerialize(e),n=this.data.characterReferenceType,r;n?(r=mi(t,n===`characterReferenceMarkerNumeric`?10:16),this.data.characterReferenceType=void 0):r=li(t);let i=this.stack[this.stack.length-1];i.value+=r},characterReference:function(e){let t=this.stack.pop();t.position.end=K(e.end)},codeFenced:c(function(){let e=this.resume(),t=this.stack[this.stack.length-1];t.value=e.replace(/^(\r?\n|\r)|(\r?\n|\r)$/g,``),this.data.flowCodeInside=void 0}),codeFencedFence:function(){this.data.flowCodeInside||(this.buffer(),this.data.flowCodeInside=!0)},codeFencedFenceInfo:function(){let e=this.resume(),t=this.stack[this.stack.length-1];t.lang=e},codeFencedFenceMeta:function(){let e=this.resume(),t=this.stack[this.stack.length-1];t.meta=e},codeFlowValue:f,codeIndented:c(function(){let e=this.resume(),t=this.stack[this.stack.length-1];t.value=e.replace(/(\r?\n|\r)$/g,``)}),codeText:c(function(){let e=this.resume(),t=this.stack[this.stack.length-1];t.value=e}),codeTextData:f,data:f,definition:c(),definitionDestinationString:function(){let e=this.resume(),t=this.stack[this.stack.length-1];t.url=e},definitionLabelString:function(e){let t=this.resume(),n=this.stack[this.stack.length-1];n.label=t,n.identifier=I(this.sliceSerialize(e)).toLowerCase()},definitionTitleString:function(){let e=this.resume(),t=this.stack[this.stack.length-1];t.title=e},emphasis:c(),hardBreakEscape:c(p),hardBreakTrailing:c(p),htmlFlow:c(function(){let e=this.resume(),t=this.stack[this.stack.length-1];t.value=e}),htmlFlowData:f,htmlText:c(function(){let e=this.resume(),t=this.stack[this.stack.length-1];t.value=e}),htmlTextData:f,image:c(function(){let e=this.stack[this.stack.length-1];if(this.data.inReference){let t=this.data.referenceType||`shortcut`;e.type+=`Reference`,e.referenceType=t,delete e.url,delete e.title}else delete e.identifier,delete e.label;this.data.referenceType=void 0}),label:function(){let e=this.stack[this.stack.length-1],t=this.resume(),n=this.stack[this.stack.length-1];this.data.inReference=!0,n.type===`link`?n.children=e.children:n.alt=t},labelText:function(e){let t=this.sliceSerialize(e),n=this.stack[this.stack.length-2];n.label=t.replace(ol,sl),n.identifier=I(t).toLowerCase()},lineEnding:function(e){let n=this.stack[this.stack.length-1];if(this.data.atHardBreak){let t=n.children[n.children.length-1];t.position.end=K(e.end),this.data.atHardBreak=void 0}else!this.data.setextHeadingSlurpLineEnding&&t.canContainEols.includes(n.type)&&(d.call(this,e),f.call(this,e))},link:c(function(){let e=this.stack[this.stack.length-1];if(this.data.inReference){let t=this.data.referenceType||`shortcut`;e.type+=`Reference`,e.referenceType=t,delete e.url,delete e.title}else delete e.identifier,delete e.label;this.data.referenceType=void 0}),listItem:c(),listOrdered:c(),listUnordered:c(),paragraph:c(),referenceString:function(e){let t=this.resume(),n=this.stack[this.stack.length-1];n.label=t,n.identifier=I(this.sliceSerialize(e)).toLowerCase(),this.data.referenceType=`full`},resourceDestinationString:function(){let e=this.resume(),t=this.stack[this.stack.length-1];t.url=e},resourceTitleString:function(){let e=this.resume(),t=this.stack[this.stack.length-1];t.title=e},resource:function(){this.data.inReference=void 0},setextHeading:c(function(){this.data.setextHeadingSlurpLineEnding=void 0}),setextHeadingLineSequence:function(e){let t=this.stack[this.stack.length-1];t.depth=this.sliceSerialize(e).codePointAt(0)===61?1:2},setextHeadingText:function(){this.data.setextHeadingSlurpLineEnding=!0},strong:c(),thematicBreak:c()}};dl(t,(e||{}).mdastExtensions||[]);let n={};return function(e){let a={type:`root`,children:[],position:void 0},c={stack:[a],tokenStack:[],config:t,enter:s,exit:l,buffer:o,resume:u,data:n},d=[],f=[],p=-1;for(;++p<e.length;)f.push(e[p]),(e[p][1].type===`listOrdered`||e[p][1].type===`listUnordered`)&&(e[p][0]===`enter`?d.push(f.length-1):i(f,d.pop()));for(e=f,p=-1;++p<e.length;){let n=t[e[p][0]];e[p][0]===`enter`&&t.beforeEnter.length>0&&r(t.beforeEnter,{...c,sliceSerialize:e[p][2].sliceSerialize},e[p][1]),cl.call(n,e[p][1].type)&&n[e[p][1].type].call({...c,sliceSerialize:e[p][2].sliceSerialize},e[p][1]),e[p][0]===`exit`&&t.afterExit.length>0&&r(t.afterExit,{...c,sliceSerialize:e[p][2].sliceSerialize},e[p][1])}if(c.tokenStack.length>0){let e=c.tokenStack[c.tokenStack.length-1];(e[1]||pl).call(c,void 0,e[0])}for(a.position={start:K(e.length>0?e[0][1].start:{line:1,column:1,offset:0}),end:K(e.length>0?e[e.length-2][1].end:{line:1,column:1,offset:0})},p=-1;++p<t.transforms.length;)a=t.transforms[p](a)||a;return a};function r(e,t,n){let r=-1;for(;++r<e.length;)e[r].call(t,n)}function i(e,t){let n=e.length-1,r=t-1,i=-1,a=!1,o,s,c,l,u=[];for(;++r<=n;){let t=e[r];switch(t[1].type){case`listUnordered`:case`listOrdered`:case`blockQuote`:t[0]===`enter`?i++:i--,l=void 0;break;case`lineEndingBlank`:t[0]===`enter`&&(o&&!l&&!i&&!c&&(c=r),l=void 0);break;case`linePrefix`:case`listItemValue`:case`listItemMarker`:case`listItemPrefix`:case`listItemPrefixWhitespace`:break;default:l=void 0}if(!i&&t[0]===`enter`&&t[1].type===`listItemPrefix`||i===-1&&t[0]===`exit`&&(t[1].type===`listUnordered`||t[1].type===`listOrdered`)){if(o){let n=r;for(s=void 0;n--;){let t=e[n];if(t[1].type===`lineEnding`||t[1].type===`lineEndingBlank`){if(t[0]===`exit`)continue;s&&(e[s][1].type=`lineEndingBlank`,a=!0),t[1].type=`lineEnding`,s=n}else if(t[1].type!==`linePrefix`&&t[1].type!==`blockQuotePrefix`&&t[1].type!==`blockQuotePrefixWhitespace`&&t[1].type!==`blockQuoteMarker`&&t[1].type!==`listItemIndent`)break}c&&(!s||c<s)&&(o._spread=!0),o.end=Object.assign({},s?e[s][1].start:t[1].end),u.push({at:s||r,event:[`exit`,o,t[2]]})}if(t[1].type===`listItemPrefix`){let e={type:`listItem`,_spread:!1,start:Object.assign({},t[1].start),end:void 0};o=e,u.push({at:r,event:[`enter`,e,t[2]]}),c=void 0,l=!0}}}let d=e.splice(t),f=0;for(r=-1;++r<d.length;){for(;f<u.length&&u[f].at===t+r;)e.push(u[f++].event);e.push(d[r])}e[t][1]._spread=a}function a(e,t){return function(n){s.call(this,e(n),n),t&&t.call(this,n)}}function o(){this.stack.push({type:`fragment`,children:[]})}function s(e,t,n){this.stack[this.stack.length-1].children.push(e),this.stack.push(e),this.tokenStack.push([t,n||void 0]),e.position={start:K(t.start),end:void 0}}function c(e){return function(t){e&&e.call(this,t),l.call(this,t)}}function l(e,t){let n=this.stack.pop(),r=this.tokenStack.pop();if(!r)throw Error("Cannot close `"+e.type+"` ("+ln({start:e.start,end:e.end})+`): it’s not open`);r[0].type!==e.type&&(t?t.call(this,e,r[0]):(r[1]||pl).call(this,e,r[0])),n.position.end=K(e.end)}function u(){return ai(this.stack.pop())}function d(e){let t=this.stack[this.stack.length-1].children,n=t[t.length-1];n&&n.type===`text`||(n={type:`text`,value:``,position:void 0},n.position={start:K(e.start),end:void 0},t.push(n)),this.stack.push(n)}function f(e){let t=this.stack.pop();t.value+=this.sliceSerialize(e),t.position.end=K(e.end)}function p(){this.data.atHardBreak=!0}function m(e){this.data.characterReferenceType=e.type}function h(){return{type:`code`,lang:null,meta:null,value:``,position:void 0}}function g(){return{type:`heading`,depth:0,children:[],position:void 0}}function _(){return{type:`break`,position:void 0}}function v(){return{type:`html`,value:``,position:void 0}}function y(){return{type:`link`,title:null,url:``,children:[],position:void 0}}function b(e){return{type:`list`,ordered:e.type===`listOrdered`,start:null,spread:e._spread,children:[],position:void 0}}}function K(e){return{line:e.line,column:e.column,offset:e.offset}}function dl(e,t){let n=-1;for(;++n<t.length;){let r=t[n];Array.isArray(r)?dl(e,r):fl(e,r)}}function fl(e,t){let n;for(n in t)if(cl.call(t,n))switch(n){case`canContainEols`:case`transforms`:{let r=t[n];r&&e[n].push(...r);break}case`afterExit`:case`beforeEnter`:{let r=t[n];r&&e[n].push(r);break}case`enter`:case`exit`:{let r=t[n];r&&Object.assign(e[n],r)}}}function pl(e,t){throw Error(e?"Cannot close `"+e.type+"` ("+ln({start:e.start,end:e.end})+"): a different token (`"+t.type+"`, "+ln({start:t.start,end:t.end})+`) is open`:"Cannot close document, a token (`"+t.type+"`, "+ln({start:t.start,end:t.end})+`) is still open`)}function ml(e){let t=this;t.parser=function(n){return ll(n,{...t.data(`settings`),...e,extensions:t.data(`micromarkExtensions`)||[],mdastExtensions:t.data(`fromMarkdownExtensions`)||[]})}}function hl(e,t){let n=t.referenceType,r=`]`;if(n===`collapsed`?r+=`[]`:n===`full`&&(r+=`[`+(t.label||t.identifier)+`]`),t.type===`imageReference`)return[{type:`text`,value:`![`+t.alt+r}];let i=e.all(t),a=i[0];a&&a.type===`text`?a.value=`[`+a.value:i.unshift({type:`text`,value:`[`});let o=i[i.length-1];return o&&o.type===`text`?o.value+=r:i.push({type:`text`,value:r}),i}function gl(e){let t=!1;if(e.type===`list`){t=e.spread||!1;let{children:n}=e,r=-1;for(;!t&&++r<n.length;)t=_l(n[r])}return t}function _l(e){let{spread:t}=e;return t??e.children.length>1}var eu=9,tu=32;function nu(e){let t=String(e),n=/\r?\n|\r/g,r=n.exec(t),i=0,a=[];for(;r;)a.push(ru(t.slice(i,r.index),i>0,!0),r[0]),i=r.index+r[0].length,r=n.exec(t);return a.push(ru(t.slice(i),i>0,!1)),a.join(``)}function ru(e,t,n){let r=0,i=e.length;if(t){let t=e.codePointAt(r);for(;t===eu||t===tu;)r++,t=e.codePointAt(r)}if(n){let t=e.codePointAt(i-1);for(;t===eu||t===tu;)i--,t=e.codePointAt(i-1)}return i>r?e.slice(r,i):``}var iu={blockquote:function(e,t){let n={type:`element`,tagName:`blockquote`,properties:{},children:e.wrap(e.all(t),!0)};return e.patch(t,n),e.applyData(t,n)},break:function(e,t){let n={type:`element`,tagName:`br`,properties:{},children:[]};return e.patch(t,n),[e.applyData(t,n),{type:`text`,value:`
@@ -37,6 +37,10 @@ import{a as e,c as t,d as n,f as r,i,l as a,n as o,o as s,p as c,r as l,s as u,t
 Verifiable Data Infrastructure (VDI) is an oracle for Aztec. It lets a smart contract use a fact from outside the blockchain, such as a market price, without taking the caller's word for it.
 
 Imagine a lending application. A borrower wants to show that their collateral is worth enough to cover a loan. The application needs two inputs: a market price that many people can use, and a balance that belongs to one person. VDI supplies the price. The application can check the balance against that price in a private call.
+
+## One address, many feeds
+
+[One consumer](multi-feed.md) handles 20 prices, three exchange sessions and two drand beacons. The caller selects one feed per call. The contract looks up that feed’s schema, verifies the signed bytes and decodes the answer. Reading BTC/USD does not advance the ETH/USD round. See the [list of supported feeds](registry.md).
 
 ## One quote, many readers
 
@@ -99,7 +103,7 @@ The **header** is the fixed-size statement. Its **digest** identifies the signed
 
 ## Who decides?
 
-A **consumer** is the Aztec contract that enforces a deployment policy. Its **cursor** remembers the most recently accepted round and digest. Explorer's latest indexed round and the consumer's cursor can differ. [Follow the data flow](architecture.md) or [work through a replay example](freshness.md).
+A **consumer** is the Aztec contract that enforces a deployment policy. Its **cursor** remembers the most recently accepted round and digest separately for each feed. Explorer's latest indexed round and the consumer's cursor can differ. [Follow the data flow](architecture.md) or [work through a replay example](freshness.md).
 `),Z(`introduction/architecture`,`Architecture`,`architecture`,`# Architecture
 
 VDI separates the service that makes a statement from the service that delivers it and the contract that acts on it.
@@ -135,13 +139,13 @@ Explorer polls across operators, checks certificates and indexes history. This i
 
 ## Using a round
 
-The private call verifies the certificate and decodes the committed bytes. The consumer schedules a public check of time and the shared cursor. If that check fails, the transaction reverts, including the application action that depended on it.
+One deployed address serves the [compiled registry](registry.md). The private call looks up the expected feed ID, checks its schema hash and aggregation ID against the signed header, verifies the certificate and decodes the committed bytes. The public check uses the slot selected by that lookup, not an index supplied by the caller. It checks block time and the last round for that feed. If that check fails, the transaction reverts, including the application action that depended on it.
 
 | State | Owner | Why it matters |
 | --- | --- | --- |
 | Signing decisions | Each operator | Prevent a second vote for a conflicting header |
 | Indexed history | Explorer | Find certificates across rotating proposers |
-| Accepted round and digest | Aztec consumer | Reject rollback and conflicting reuse |
+| Accepted round and digest per feed | Aztec consumer | Reject rollback and conflicting reuse |
 | Balances, claims and permissions | Application | Decide what a valid observation authorizes |
 
 For source files and package boundaries see the [implementation map](../feed-architecture.md).
@@ -176,13 +180,13 @@ VDI 0.3.0 uses Attestation V2 for Aztec applications. The version of a software 
 
 - V2 typed prices, exchange sessions and drand beacons.
 - Five-operator configuration with three signatures per consumer certificate, durable signing decisions and rotating proposers.
-- Explorer history, TypeScript preparation, standalone Noir verification and a shared Aztec consumer.
+- Explorer history, TypeScript preparation, standalone Noir verification and a [single Aztec consumer for 25 feeds](multi-feed.md).
 
 The [test record](../testing.md) distinguishes local execution from proof generation. Neither demonstrates acceptance by a public network.
 
 ## Deployment boundaries
 
-Local Compose runs five processes with a one-minute slot. The [Altare profile](../../oracle/ALTARE.ru.md) uses a 15-minute slot on one host. Five keys on the same machine do not provide five independent failure domains. Check the actual deployment before choosing freshness limits or trusting keys.
+Local Compose runs five processes with a one-minute slot. The [Altare profile](../../oracle/ALTARE-set200.md) uses a 15-minute slot on one host. Five keys on the same machine do not provide five independent failure domains. Check the actual deployment before choosing freshness limits or trusting keys.
 
 ## Proposed or not established
 
@@ -190,6 +194,8 @@ Automatic replacement of a failed proposer within a slot is a [design proposal](
 
 For release checks see [migration and testnet](../migration.md). To contribute, [propose a feed](../feed-proposals.md) or read the [contribution guide](../../CONTRIBUTING.md).
 `)]},{section:`Get started`,pages:[X(`start`,`Start here`,`docs/start.md`,`# Start here
+
+[Read via PXE Capsules](project/capsules.md) · [One address for all feeds](project/multi-feed.md)
 
 New to the project? Read [What is VDI?](project/overview.md), [why it exists](project/why.md) and [how it works](project/architecture.md).
 
@@ -202,6 +208,10 @@ VDI gives an Aztec application a signed answer to a question such as “How many
 | Fetch BTC/USD and simulate a private call | [Node.js to Aztec](integration.md) |
 | Run five operators on one machine | [Local setup](../README.md#run-a-local-quorum) |
 | Upgrade an existing application | [V2 migration and testnet checks](migration.md) |
+
+## One contract for 25 feeds
+
+Use one consumer address for prices, market sessions and both drand chains. Select a feed with \`forFeed(policy, "BTC/USD")\`. The contract checks the expected ID and signed schema together, then advances only that feed’s cursor. [Read different types on one instance](project/multi-feed.md).
 
 ## Read one certificate
 
@@ -229,7 +239,7 @@ No provider credentials, wallet, Go toolchain or live server required. Use Node 
 (cd client/typescript && npm ci && npm run build)
 \`\`\`
 
-Save as \`offline.mjs\` in the repository root and run \`node offline.mjs\`. This reads a frozen AZTEC/USD test vector and turns the certificate into the eight arguments expected by the private consumer.
+Save as \`offline.mjs\` in the repository root and run \`node offline.mjs\`. This reads a frozen AZTEC/USD test vector and turns the certificate into eight capsule components plus the expected feed ID.
 
 \`\`\`js
 import { readFileSync } from 'node:fs';
@@ -261,9 +271,9 @@ const { header, preview, args } = await prepareConsumption(
 console.log(header.roundId, preview, args.length);
 \`\`\`
 
-Expect round **1n**, a uint preview of **123456789n** at scale **6** (123.456789 USD), and **8** arguments. Change the fixture clock to \`1767000320n\` and run again: the SDK should reject the expired certificate.
+Expect round **1n**, a uint preview of **123456789n** at scale **6** (123.456789 USD), and **9** SDK components (not contract arguments). Change the fixture clock to \`1767000320n\` and run again: the SDK should reject the expired certificate.
 
-The fixed clock and public test keys are only for replaying this fixture. The vector scale is not a default for live feeds. Never override the clock in a live client. This checks encoding and policy, not signatures. Continue with [a local BTC/USD read](integration.md) or [contract tests](testing.md).
+The fixed clock and public test keys are only for replaying this fixture. This historical fixture uses scale 6. The compiled AZTEC/USD policy requires scale 8, so do not submit the fixture to the contract. Never override the clock in a live client. This checks encoding and policy, not signatures. Continue with [a local BTC/USD read](integration.md) or [contract tests](testing.md).
 `),X(`guides/explorer`,`Use Explorer`,`docs/explorer.md`,`# Use Explorer
 
 ## Trace a BTC/USD quote
@@ -303,11 +313,16 @@ A quorum authenticates the operators' statement, not the truth of every upstream
 - **Feed not listed:** use **Propose a Feed**. Include units, quote direction, sources and required cadence. [Submitting a proposal](feed-proposals.md) does not register a feed.
 `),X(`guides/setup`,`Local setup`,`README.md`,`# VDI (Verifiable Data Infrastructure)
 
+**Aztec testnet** · \`0x10d378d5c55e3277904e799f19d146ead8b5de83e682f776b16f6ef33c53cd36\` · SDK: \`aztecTestnet.address\` and \`aztecTestnet.policy\` (set 200).
+
+Read the [Aztec Capsules guide](docs/project/capsules.md) for direct calls and two feeds in one dApp transaction.
+
 VDI lets an Aztec contract use prices, market status and drand randomness
 in a private call. Each operator collects its own observations. The contract
 requires three of the five operators to sign the same V2 header. It checks
-the signatures and decodes the signed value. Anyone can reuse the current
-round while it is fresh. Older rounds cannot replace a newer one.
+the signatures and decodes the signed value. One VdiConsumer serves all 25 feeds.
+Anyone can reuse a fresh round. An update to BTC/USD does not change
+the last accepted round for ETH/USD.
 
 Read the [security notes](docs/SECURITY.md)
 before deploying a contract or configuring keys.
@@ -315,6 +330,16 @@ before deploying a contract or configuring keys.
 ## VDI 0.3.0 · Attestation V2
 
 [What is VDI?](docs/project/overview.md) · [Architecture](docs/project/architecture.md) · [Use cases](docs/project/applications.md) · [Start here](docs/start.md) · [Use Explorer](docs/explorer.md) · [Run the BTC/USD example](docs/integration.md) · [Migrate and check testnet](docs/migration.md) · [Build the website](website/README.md)
+
+## One deployment, multiple feeds
+
+- [Read prices, sessions and randomness at one address](docs/project/multi-feed.md).
+- [Inspect all 25 feed IDs and update the compiled registry](docs/project/registry.md).
+- [Build the Aztec workspace](contracts/README.md) and [check the ABI](contracts/vdi_consumer/README.md).
+
+The SDK selects the feed with \`forFeed(policy, name)\`. A schema describes how to
+decode an answer, not which asset it belongs to. The calling application must
+bind the expected feed ID to its own business rule.
 
 ## Run a local quorum
 
@@ -366,7 +391,7 @@ Save this as \`price.mjs\` at the repository root. Run \`node price.mjs\`. The s
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import {
-  VdiClient, encodeCanonicalCBOR, vdiV2SchemaHash, consumerConstructorArgs,
+  VdiClient, forFeed, consumerConstructorArgs,
 } from './client/typescript/dist/index.js';
 
 const registry = JSON.parse(readFileSync('quorum/operator_set.json', 'utf8'));
@@ -376,20 +401,16 @@ const summary = execFileSync('go', [
 const commitment = summary.match(/operator_set_commitment:\\s*(0x[\\da-f]+)/i);
 if (!commitment) throw Error('Missing operator commitment');
 
-export const config = {
+export const policy = {
   network: '{"ecosystem":"aztec","network":"testnet","deployment":"vdi-test"}',
-  feed: 'BTC/USD',
-  profile: { kind: 'uint', scale: 8 },
-  schemaHash: await vdiV2SchemaHash(encodeCanonicalCBOR({
-    type: 'uint', unit: 'USD', scale: 8,
-  })),
   publicKeys: registry.operators.sort((a, b) => a.id - b.id)
     .map(op => op.pk_x + op.pk_y.slice(2)),
   operatorSetId: registry.id,
   operatorSetCommitment: BigInt(commitment[1]),
-  aggregationId: 1, maxTtl: 2400n, maxAge: 600n,
+  maxTtl: 2400n, maxAge: 600n,
 };
-export const deployArgs = await consumerConstructorArgs(config);
+export const config = forFeed(policy, 'BTC/USD');
+export const deployArgs = await consumerConstructorArgs(policy);
 export const client = new VdiClient('http://127.0.0.1:8080/api');
 const { header, preview } = await client.prepare(config);
 if (preview.kind !== 'uint') throw Error('Expected price');
@@ -402,27 +423,47 @@ Expect a round and a price with eight decimal places. The SDK checks policy, str
 
 ## 3. Connect your Aztec application
 
-[Compile and generate bindings](../contracts/README.md). The following is application code, not another standalone script. Supply your generated VdiConsumerContract, connected wallet and account address (\`from\`), and the policy and client above. Import the SDK from your installed package. Deploy only once per policy; if the consumer already exists, use its trusted instance instead.
+[Compile and generate bindings](../contracts/README.md). The following is application code, not another standalone script. Supply your generated VdiConsumerContract, connected wallet and account address (\`from\`), and the policy, config, client and deployArgs from step 2. Supply existingAddress as an AztecAddress or null. Import the SDK from your installed package. Deploy once for the entire registry; if the consumer already exists, use its trusted instance instead.
 
 \`\`\`js
-import { decodeConsumerResult } from '@vdi-protocol/aztec-sdk';
+import { Fr } from '@aztec-labs/aztec.js/fields';
+import { Capsule } from '@aztec-labs/aztec.js/tx';
+import { buildVdiCapsule } from '@vdi-protocol/aztec-sdk';
+import { decodeConsumerResult, forFeed } from '@vdi-protocol/aztec-sdk';
 
-const { contract: consumer } = await VdiConsumerContract
-  .deploy(wallet, ...deployArgs).send({ from });
-const { args, header } = await client.prepare(config);
-const call = consumer.methods.consume(...args);
+// Use a trusted AztecAddress for an existing deployment.
+// Set existingAddress to null only if you intend to deploy and pay fees.
+const consumer = existingAddress
+  ? VdiConsumerContract.at(existingAddress, wallet)
+  : (await VdiConsumerContract.deploy(wallet, ...deployArgs).send({ from })).contract;
+const prepared = await client.prepare(config);
+const { header } = prepared;
+const call = consumer.methods.consume_from_capsule(prepared.expectedFeed)
+    .with({ capsules: [buildVdiCapsule(consumer.address, from, prepared, { Fr, Capsule })] });
 const { result } = await call.simulate({ from });
 const price = decodeConsumerResult(config.profile, result);
 console.log('Simulation', header.roundId, price);
 
-// Submit only when ready to pay fees and update the shared cursor.
+// Submit only when ready to pay fees and update the BTC/USD cursor.
 const { receipt } = await call.send({ from });
 console.log('Transaction', receipt.txHash);
 \`\`\`
 
 Simulation alone does not change state. For a price-gated action, enforce the comparison on the private result **inside your contract**, not in JavaScript. For example, a 60,000 USD threshold at scale 8 is 6,000,000,000,000. Prevent duplicate claims in application state; the [shared consumer](../contracts/vdi_consumer/README.md) permits repeat reads.
 
-## 4. Test a specific round
+## 4. Switch feeds without redeploying
+
+\`\`\`js
+const eth = forFeed(policy, 'ETH/USD');
+const quote = await client.prepare(eth);
+const sim = await consumer.methods.consume_from_capsule(quote.expectedFeed)
+    .with({ capsules: [buildVdiCapsule(consumer.address, from, quote, { Fr, Capsule })] }).simulate({ from });
+console.log(decodeConsumerResult(eth.profile, sim.result));
+\`\`\`
+
+BTC and ETH have the same numeric schema. The contract still verifies the expected feed ID separately. A calling contract should select that ID itself. The public replay cursor is per feed. See [session and beacon examples](project/multi-feed.md) for other result types.
+
+## 5. Test a specific round
 
 \`\`\`js
 const same = await client.prepare(config, {
@@ -441,10 +482,20 @@ This should print true while the data remains fresh. A newer accepted round can 
 | Discovery | Explorer: \`GET /api/v2/feeds\`; operator: \`GET /v2/feeds\`. Preserve the slash in BTC/USD. |
 | SDK base URL | Pass the Explorer origin plus \`/api\`, or a bare operator origin. The client adds \`/v2\`. |
 | Payload | Pass the complete response to \`prepareConsumption\`. Do not rebuild CBOR from JSON or rely on a displayed signer count. |
-| Contract | Regenerate Aztec 6.2.0 bindings. Replace caller-bound deployments with a shared consumer per policy. Pass \`consumerConstructorArgs(config)\` after awaiting it. |
+| Contract | Regenerate Aztec 6.2.0 bindings. Replace old single-feed instances with one multi-feed consumer. Rebuild the SDK and bindings together: consume_from_capsule takes only the expected feed ID and last_round takes a feed ID. Pass \`consumerConstructorArgs(policy)\` after awaiting it. |
 | Replay | The same round and digest can be read again. Older rounds fail. Store a separate claim ID or nullifier for single-use actions. |
 
 V2 is the wire format. Do not rename domain separators, edit frozen vectors or bump feed schema versions to match a release number. Old signed bytes cannot be converted by renaming JSON keys. Obtain a new certificate.
+
+## Upgrade a single-feed installation
+
+1. Rebuild the [contract and bindings](../contracts/README.md) and the SDK from the same revision. The artifact is now \`vdi_consumer_contract-VdiConsumer.json\`.
+2. Deploy once with network ID, set ID, commitment, maximum TTL and maximum age. Pick bounds suitable for all enabled feeds. Do not pass the old feed, schema, kind, scale or aggregation arguments.
+3. Replace the application’s feed-to-address map with one trusted address. Keep the feed choice in application policy. Attach the capsule and call \`consume_from_capsule(expectedFeed)\`. Query \`last_round\` using the full 32-byte feed ID.
+4. Record the last accepted round and digest of each old instance before switching. A new instance does not inherit them. Preserve application claim records and enforce migration floors independently per feed.
+5. [Read BTC and ETH](project/multi-feed.md) at the same address. Verify that accepting BTC alone leaves ETH untouched. Check the market and both beacon profiles before retiring the old addresses.
+
+A move between V2 consumer ABIs does not change the certificate format. A fresh V2 certificate can still be used if its policy matches.
 
 ## Check the public deployment
 
@@ -463,7 +514,7 @@ curl -fsS "$VDI/api/v2/attestations/BTC/USD/latest" |
 3. Check that the TTL and age budget cover the intended update cadence and proving delay without accepting stale prices. A 600-second age limit deliberately leaves gaps on a 900-second schedule.
 4. Run [local tests](testing.md), then test proof generation and inclusion on the intended Aztec network with a funded test account. Record the deployment address, network, set, policy, round and receipt. Never publish wallet secrets or use local genesis accounts on testnet.
 
-A change in slot duration can decrease round IDs. Coordinate a new operator set and fresh consumer state; preserve historical databases and signing locks. Never reset an existing key's voting history to make old rounds acceptable. See [security](SECURITY.md) and the [Altare runbook](../oracle/ALTARE.ru.md).
+A change in slot duration can decrease round IDs. Coordinate a new operator set and fresh consumer state; preserve historical databases and signing locks. Never reset an existing key's voting history to make old rounds acceptable. See [security](SECURITY.md) and the [Altare runbook](../oracle/ALTARE-set200.md).
 `)]},{section:`Protocol`,pages:[X(`protocol/wire`,`Attestation V2`,`spec/attestation-v2.md`,`# VDI Attestation V2
 
 Version 2.0.0. The wire format is frozen for SDK and Noir implementations.
@@ -796,14 +847,16 @@ proposer; [quorum](QUORUM.md) is per header, not per HTTP response.
 
 ## Consumer configuration
 
-Pin the deployment network, feed, schema, aggregation and operator policy
-independently of the server. Preserve raw CBOR and certificate bytes; JSON
+Pin the deployment network, operator commitment and time bounds independently
+of the server. The [compiled registry](project/registry.md) pins schema, scale,
+decoder and aggregation for each expected ID. Use [one consumer](project/multi-feed.md)
+for the whole registry. Preserve raw CBOR and certificate bytes; JSON
 display values can lose precision. The contract updates the last accepted
-round only if the transaction succeeds. See
+round for that feed only if the transaction succeeds. See
 [security limitations](SECURITY.md).
 `),X(`ops/services`,`Go services`,`oracle/README.md`,`# Go services
 
-VPS (Altare, 3/5, 15 minutes): [запуск и проверка](ALTARE.ru.md).
+VPS (Altare, 3/5, 15 minutes): [запуск и проверка](ALTARE-set200.md).
 
 Use Go 1.27.5 as declared in [go.mod](go.mod). Run these commands from
 this directory. Building and unit testing do not require a live quorum.
@@ -820,6 +873,7 @@ go run ./cmd/backend -help
 
 | Command | Purpose |
 | --- | --- |
+| [gen-consumer-feeds](cmd/gen-consumer-feeds/) | Generate matching Noir and SDK policies from [the registry](../docs/project/registry.md), without calling providers. |
 | [vdi-node](cmd/vdi-node/) | Current operator. Runs numeric, market and drand feeds together. |
 | [backend](cmd/backend/README.md) | Polls operators, verifies certificates and serves Explorer. |
 | [genkey](cmd/genkey/) | Local test keys only. Prints a secret to stdout; use the [setup script](../quorum-init.sh) rather than logging its output. |
@@ -873,6 +927,8 @@ the signed metadata and randomness, not BLS itself.
    Apply matching definitions to all operators. Check the feed definition
    and a new certificate through [the API](../docs/api/v2.md).
 
+5. For Aztec support, [regenerate and test the Noir and SDK registries](../docs/project/registry.md) and deploy the updated consumer. The current instance cannot acquire a new ID by polling Explorer.
+
 ## Add a new schema
 
 Define semantics in [v2.go](internal/typedfeeds/v2.go), register the handler
@@ -909,7 +965,8 @@ A provider returns observations; it does not choose the quorum or sign data.
 
 [Key selection](internal/providers/api_keys.go) is strict for Finnhub and
 Twelve Data. When VDI_PROVIDER_KEY_SLOT is 2, Finnhub reads
-\`2_FINNHUB_API_KEY\`. TWELVE_DATA_KEY_SLOT takes precedence over that
+\`2_FINNHUB_API_KEY\`. Twelve Data uses \`TWELVE_DATA_API_KEY_1\` through \`TWELVE_DATA_API_KEY_5\`.
+TWELVE_DATA_KEY_SLOT takes precedence over that
 shared slot for Twelve Data. Only an unset slot uses an unnumbered key.
 A missing numbered credential does not silently select another one.
 
@@ -985,12 +1042,16 @@ Explorer indexes verified certificates for queries across proposers. Retention c
 
 ## Contract state
 
-The shared consumer keeps its accepted round and digest independently of Explorer. Restoring an earlier Explorer snapshot cannot lower that cursor. Deploying a new consumer creates a separate history, so plan the transition and preserve application-level claim records.
+The shared consumer keeps a separate accepted round and digest for each feed, independently of Explorer. Restoring an earlier Explorer snapshot cannot lower that cursor. Deploying a new consumer creates a separate history, so plan the transition and preserve application-level claim records.
 
 See [operator operations](../../oracle/typed-v2-runtime.md), [Explorer storage](../../oracle/cmd/backend/README.md) and [key management](../SECURITY.md).
 `)]},{section:`SDK`,pages:[X(`sdk/typescript`,`TypeScript SDK`,`client/typescript/README.md`,`## `+u+` v`+t+`
 
 `+`# @vdi-protocol/aztec-sdk
+
+**Aztec testnet** · \`0x10d378d5c55e3277904e799f19d146ead8b5de83e682f776b16f6ef33c53cd36\` · SDK: \`aztecTestnet.address\` and \`aztecTestnet.policy\` (set 200).
+
+[Aztec Capsules: direct and nested calls](../../docs/project/capsules.md)
 
 ESM TypeScript SDK for the Aztec 6 VdiConsumer. Node >=24.15 or a modern
 browser with Web Crypto. No runtime dependencies. The root also exports
@@ -1015,34 +1076,48 @@ path. No registry publication is required. The package is ESM-only and
 includes TypeScript declarations. The contract binding and wallet come
 from the application, not this SDK.
 
+## Deployment versus read configuration
+
+[One consumer, 25 feeds](../../docs/project/multi-feed.md) covers the complete workflow.
+
+| SDK entry point | Purpose |
+| --- | --- |
+| \`supportedFeeds\` | Names compiled into this SDK version, not a live availability check |
+| \`consumerConstructorArgs(policy)\` | Five deployment arguments, independent of feed |
+| \`forFeed(policy, name)\` | Select the registered profile, schema hash and aggregation ID |
+| \`client.prepare(config)\` | Fetch the certificate and prepare a V2 capsule payload and expected feed ID |
+| \`vdiV2FeedId(name)\` | Derive the full ID for a cursor query without fetching a certificate |
+| \`decodeConsumerResult(config.profile, result)\` | Interpret a private result using the same selected profile |
+
 ## Prepare an Aztec interaction
 
 Use the contract binding generated by Aztec codegen. Supply the configuration
 from your trusted deployment, not from the server returning the certificate.
 
 \`\`\`ts
+import { Fr } from '@aztec-labs/aztec.js/fields';
+import { Capsule } from '@aztec-labs/aztec.js/tx';
+import { buildVdiCapsule } from '@vdi-protocol/aztec-sdk';
 import {
-  VdiClient, consumerConstructorArgs, decodeConsumerResult, type ConsumerConfig,
+  VdiClient, consumerConstructorArgs, decodeConsumerResult, forFeed,
+  supportedFeeds, type ConsumerDeployment,
 } from "@vdi-protocol/aztec-sdk";
 
-const config: ConsumerConfig = {
+const policy: ConsumerDeployment = {
   network: networkDescriptor, // canonical descriptor, not its hash
-  feed: "AZTEC/USD",
-  profile: { kind: "uint", scale: 8 },
-  schemaHash,                // Uint8Array(32)
-  operatorSetId,             // number
-  operatorSetCommitment,     // bigint
-  publicKeys,                // five ordered 0x-prefixed x||y hex strings
-  aggregationId: 1, maxTtl: 2400n, maxAge: 600n,
+  operatorSetId, operatorSetCommitment, publicKeys, // trusted, ordered keys
+  maxTtl: 2400n, maxAge: 600n, // local one-minute stack
 };
-
-const deployArgs = await consumerConstructorArgs(config);
+const deployArgs = await consumerConstructorArgs(policy);
 const deployment = VdiConsumerContract.deploy(wallet, ...deployArgs);
 
-// For a deployed instance, use the operator origin or Explorer origin + /api.
+// One deployed consumer address for the entire registry.
 const client = new VdiClient("http://127.0.0.1:8080/api");
-const { header, args, preview } = await client.prepare(config);
-const interaction = consumer.methods.consume(...args);
+console.log(supportedFeeds);
+const config = forFeed(policy, "BTC/USD");
+const prepared = await client.prepare(config);
+const interaction = consumer.methods.consume_from_capsule(prepared.expectedFeed)
+    .with({ capsules: [buildVdiCapsule(consumer.address, accountAddress, prepared, { Fr, Capsule })] });
 const { result } = await interaction.simulate({ from: accountAddress });
 const decoded = decodeConsumerResult(config.profile, result);
 \`\`\`
@@ -1051,17 +1126,32 @@ The example uses the local numeric feed scale and 40-minute TTL. Verify
 those values for your deployment. Neither building a deployment nor
 simulating an interaction sends a transaction.
 
+## Read another feed at the same address
+
+\`\`\`ts
+const session = forFeed(policy, "NYSE/MARKET_STATUS");
+const next = await client.prepare(session);
+const read = await consumer.methods.consume_from_capsule(next.expectedFeed)
+    .with({ capsules: [buildVdiCapsule(consumer.address, accountAddress, next, { Fr, Capsule })] }).simulate({ from: accountAddress });
+console.log(decodeConsumerResult(session.profile, read.result));
+const cursor = await consumer.methods.last_round(next.expectedFeed).simulate({ from: accountAddress });
+\`\`\`
+
+The only private argument is the expected feed ID, not the schema hash.
+A calling contract must bind it to the asset or session it intends to use.
+The five constructor parameters apply to every feed. Old bindings are incompatible.
+Use the SDK and consumer built from the same registry revision.
+
 ## Reusing a round
 
 There is no caller allowlist. Any account or contract can use the same
 attestation repeatedly while it is current and fresh. The optional
 \`lastRound\` is an inclusive lower bound. The contract also checks that
 the header digest for an equal round matches the one already stored.
-A newer round replaces the previous one. The signed expiry and maximum
+A newer round replaces the previous one for that feed only. The signed expiry and maximum
 observation age apply on every call. Enforce one-time actions in your app.
 
-When upgrading from a caller-bound deployment, regenerate bindings,
-deploy a shared instance and pass only config to consumerConstructorArgs.
+When upgrading from a single-feed deployment, [migrate the instance](../../docs/migration.md) and regenerate bindings. Never reuse another feed’s lastRound floor.
 
 Use \`client.prepare(config, { round: 123n, lastRound: 122n, signal })\` to
 request a specific round. Times are Unix seconds; optional \`now\` overrides
@@ -1097,13 +1187,205 @@ Unit tests use frozen V2 vectors, synthetic typed values and mock HTTP.
 In the source repository, run \`./scripts/test-e2e.sh\` from the root to
 exercise real operator and Explorer responses against a local Aztec network.
 See \`tests/e2e/live.mjs\` for the deployment and transaction code.
-`.replace(/^# .*\n+/,``),`v`+t)]},{section:`Aztec integration`,pages:[Z(`aztec/private-execution`,`Private execution`,`privacy`,`# Private execution on Aztec
+`.replace(/^# .*\n+/,``),`v`+t)]},{section:`Aztec integration`,pages:[Z(`aztec/capsules`,`Aztec Capsules`,`capsules`,`# Aztec Capsules
+
+The wallet supplies the certificate through PXE. The only private read on VdiConsumer is \`consume_from_capsule(expected_feed)\`. The expected ID comes from the application, not the certificate. There is no alternate method accepting raw certificate arguments.
+
+## Aztec testnet · VDI 0.3.0
+
+- VdiConsumer: \`0x10d378d5c55e3277904e799f19d146ead8b5de83e682f776b16f6ef33c53cd36\`
+- Contract class: \`0x0e80d7402e5916bd157fac9262776292ffe3c86e7307bdda8fce142ab34060a8\`
+- Deployment transaction: \`0x1e76b0c0e4e3100650d89d1b64a430cede49d2ce2bc7361ec44c2892901315ee\` (finalized, block 138531)
+- Operator set 200 · 3 of 5 · max TTL 2400 s · max observation age 1800 s
+- Commitment: \`0x1882800b99fe37b401634230a8ed00810bab3358bbd023c554ef7a331205dfdf\`
+
+Use the [SDK preset](../../client/typescript/src/testnet.ts) and [generated binding](../../contracts/README.md). Supply a connected wallet, the binding and an Explorer API base URL ending in /api that serves set 200. An HTTP endpoint is not a source of trusted keys. The descriptor in this deployment ends with a literal slash; do not normalize it.
+
+\`\`\`js
+import { AztecAddress } from '@aztec-labs/aztec.js/addresses';
+import { aztecTestnet, VdiClient } from '@vdi-protocol/aztec-sdk';
+
+const policy = aztecTestnet.policy;
+const client = new VdiClient(explorerApiUrl);
+const consumer = VdiConsumerContract.at(AztecAddress.fromStringUnsafe(aztecTestnet.address), wallet);
+\`\`\`
+
+## Read BTC/USD directly
+
+Use Aztec.js 6.2.0 and the [deployment policy and consumer binding](../integration.md). Here \`from\` is your account address, \`consumer\` is the bound contract and \`client\` is a VdiClient pointing at an operator or Explorer API.
+
+\`\`\`js
+import { Fr } from '@aztec-labs/aztec.js/fields';
+import { Capsule } from '@aztec-labs/aztec.js/tx';
+import { createCapsuleClient, vdiV2FeedId, forFeed, decodeConsumerResult } from '@vdi-protocol/aztec-sdk';
+
+const vdi = createCapsuleClient(client, policy, { Fr, Capsule });
+const name = 'BTC/USD';
+const capsule = await vdi.getCapsule(name, { consumer: consumer.address, scope: from });
+const expected = Array.from(await vdiV2FeedId(name));
+const read = consumer.methods.consume_from_capsule(expected).with({ capsules: [capsule] });
+const { result } = await read.simulate({ from });
+console.log(decodeConsumerResult(forFeed(policy, name).profile, result));
+\`\`\`
+
+Simulation does not update state. To submit the read, call \`await read.send({ from })\`. Enforce financial decisions inside the private transaction, not against a preview or simulation in JavaScript.
+
+## Two prices inside one dApp
+
+The [example contract](../../contracts/vdi_consumer/vdi_example/src/main.nr) calls the consumer twice. Its BTC and ETH IDs are fixed. In a real application also pin the trusted consumer address instead of letting a borrower choose a verifier.
+
+Here \`app\` is the deployed VdiExample binding. The capsule target stays the **consumer**. The scope changes to **the immediate caller**, now the dApp. Include that scope when simulating and submitting with the embedded wallet.
+
+\`\`\`js
+const capsules = await Promise.all(['BTC/USD', 'ETH/USD'].map(name =>
+  vdi.getCapsule(name, { consumer: consumer.address, scope: app.address })
+));
+const pair = app.methods.prices(consumer.address).with({ capsules });
+const options = { from, additionalScopes: [app.address] };
+const { result: [btc, eth] } = await pair.simulate(options);
+console.log('USD mantissas, scale 8', btc, eth);
+const { receipt } = await pair.send(options);
+console.log(receipt.txHash);
+\`\`\`
+
+## What PXE looks up
+
+The lookup key is the consumer address, the big-endian 32-byte feed ID as a Field, and the caller scope. Feed IDs have a zero prefix. BTC and ETH occupy different slots even when their schema hashes match. Two rounds of the same feed cannot share the same slot and scope in one request.
+
+The [SDK](../../client/typescript/src/capsule.ts) serializes 884 fields in [Noir order](../../contracts/vdi_consumer/vdi_consumer_contract/src/capsule.nr). PXE supplies untrusted witness data. The circuit verifies the signed header, quorum and artifacts; the public call checks block time and per-feed replay state. The decoded return stays private, but the public cursor and digest can link a read to a published round.
+
+| Failure | Check |
+| --- | --- |
+| Missing capsule | Attach it to this interaction and match target, feed and scope |
+| Scope not allowed | Include the expected dApp address in additionalScopes, not an arbitrary address from the API |
+| Invalid attestation | Check the trusted registry, network descriptor, schema and exact signed bytes |
+| Stale or older round | Fetch a fresh certificate and rebuild the capsule; do not reset the cursor |
+`),Z(`aztec/multi-feed`,`One consumer, 25 feeds`,`multi-feed`,`# One consumer, 25 feeds
+
+Deploy VdiConsumer once. Use the same address for BTC/USD, a stock exchange session and a drand beacon. **One call reads one certificate.** Switching feeds changes the call arguments, not the contract address.
+
+## What changes between calls?
+
+| Chosen at deployment | Selected on each read | Checked by the contract |
+| --- | --- | --- |
+| Network, operator set ID and commitment | Expected feed ID | The signed header matches the network, set and requested feed |
+| Shared maximum TTL and observation age | A signed round and its artifacts | Time bounds and the last accepted round for this feed |
+| Registry compiled into the contract | A matching SDK profile | Schema hash, aggregation ID and decoding rules for this feed |
+
+BTC/USD and ETH/USD use the same USD schema at scale 8. A schema explains how to decode a number. It does not identify the asset. For a BTC loan, the lending contract must supply the trusted BTC/USD ID. If it lets the borrower choose both the certificate and the expected ID, a valid ETH quote could pass the wrong business check.
+
+## Explore the registry without a wallet
+
+From the repository root, build the SDK. This example uses the public local operator registry created by [local setup](../../README.md#run-a-local-quorum). No running operator or provider request is needed. It prints public metadata only.
+
+\`\`\`bash
+(cd client/typescript && npm ci && npm run build)
+\`\`\`
+
+Save as \`registry.mjs\` at the repository root and run \`node registry.mjs\`.
+
+\`\`\`js
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import {
+  supportedFeeds, forFeed, vdiV2FeedId, consumerConstructorArgs,
+} from './client/typescript/dist/index.js';
+
+const registry = JSON.parse(readFileSync('quorum/operator_set.json', 'utf8'));
+const report = execFileSync('go', [
+  'run', './cmd/vdi-commitment', '../quorum/operator_set.json',
+], { cwd: 'oracle', encoding: 'utf8' });
+const match = report.match(/operator_set_commitment:\\s*(0x[\\da-f]+)/i);
+if (!match) throw Error('Missing commitment');
+export const policy = {
+  network: '{"ecosystem":"aztec","network":"testnet","deployment":"vdi-test"}',
+  operatorSetId: registry.id,
+  operatorSetCommitment: BigInt(match[1]),
+  publicKeys: registry.operators.sort((a, b) => a.id - b.id)
+    .map(op => op.pk_x + op.pk_y.slice(2)),
+  maxTtl: 2400n, maxAge: 600n,
+};
+
+const deployArgs = await consumerConstructorArgs(policy);
+console.log('Constructor arguments:', deployArgs.length);
+console.log('Supported feeds:', supportedFeeds.length);
+const hex = bytes => Buffer.from(bytes).toString('hex');
+for (const name of ['BTC/USD', 'ETH/USD', 'NYSE/MARKET_STATUS', 'DRAND/QUICKNET']) {
+  const config = forFeed(policy, name);
+  console.log(name, config.profile.kind,
+    hex(await vdiV2FeedId(name)), hex(config.schemaHash));
+}
+\`\`\`
+
+Expect **5 constructor arguments** and **25 supported feeds**. The first two rows have different feed IDs and identical schema hashes. This checks the local registry, not the availability of a quote. For a different network use its authenticated public configuration, not these local defaults.
+
+## Read three types at one address
+
+In your application, use the installed SDK and a connected wallet. The [deployment walkthrough](../integration.md) supplies the trusted policy, bound consumer, client and sender. This example only simulates calls.
+
+\`\`\`js
+import { Fr } from '@aztec-labs/aztec.js/fields';
+import { Capsule } from '@aztec-labs/aztec.js/tx';
+import { buildVdiCapsule } from '@vdi-protocol/aztec-sdk';
+import { forFeed, decodeConsumerResult } from '@vdi-protocol/aztec-sdk';
+
+async function read(name) {
+  const config = forFeed(policy, name);
+  const prepared = await client.prepare(config);
+  const { header } = prepared;
+  const { result } = await consumer.methods.consume_from_capsule(prepared.expectedFeed)
+    .with({ capsules: [buildVdiCapsule(consumer.address, from, prepared, { Fr, Capsule })] }).simulate({ from });
+  return {
+    vdiRound: header.roundId,
+    answer: decodeConsumerResult(config.profile, result),
+  };
+}
+
+for (const name of ['BTC/USD', 'NYSE/MARKET_STATUS', 'DRAND/QUICKNET']) {
+  const { vdiRound, answer } = await read(name);
+  console.log(name, 'VDI round', vdiRound);
+  if (answer.kind === 'uint') {
+    console.log('Mantissa', answer.value, 'scale', answer.scale);
+  } else if (answer.kind === 'market_status') {
+    console.log('Regular session open:', answer.status === 'open');
+  } else {
+    console.log('Beacon round', answer.round, 'randomness', answer.randomness);
+  }
+}
+\`\`\`
+
+A failed read is not a zero price or a closed market. Do not use simulation output to authorize settlement. Enforce the decision on the private result in the same transaction. The drand round identifies a beacon, not the VDI replay cursor.
+
+## Check independent rounds
+
+\`\`\`js
+import { vdiV2FeedId } from '@vdi-protocol/aztec-sdk';
+
+async function lastAccepted(name) {
+  const id = Array.from(await vdiV2FeedId(name));
+  return (await consumer.methods.last_round(id).simulate({ from })).result;
+}
+console.log(await lastAccepted('BTC/USD'), await lastAccepted('ETH/USD'));
+\`\`\`
+
+On a fresh instance both return \`0n\`. Simulation does not change them. Here is what happens after successful submissions, assuming valid signatures and fresh observations:
+
+| Request | BTC cursor | ETH cursor | Outcome |
+| --- | ---: | ---: | --- |
+| BTC round 42 | 42 | 0 | First BTC read |
+| ETH round 41 | 42 | 41 | Allowed even though BTC is at 42 |
+| BTC round 42, same digest | 42 | 41 | Reuse allowed |
+| BTC round 41 | 42 | 41 | Rejected as a rollback |
+| BTC certificate with ETH expected ID | 42 | 41 | Rejected before updating either feed |
+
+The [contract tests](../../contracts/vdi_consumer/vdi_consumer_test/src/lib.nr) exercise the two independent cursors and the substitution case. For the complete ABI see [Aztec consumer](../../contracts/vdi_consumer/README.md). For a new feed or schema see [registry changes](registry.md).
+`),Z(`aztec/private-execution`,`Private execution`,`privacy`,`# Private execution on Aztec
 
 “Private” describes where the application performs its computation. It does not mean that the oracle price, every input or the fact of using a round is secret.
 
 ## Before execution
 
-The wallet retrieves a certificate and the original artifacts. The SDK prepares arguments for the private consume call. In VDI 0.3.0 the integration passes these arguments directly; there is no separate Capsule setup step. An HTTP service can observe requests, including the feed requested.
+The wallet retrieves a certificate and the original artifacts. The SDK builds a caller-scoped PXE capsule for the private read. Attach the capsule to the interaction with .with({ capsules: [capsule] }); only the expected feed ID is a private argument. An HTTP service can observe requests, including the feed requested.
 
 ## Inside the private call
 
@@ -1111,11 +1393,11 @@ The consumer verifies membership, signatures, commitments and policy, then decod
 
 ## At the public boundary
 
-The consumer enqueues a self-only public check. It enforces block time and the shared round cursor. A failed check reverts the transaction even if private simulation succeeded.
+The consumer enqueues a self-only public check. It enforces block time and the selected feed’s shared round cursor. A failed check reverts the transaction even if private simulation succeeded.
 
 | Visible or linkable | Not written publicly by the consumer |
 | --- | --- |
-| Round, signed digest and observation, issue and expiry times | Decoded value as a separate public storage entry |
+| Feed slot, round, signed digest and observation, issue and expiry times | Decoded value as a separate public storage entry |
 | Matching Explorer record when the digest is known | The calling application's private balance or business inputs |
 
 An application can still reveal information through its own events, public writes or branching behavior. Review those separately. See the [consumer ABI](../../contracts/vdi_consumer/README.md) and [integration walkthrough](../integration.md).
@@ -1131,29 +1413,50 @@ repository root, not from a shared Nargo workspace.
 
 \`\`\`bash
 (cd contracts/vdi_verifier && nargo test)
-(cd contracts/vdi_consumer && aztec-nargo test && aztec compile)
-aztec codegen contracts/vdi_consumer/target/vdi_consumer-VdiConsumer.json -o contracts/vdi_consumer/target/bindings
+(cd contracts/vdi_consumer && aztec compile && aztec test)
+aztec codegen contracts/vdi_consumer/target/vdi_consumer_contract-VdiConsumer.json -o contracts/vdi_consumer/target/bindings
 \`\`\`
 
 Use the generated binding with the [TypeScript SDK](../client/typescript/README.md).
-The consumer depends on the verifier by local path. Recompile and regenerate
+The consumer is an Aztec workspace scaffolded with \`aztec new vdi_consumer\`.
+Do not run that creation command again to build an existing checkout.
+The [contract crate](vdi_consumer/vdi_consumer_contract/src/main.nr) depends
+on the verifier by local path. The [test crate](vdi_consumer/vdi_consumer_test/src/lib.nr)
+deploys one instance in Aztec’s test environment and exercises two feeds.
+Check the [registry](../docs/project/registry.md) before deploying. Recompile and regenerate
 bindings after changing the ABI. Do not commit build artifacts or the
 codegen cache. See [integration testing](../docs/testing.md) and
 [release limitations](../docs/SECURITY.md).
 `),X(`contracts/consumer`,`Aztec consumer`,`contracts/vdi_consumer/README.md`,`# VdiConsumer (Aztec 6.2.0)
 
-Build with \`aztec compile\` and run \`aztec-nargo test\` here. Run
+Build with \`aztec compile\` and run \`aztec test\` here. Run
 \`bash scripts/test-v2-crosscheck.sh\` from the repository root for Go, standalone
 Noir verifier and consumer tests. The Aztec compiler reports Brillig constraint
 diagnostics inside aztec-nr 6.2.0; review before production use.
 
+[Read different feed types at one address](../../docs/project/multi-feed.md) · [Registry and upgrade guide](../../docs/project/registry.md)
+
 ## Deployment policy
 
-Deploy one shared instance per feed. Any account or contract can call it.
-Pin the network ID, feed ID, schema hash, operator set ID and commitment,
-kind, scale, approved aggregation ID, maximum TTL and observation age (seconds)
-from trusted configuration. The private result is a pair \`(u64, [u8; 32])\`.
-Pin kind immediately after commitment in the constructor:
+Deploy **one VdiConsumer for all 25 feeds**. The constructor takes only
+\`(network, set_id, commitment, ttl, age)\`. Network is a 32-byte ID. Both
+time bounds are in seconds and apply to every feed. A stricter application
+can impose additional bounds. The private result is \`(u64, [u8; 32])\`.
+
+The [registry](vdi_consumer_contract/src/feeds.nr) binds each full feed ID
+to the canonical schema hash, decoder kind, scale and aggregation ID.
+BTC/USD and ETH/USD share a schema but have different IDs and independent
+round histories. The private call checks both ID and schema. The caller
+must select its expected ID from trusted application policy, not copy it
+from untrusted witnesses. A lending contract must hardcode or otherwise
+constrain the allowed ID for its collateral.
+
+The [generator](../../oracle/cmd/gen-consumer-feeds/main.go) reads the
+operator registry and uses its canonical schema encoders. After a registry
+change run \`(cd oracle && go run ./cmd/gen-consumer-feeds)\` from the root.
+Review both generated files, rebuild the SDK and deploy the new contract
+class/instance. New feeds are not automatically enabled by an HTTP server.
+A new schema also needs a compatible decoder. There is no admin setter.
 
 | kind | Registry feed | First result | Second result |
 |---|---|---|---|
@@ -1176,7 +1479,10 @@ to accommodate chained mainnet beacons. Wire bytes and hashes are unchanged.
 
 Generate the [contract binding](../README.md) and use the
 [SDK](../../client/typescript/README.md) to derive the deployment arguments
-and prepare the call. The private entrypoint takes these positional inputs:
+and prepare the call. The only private read is \`consume_from_capsule(expected_feed: [u8; 32])\`.
+The feed ID is the big-endian capsule slot. Scope is the immediate caller:
+the account for direct calls, or the application contract for nested calls.
+The [capsule](vdi_consumer_contract/src/capsule.nr) carries 884 fields, in order:
 
 | Input | Encoding |
 | --- | --- |
@@ -1187,31 +1493,29 @@ and prepare the call. The private entrypoint takes these positional inputs:
 | value, value_len | Zero-padded CBOR and original byte count |
 | manifest, manifest_len | Zero-padded manifest and original byte count |
 
-The [private entrypoint](src/main.nr) checks the quorum, then
-decodes [numeric](src/numeric.nr) or [typed](src/typed.nr) bytes. It
+
+The [private entrypoint](vdi_consumer_contract/src/main.nr) checks the quorum, then
+decodes [numeric](vdi_consumer_contract/src/numeric.nr) or [typed](vdi_consumer_contract/src/typed.nr) bytes. It
 enqueues a self-only public call. That call checks block time against
 issuance, exclusive expiry and observation age on every call.
 
 ## Shared rounds
 
-The first use of a newer round stores its number and signed header digest.
+Within each feed, the first use of a newer round stores its number and signed header digest.
 Any caller can submit that same header again, including the original caller.
 An equal round with a different digest fails, as does an older round.
 Repeated reads still verify the certificate and time bounds but do not
-rewrite the stored round. The round, digest and three timestamps are public.
+rewrite the stored round. The feed slot, round, digest and three timestamps are public.
 The digest can link a read to public Explorer data. The contract does not
 write the decoded value to public storage.
 
 Applications that permit only one payout or vote per user must enforce
 that rule in their own state. The oracle does not track who has read a round.
-Existing instances with a caller restriction require redeployment. Regenerate
-bindings and remove the caller argument from the constructor.
+Single-feed instances require [migration](../../docs/migration.md). Regenerate bindings; the previous eight-argument consume call is incompatible.
 
 Use the private return in the same transaction. Simulation alone never
-updates the cursor. A revert rolls back consumption. Read \`last_round()\`
-to inspect the committed cursor. Network, feed and schema identifiers use
-[two 128-bit limbs each](src/packing.nr) in storage to preserve all bits
-within Aztec's public write limit; the constructor still takes byte arrays.
+updates the cursor. A revert rolls back consumption. Read \`last_round(feed_id)\`
+to inspect the committed cursor. The network ID is stored as [two 128-bit limbs](vdi_consumer_contract/src/packing.nr). The compiled policy table also uses two limbs for each feed ID and schema hash. The constructor receives the network as 32 bytes.
 Policy changes require a new instance. Plan replay state across migrations.
 `),X(`contracts/verifier`,`Noir verifier`,`contracts/vdi_verifier/README.md`,`# V2 verifier library
 
@@ -1255,6 +1559,7 @@ The consumer checks that three configured keys endorsed a particular statement. 
 | Scenario | What VDI checks | What remains |
 | --- | --- | --- |
 | A server edits the price | The value must match its signed commitment | A server can refuse to serve data |
+| A borrower submits ETH for a BTC loan | The certificate must match the requested feed ID and its registered schema | The lending contract must choose BTC/USD, not let the borrower choose the ID |
 | A caller uses another network's quote | The header must match the pinned network and feed | The deployer must choose the right policy |
 | A client presents an old certificate | Time limits and the accepted cursor apply | A newer unseen certificate may exist |
 | Several operators use one faulty source | Operators apply source and peer checks | Shared errors may pass agreement |
@@ -1286,9 +1591,9 @@ Consider a measurement observed at 12:00:00 UTC, issued at 12:01:00 and expiring
 
 TTL limits the entire interval from issuance to expiry, not the time remaining when fetched. A 40-minute certificate fails a 20-minute TTL policy immediately. Allow time for proving and inclusion. The SDK's local clock does not control the block timestamp.
 
-## A shared cursor
+## One cursor per feed, shared by all callers
 
-Suppose the consumer has accepted round 42 with digest A. Assuming all other checks pass:
+Suppose the consumer has accepted BTC/USD round 42 with digest A. This does not affect ETH/USD. For BTC/USD, assuming all other checks pass:
 
 - **42, A:** Alice and Bob can both read it, repeatedly.
 - **42, B:** rejected because the header conflicts.
@@ -1316,6 +1621,15 @@ out of source control, support bundles, browser variables and build contexts.
 Never send a private key to Explorer. The vector secrets are deliberately
 public. The local Go signer is not constant-time. When using a Unix socket,
 review the signing service separately. See [external signing](../oracle/typed-v2-runtime.md).
+
+## Bind each application action to a feed
+
+A multi-feed address identifies the verifier, not an asset. Pin the consumer address
+and expected feed ID in the calling contract. Never derive both the requested ID
+and the supplied certificate from the same untrusted request. BTC/USD and ETH/USD
+share a schema. A valid price with the wrong ID must not authorize a payout.
+The public slot and digest can identify which feed was used. Keep a separate
+replay floor per feed when migrating; application claims need their own controls.
 
 ## Deployment review
 
@@ -1372,7 +1686,7 @@ in the set ordered by ascending operator ID, not the IDs themselves.
    return 404 for that round even when they signed it.
 4. [Explorer](../oracle/cmd/backend/README.md) polls the set. The consumer
    separately checks trusted membership, signatures and commitments and
-   advances its own cursor only for a strictly newer round. Anyone can
+   advances only the selected feed’s cursor, and only for a strictly newer round. Anyone can
    reuse the same signed header while current and fresh. Reading a round
    again does not authorize an operator to sign a different header.
 
@@ -1412,6 +1726,7 @@ curl -fsS http://127.0.0.1:8080/api/v2/attestations/BTC/USD/latest
 | A single operator returns 404 | Is it the proposer for that slot? | Compare Explorer and the other operators |
 | Repeated missing slots | Proposer connectivity, provider quotas, clocks | Inspect node logs and source counts |
 | HTTP 409 | Conflicting verified certificates | Stop using the feed and preserve evidence |
+| Unknown feed or unexpected decoder | Compare the exact feed name with the SDK and deployed registry revision | Check [registry changes](registry.md); a listing in Explorer is not sufficient |
 | SDK reports a mismatch | Descriptor bytes, set, schema, scale and raw CBOR | Compare trusted records, not just display JSON |
 | Simulation passes but submission fails | Block time and accepted cursor | Check the receipt and fetch a current round |
 | Contract cannot be found | Aztec network, address and generated ABI | Confirm deployment and rebuild bindings |
@@ -1505,7 +1820,52 @@ Enable \`-trust-proxy\` only behind a proxy that controls forwarded headers.
 Explorer attestation responses use camelCase fields; the [operator API](../../../docs/api/v2.md)
 uses snake_case. The SDK accepts both. The Explorer operator-set response retains snake_case fields such as \`network_id\` and \`public_key_x\`. Check expiry independently of
 historical verification. From the Go module run \`go test ./internal/explorer\`.
-`)]},{section:`Operations`,pages:[X(`ops/runtime`,`Run an operator`,`oracle/typed-v2-runtime.md`,`# Running V2 operators
+`)]},{section:`Operations`,pages:[Z(`ops/registry`,`Updating the feed registry`,`registry`,`# Updating the feed registry
+
+Explorer, the SDK and the contract answer different questions. Explorer lists what operators publish. The SDK lists what its build understands. The deployed contract accepts only the feed policies compiled into its code. A new Explorer listing cannot update a deployed contract.
+
+## Which feeds are compiled in?
+
+| Profile | Feed IDs | Result |
+| --- | --- | --- |
+| Crypto prices | ADA/USD, AVAX/USD, AZTEC/USD, BNB/USD, BTC/USD, DOGE/USD, DOT/USD, ETH/USD, LINK/USD, SOL/USD, XRP/USD, ZEC/USD | Unsigned mantissa, scale 8 |
+| FX prices | AUD/USD, CAD/USD, CHF/USD, CNY/USD, EUR/USD, GBP/USD, JPY/USD, NZD/USD | USD per unit of the base currency, scale 8 |
+| Market sessions | LSE/MARKET_STATUS, NASDAQ/MARKET_STATUS, NYSE/MARKET_STATUS | Session enum |
+| Beacons | DRAND/MAINNET, DRAND/QUICKNET | Beacon round and 32 randomness bytes |
+
+There are 25 IDs and four decoder kinds. Crypto and FX share the numeric decoder. Mainnet and Quicknet have different chain checks. See [schema formats](../../oracle/FEEDS.md).
+
+## When do I need a new address?
+
+| Change | Action |
+| --- | --- |
+| Read another registered feed | Call \`forFeed(policy, name)\` on the same deployment |
+| Refresh a certificate or change the delivery URL | Fetch again; keep the trusted network and operator policy |
+| Add a feed, change its scale, schema or aggregation ID | Regenerate both registries, rebuild and deploy the updated consumer |
+| Introduce a new value format | Also update the Go encoder, generator, SDK and Noir decoders and tests |
+| Change the trusted network, operator set, TTL or maximum observation age | Deploy a new instance with the new constructor parameters |
+
+## Regenerate from the operator definitions
+
+1. Update the [numeric feed definitions](../../oracle/feeds.yaml) or [typed registry](../../oracle/internal/typedfeeds/registry.go). Confirm units, quote direction and source policy.
+2. From the repository root, run the commands below. The [generator](../../oracle/cmd/gen-consumer-feeds/main.go) uses local schema encoders. It does not download prices or require signing keys.
+3. Review [feeds.nr](../../contracts/vdi_consumer/vdi_consumer_contract/src/feeds.nr) and [feeds.ts](../../client/typescript/src/feeds.ts) together. Confirm the IDs, schema hashes, decoder kinds, scales and aggregation IDs. Update feed-count assertions and the catalog above when adding or removing IDs.
+
+\`\`\`bash
+(cd oracle && go run ./cmd/gen-consumer-feeds && go test ./cmd/gen-consumer-feeds)
+(cd client/typescript && npm ci && npm run typecheck && npm test && npm run build)
+(cd contracts/vdi_consumer && aztec compile && aztec test)
+aztec codegen contracts/vdi_consumer/target/vdi_consumer_contract-VdiConsumer.json -o contracts/vdi_consumer/target/bindings
+\`\`\`
+
+The consistency test fails if either generated file differs from the operator definitions. It does not check an already deployed address. Run [integration tests](../testing.md) against the intended operator configuration before switching clients.
+
+## Move applications safely
+
+Keep a release record containing the Aztec network, address, artifact revision, SDK revision, network descriptor, set ID, public keys, commitment and time bounds. Never include private signing keys. A new instance starts with empty cursors. If rollback across deployments matters, enforce a minimum accepted round for each feed in the application. Preserve claim records separately.
+
+Registry slot numbers are internal and can change when the sorted list changes. Use the full feed ID when querying the contract, never the array index.
+`),X(`ops/runtime`,`Run an operator`,`oracle/typed-v2-runtime.md`,`# Running V2 operators
 
 Run commands from the repository root. Use the five-node stack for local
 development or the single-node template for a host with an external signer.
@@ -1622,13 +1982,22 @@ SDK type checking and tests, and standalone Noir verifier tests.
 | SDK | Node >=24.15, npm | \`(cd client/typescript && npm ci && npm run typecheck && npm test && npm run build)\` |
 | Explorer UI and docs | Node ≥24.15, npm, Firefox | \`(cd website/frontend && npm ci && npm test && npm run build && node e2e/docs.mjs)\` |
 | Verifier | Nargo 1.0.0 | \`(cd contracts/vdi_verifier && nargo test)\` |
-| Consumer | Aztec 6.2.0 | \`(cd contracts/vdi_consumer && aztec-nargo test && aztec compile)\` |
+| Consumer | Aztec 6.2.0 | \`(cd contracts/vdi_consumer && aztec compile && aztec test)\` |
 | Cross-check | Go and both Noir toolchains | \`bash scripts/test-v2-crosscheck.sh\` |
 
 The cross-check runs two Go packages and both Noir suites; run the SDK tests
 separately. The [shared vectors](../spec/v2-vectors.json) are the reference
 for wire bytes. The SDK checks commitments and transport, not Schnorr
 verification.
+
+## Multi-feed regression tests
+
+From the consumer workspace run \`aztec test\` (the Aztec test environment is required).
+Signed local fixtures exercise BTC/USD round 42 and ETH/USD round 41 on the same
+address. A separate negative test requests ETH with a valid BTC certificate.
+The fixtures use public test keys and intentionally broad test timestamps, not a deployment policy.
+Run \`(cd oracle && go test ./cmd/gen-consumer-feeds)\` to check the generated
+Noir and SDK registries against the operator schemas.
 
 ## Local end-to-end test
 
@@ -1655,7 +2024,7 @@ The [chain test](../client/typescript/tests/e2e/live.mjs) checks all five feed
 registries and compares Explorer's latest attestation per enabled feed with
 the same round on the operators. The elected leader may be the only node
 serving the full certificate. The test derives the set commitment from the
-local registry, not the HTTP response. It deploys one contract per profile,
+local registry, not the HTTP response. It deploys one contract for all profiles, checks independent cursors and same-schema substitution,
 checks private results against SDK previews, submits local transactions and
 checks the stored round. Two accounts submit the same certificate for each
 profile. The BTC/USD test also repeats the first account's transaction and
@@ -1672,7 +2041,7 @@ trusted local directory containing the pinned registry and network descriptor.
 For Go and Noir unit tests independent of live providers, run
 \`bash scripts/test-v2-crosscheck.sh\`.
 
-### Local verification record (2026-12-31, Aztec 6.2.0)
+### Historical single-feed verification record (2026-12-31, Aztec 6.2.0)
 
 Altare round 1998580: SDK cross-checked 25 feeds. The proving run generated
 and independently verified 13 ClientIVC proofs before local submission.
@@ -1682,4 +2051,15 @@ value/signature cases were rejected. This does not establish public testnet
 acceptance. A clean build still produced 24 Brillig diagnostics across four
 distinct aztec-nr locations (storage, get_contract_instance, nullifier utils
 and private_context). Successful proof checks do not resolve those diagnostics.
+
+### Capsule-only VDI 0.3.0
+
+The live suite requires an Aztec local network on port 18090. Set
+\`VDI_EXPLORER_API\` to override the default http://127.0.0.1:8080/api.
+\`VDI_FIRST_ROUND=1\` skips the historical BTC lookup only when the previous
+round does not exist. The default suite checks direct reads and reuse.
+\`VDI_PAIR_ONLY=1\` focuses on simulating each feed and submitting the
+two-capsule dApp call instead of submitting individual reads. Use
+\`VDI_PROVE=1\` for independent ClientIVC verification. Start with a fresh
+local L1: a previously accelerated clock can make valid certificates expire.
 `)]}],a2=(e=``)=>e.charAt(0).toUpperCase()+e.slice(1),$=(e,t)=>({node:n,...r})=>g.jsx(e,{className:t,...r}),o2=Q.flatMap(e=>e.pages),s2={h2:$(`h2`,`font-sora phi-text-h2 font-bold pt-[1rem]`),h3:$(`h3`,`font-sora phi-text-lead font-bold`),p:$(`p`,`phi-text-body text-[#F4F0E9]/70`),ul:$(`ul`,`list-disc pl-[1.618rem] space-y-[0.382rem] text-[#F4F0E9]/70`),ol:$(`ol`,`list-decimal pl-[1.618rem] space-y-[0.382rem] text-[#F4F0E9]/70`),a:$(`a`,`text-[#D6A66A] underline`),code:$(`code`,`font-mono text-[#D6A66A]`),pre:({children:e})=>{let t=e.props.className?.replace(/^language-/,``)||`text`;return g.jsx(_,{title:`Example`,language:t,code:String(e.props.children).replace(/\n$/,``)})},table:({node:e,...t})=>g.jsx(`div`,{className:`overflow-x-auto rounded-lg border border-white/10`,children:g.jsx(`table`,{className:`w-full phi-text-sm border-collapse`,...t})}),th:$(`th`,`border-b border-white/10 py-[0.618rem] px-[0.786rem] text-left text-[#F4F0E9]/50`),td:$(`td`,`border-b border-white/5 py-[0.618rem] px-[0.786rem] text-[#F4F0E9]/75`)};function c2({initialSlug:t=`introduction/overview`}){let n=Q.some(e=>e.pages.some(e=>e.slug===t))?t:`introduction/overview`;h.useEffect(()=>{window.scrollTo(0,0)},[n]);let[r,s]=h.useState(``),[c,l]=h.useState(()=>Q.reduce((e,t)=>({...e,[t.section]:t.pages.some(e=>e.slug===n)}),{})),u=h.useMemo(()=>{for(let e of Q){let t=e.pages.find(e=>e.slug===n);if(t)return{...t,section:e.section}}return{...Q[0].pages[0],section:Q[0].section}},[n]),d=o2.findIndex(e=>e.slug===n),f=o2[d-1],p=o2[d+1],_=h.useMemo(()=>{let e=r.trim().toLowerCase();return e?Q.map(t=>({...t,pages:t.pages.filter(n=>`${n.title} ${t.section} ${n.content_markdown||``}`.toLowerCase().includes(e))})).filter(e=>e.pages.length>0):Q},[r]),v=e=>l(t=>({...t,[e]:!t[e]}));return g.jsxs(`div`,{className:`grid grid-cols-1 phi-docs-grid`,children:[g.jsxs(`aside`,{className:`space-y-[1rem] mb-[1.618rem] lg:mb-0 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto`,children:[g.jsxs(`div`,{className:`relative`,children:[g.jsx(i,{className:`w-3.5 h-3.5 text-[#F4F0E9]/40 absolute left-[0.786rem] top-1/2 -translate-y-1/2`}),g.jsx(`input`,{type:`text`,value:r,onChange:e=>s(e.target.value),"aria-label":`Search documentation`,placeholder:`Search documentation…`,className:`w-full rounded-md border border-white/10 bg-[#292929]/60 pl-[2.1rem] pr-[0.786rem] py-[0.382rem] phi-text-sm text-[#F4F0E9] placeholder:text-[#F4F0E9]/35 focus:outline-none focus:border-[#D6A66A]/60`})]}),!_.length&&g.jsx(`p`,{role:`status`,children:`No matching guides. Try “BTC/USD” or “quorum”.`}),g.jsx(`div`,{className:`space-y-[0.382rem]`,children:_.map(t=>g.jsxs(`div`,{className:`space-y-[0.236rem]`,children:[g.jsxs(`button`,{type:`button`,"aria-expanded":!!(r.trim()||c[t.section]),onClick:()=>v(t.section),className:`w-full flex items-center justify-between px-[0.618rem] py-[0.382rem] phi-text-micro uppercase tracking-wider font-semibold text-[#F4F0E9]/55 hover:text-[#F4F0E9]`,children:[g.jsx(`span`,{className:`phi-text-body`,children:t.section}),c[t.section]?g.jsx(m,{className:`w-3.5 h-3.5`}):g.jsx(e,{className:`w-3.5 h-3.5`})]}),(r.trim()||c[t.section])&&g.jsx(`div`,{className:`space-y-[0.236rem] pl-[0.382rem]`,children:t.pages.map(e=>{let t=n===e.slug;return g.jsxs(`a`,{href:`#/docs/`+e.slug,"aria-current":t?`page`:void 0,className:`w-full flex items-center justify-between gap-[0.618rem] text-left px-[0.618rem] py-[0.382rem] rounded phi-text-sm transition-colors ${t?`bg-[#D6A66A]/15 text-[#D6A66A] font-medium`:`text-[#F4F0E9]/65 hover:text-[#F4F0E9] hover:bg-white/5`}`,children:[g.jsx(`span`,{className:`truncate phi-text-sm`,children:e.title}),g.jsx(`span`,{className:`w-1.5 h-1.5 rounded-full shrink-0 ${a2(e.status)===`Implemented`?`bg-[#B7D7C0]`:a2(e.status)===`Experimental`?`bg-[#D6A66A]`:`bg-white/30`}`})]},e.slug)})})]},t.section))})]}),g.jsxs(`article`,{className:`space-y-[1.618rem] min-w-0`,children:[g.jsxs(`div`,{className:`border-b border-white/10 pb-[1.618rem] space-y-[0.618rem]`,children:[g.jsxs(`div`,{className:`phi-text-sm text-[#F4F0E9]/50 font-mono`,children:[u.section,` / `,u.title]}),g.jsxs(`div`,{className:`flex flex-wrap items-center justify-between gap-[1rem]`,children:[g.jsx(`h1`,{className:`font-sora phi-text-h2 font-bold text-[#F4F0E9]`,children:u.title}),g.jsx(o,{status:a2(u.status)})]})]}),u.slug===`introduction/overview`&&g.jsx(`img`,{src:`./images/Docs.jpeg`,alt:`VDI banner`,className:`w-full h-48 object-cover object-right rounded-xl`}),g.jsx(`div`,{className:`space-y-[1rem] [overflow-wrap:anywhere]`,children:g.jsx(sm,{remarkPlugins:[i2],components:{...s2,a:function({href:e=``,children:t}){if(/^(https?:|mailto:|#)/.test(e))return g.jsx(`a`,{className:`text-[#D6A66A] underline`,href:e,children:t});let n=new URL(e,`https://docs.local/`+u.path),r=n.pathname.slice(1),i=Q.find(e=>e.pages.some(e=>e.path===r));if(i){let e=i.pages.find(e=>e.path===r);return g.jsx(`a`,{className:`text-[#D6A66A] underline`,href:`#/docs/`+e.slug,children:t})}let o=r.endsWith(`/`)?`tree`:`blob`;return g.jsx(`a`,{className:`text-[#D6A66A] underline`,href:a+`/`+o+`/main/`+r+n.hash,target:`_blank`,rel:`noreferrer`,children:t})}},children:(u.content_markdown||``).replace(/^# .*\n+/,``)})}),g.jsxs(`nav`,{"aria-label":`Related documentation`,className:`flex justify-between gap-4 border-t border-white/10 pt-5 text-[#D6A66A]`,children:[f&&g.jsxs(`a`,{href:`#/docs/`+f.slug,children:[`← `,f.title]}),p&&g.jsxs(`a`,{className:`ml-auto text-right`,href:`#/docs/`+p.slug,children:[p.title,` →`]})]})]})]})}export{c2 as DocsPage};
