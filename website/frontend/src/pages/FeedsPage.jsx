@@ -15,10 +15,16 @@ export function FeedsPage({ navigate, data }) {
   const liveById = useMemo(() => new Map(
     (data.feeds || []).map((feed) => [normalizeFeedId(feed.name || feed.id), feed])
   ), [data.feeds]);
+  const dynamicFeeds = (data.feeds || []).filter((live) => !FEED_CATALOG.some((item) => item.id === normalizeFeedId(live.id))).map((live) => ({
+    id: normalizeFeedId(live.id), name: live.name || live.id, status: live.status || 'implemented',
+    category: /DRAND|RANDOM/i.test(live.id) ? 'randomness_entropy' : /MARKET_STATUS|STATUS/i.test(live.id) ? 'traditional_financial_markets' : 'crypto_digital_assets',
+    valueType: live.valueType || 'typed', unit: live.unit, description: live.description || `Live VDI schema ${live.schema || 'unknown'} · version ${live.schemaVersion || 1}`,
+    subcategory: live.category, schema: live.schema, schemaVersion: live.schemaVersion, decimals: live.decimals,
+  }));
+  const catalog = [...FEED_CATALOG, ...dynamicFeeds];
+  const effectiveStatus = (feed) => liveById.has(feed.id) ? 'implemented' : feed.status;
 
-  const effectiveStatus = (feed) => liveById.has(feed.id) ? 'live' : feed.status;
-
-  const visibleFeeds = FEED_CATALOG.filter((feed) => {
+  const visibleFeeds = catalog.filter((feed) => {
     const matchesStatus = status === 'all' || effectiveStatus(feed) === status;
     const matchesCategory = category === 'all' || feed.category === category;
     const q = query.trim().toLowerCase();
@@ -27,9 +33,9 @@ export function FeedsPage({ navigate, data }) {
   });
 
   const counts = {
-    all: FEED_CATALOG.length,
-    live: FEED_CATALOG.filter((feed) => effectiveStatus(feed) === 'live').length,
-    planned: FEED_CATALOG.filter((feed) => effectiveStatus(feed) === 'planned').length,
+    all: catalog.length,
+    live: catalog.filter((feed) => effectiveStatus(feed) === 'implemented').length,
+    planned: catalog.filter((feed) => effectiveStatus(feed) === 'planned').length,
   };
 
   return (
@@ -39,8 +45,7 @@ export function FeedsPage({ navigate, data }) {
           <p className="font-mono phi-text-sm uppercase tracking-[0.16em] text-[#D6A66A]">VDI / DATA PRODUCTS</p>
           <h1 className="font-sora phi-text-h2 font-bold text-[#F4F0E9]">Feed Catalog</h1>
           <p className="phi-text-body text-[#F4F0E9]/65 max-w-2xl">
-            Explore data feeds available in VDI and the feeds planned for future releases.
-            Planned entries are roadmap items, not currently consumable data.
+            Filter by implementation status. The badge on each connected feed shows whether its latest certificate is within its signed time window.
           </p>
         </div>
         <button type="button" onClick={() => navigate('propose-feed')}
@@ -51,7 +56,7 @@ export function FeedsPage({ navigate, data }) {
 
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
-          ['Total feeds', counts.all], ['Live', counts.live], ['Planned', counts.planned],
+          ['Total feeds', counts.all], ['Implemented', counts.live], ['Planned', counts.planned],
         ].map(([label, value]) => (
           <div key={label} className="rounded-lg border border-white/10 bg-[#292929]/40 p-3 sm:p-4">
             <p className="phi-text-body text-[#F4F0E9]/50">{label}</p>
@@ -68,7 +73,7 @@ export function FeedsPage({ navigate, data }) {
             className="w-full rounded-md border border-white/10 bg-[#202020] py-2.5 pl-10 pr-3 phi-text-body text-[#F4F0E9] placeholder:text-[#F4F0E9]/30 outline-none focus:border-[#D6A66A]/60" />
         </label>
         <div className="flex gap-1 rounded-md border border-white/10 bg-[#202020] p-1">
-          {['all', 'live', 'planned'].map((value) => (
+          {['all', 'implemented', 'planned'].map((value) => (
             <button key={value} type="button" onClick={() => setStatus(value)}
               className={`rounded px-3 py-1.5 phi-text-body capitalize transition-colors ${status === value ? 'bg-[#D6A66A]/15 text-[#D6A66A]' : 'text-[#F4F0E9]/55 hover:text-[#F4F0E9]'}`}>
               {value}
@@ -93,6 +98,9 @@ export function FeedsPage({ navigate, data }) {
       <div className="space-y-5">
         {FEED_CATEGORIES.filter((item) => category === 'all' || item.id === category).map((item) => {
           const feeds = visibleFeeds.filter((feed) => feed.category === item.id);
+          if (item.id === 'traditional_financial_markets') {
+            feeds.sort((a, b) => Number(effectiveStatus(b) === 'implemented') - Number(effectiveStatus(a) === 'implemented'));
+          }
           if (feeds.length === 0 && item.id !== 'real_world_data') return null;
           return (
             <section key={item.id} className="space-y-3">
@@ -110,17 +118,17 @@ export function FeedsPage({ navigate, data }) {
                     return (
                       <button key={feed.id} type="button" onClick={() => navigate('feeds', feed.id)}
                         className="text-left rounded-lg border border-white/10 bg-[#222222]/65 p-4 hover:border-[#D6A66A]/35 hover:bg-[#292929]/80 transition-colors group">
-                        <div className="flex items-start justify-between gap-3">
+                        <div className="flex flex-wrap items-start justify-between gap-3 [&_p]:break-all">
                           <div className="min-w-0">
                             <p className="font-mono phi-text-body text-[#D6A66A]">{feed.id}</p>
                             <h3 className="font-sora font-semibold text-[#F4F0E9] mt-1">{feed.name}</h3>
                           </div>
-                          <StatusBadge status={effectiveStatus(feed)} />
+                          <StatusBadge status={data.live && liveFeed ? liveFeed.freshness : effectiveStatus(feed)} size="xs" />
                         </div>
                         <p className="phi-text-body text-[#F4F0E9]/50 mt-3 min-h-[2.25rem]">{feed.description}</p>
-                        <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-white/5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-white/5">
                           <span className="font-mono phi-text-sm text-[#F4F0E9]/40">{feed.valueType}{feed.unit ? ` · ${feed.unit}` : ''}</span>
-                          {effectiveStatus(feed) === 'live' && data.live && liveFeed?.latestValue && (
+                          {data.live && liveFeed?.freshness === 'Valid' && liveFeed.latestValue != null && (
                             <span className="font-mono phi-text-body text-[#F4F0E9] tabular-nums">{liveFeed.latestValue}</span>
                           )}
                           <span className="phi-text-sm text-[#F4F0E9]/35 group-hover:text-[#D6A66A]">Details →</span>
@@ -151,7 +159,7 @@ export function FeedsPage({ navigate, data }) {
         )}
       </div>
       <p className="phi-text-sm text-[#F4F0E9]/35">
-        Live describes implementation status. Current telemetry is shown only when returned by the Explorer API.
+        Implemented feeds have a V2 handler. Only unexpired certificates show a current value.
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+import { SDK_VERSION, AZTEC_VERSION } from '../constants/sdk';
 import React from 'react';
 import { ArrowRight, ChevronRight, FileCode2, Globe, KeyRound, ShieldCheck } from 'lucide-react';
 import { StatusBadge } from '../components/StatusBadge';
@@ -12,7 +13,7 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
         { label: 'Network Status', value: ov.networkStatus, sub: 'Measured from operators', badge: <StatusBadge status={ov.networkStatus} size="xs" /> },
         { label: 'Active Operators', value: `${ov.activeOperators} / ${ov.configuredOperators}`, sub: 'reachable / configured' },
         { label: 'Quorum Model', value: ov.quorumModel, sub: `operator set #${ov.operatorSetId}` },
-        { label: 'Supported Feeds', value: String(ov.feedsCount), sub: ov.feeds.join(', ') || '- ' },
+        { label: 'Registered feeds', value: String(data.feeds.length), sub: ov.currentRoundCount == null ? 'Prices, sessions and drand' : `${ov.currentRoundCount} / ${ov.feedsCount} signed this round` },
         { label: 'Latest Attestation', value: ov.latestAttestationRound != null ? `#${ov.latestAttestationRound}` : '- ', sub: ov.latestAttestationFeed || 'none yet', mono: true },
         { label: 'Last Status Update', value: lastRefreshed.slice(11, 19), sub: 'UTC', mono: true },
       ]
@@ -20,8 +21,8 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
     { label: 'Network Status', value: 'Unknown', sub: 'Demo data', badge: <StatusBadge status="Unknown" size="xs" /> },
     { label: 'Active Operators', value: 'Unknown', sub: '5 in operator set' },
     { label: 'Quorum Model', value: '3-of-5', sub: 'quorum certificate' },
-    { label: 'Supported Feeds', value: '2', sub: 'BTC/USD, ETH/USD' },
-    { label: 'Latest Attestation', value: '#42', sub: 'eth_usd_basic ref', mono: true },
+    { label: 'Registered feeds', value: 'Unknown', sub: 'Awaiting telemetry' },
+    { label: 'Latest Attestation', value: '-', sub: 'Awaiting telemetry', mono: true },
     { label: 'Last Status Update', value: lastRefreshed === 'Awaiting telemetry' ? '- ' : lastRefreshed.slice(11, 19), sub: lastRefreshed === 'Awaiting telemetry' ? 'Awaiting telemetry' : 'UTC (demo)', mono: true },
       ];
 
@@ -29,13 +30,13 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
     {
       num: '01',
       title: 'Collect & Aggregate',
-      desc: 'Go Oracle gathers observations (CoinGecko, CoinMarketCap, Bybit), filters outliers, and computes the median + spread_bps.',
+      desc: 'Operators filter price outliers and calculate a median. Separate handlers fetch market sessions and verify drand beacons.',
       icon: Globe,
     },
     {
       num: '02',
       title: 'Encode & Digest',
-      desc: 'Builds the canonical 107-byte Attestation v1 binary payload, packs it into 4 chunks (31+31+31+14B), and hashes with Poseidon2.',
+      desc: 'Encodes the typed value as canonical CBOR and commits to its value, schema and evidence in the V2 header.',
       icon: FileCode2,
     },
     {
@@ -46,8 +47,8 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
     },
     {
       num: '04',
-      title: 'Capsule & Noir Verify',
-      desc: 'The SDK attaches an untrusted 132-Field Capsule (slot 2). Noir verifies the operator-set commitment, three distinct signatures, feed, freshness, and round policy.',
+      title: 'Verify & Inspect',
+      desc: 'The Explorer verifies the certificate against its configured operator set and displays the typed value alongside the signed material.',
       icon: ShieldCheck,
     },
   ];
@@ -67,7 +68,7 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
         <div className="relative z-10 max-w-2xl space-y-[1.618rem]">
           <div className="inline-flex items-center gap-[0.618rem] rounded-full border border-white/15 bg-[#151515]/70 backdrop-blur-sm px-[0.786rem] py-[0.236rem] phi-text-sm text-[#F4F0E9]/80">
             <span className="w-1.5 h-1.5 rounded-full bg-[#D6A66A]" />
-            <span>Attestation v1 · 3-of-5 Quorum · Aztec 6.0.0 · Noir</span>
+            <span>Attestation V2 · 3-of-5 Quorum · Aztec {AZTEC_VERSION} · SDK {SDK_VERSION}</span>
           </div>
           <h1 className="font-sora phi-text-hero font-bold tracking-tight text-[#F4F0E9]">
             Verifiable data.
@@ -75,8 +76,8 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
             <span className="text-[#D6A66A]">Private by design.</span>
           </h1>
           <p className="phi-text-lead text-[#F4F0E9]/75 max-w-xl">
-            VDI delivers signed data attestations that Aztec smart contracts verify inside Noir
-            circuits without trusting the API, SDK, or Capsule.
+            Aztec contracts verify signed prices, market sessions and drand beacons in Noir.
+            Everyone can reuse the same signed round while it remains current and fresh.
           </p>
           <div className="flex flex-wrap items-center gap-[1rem] pt-[0.382rem]">
             <button
@@ -186,8 +187,8 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
             <h2 className="font-sora phi-text-lead font-semibold text-[#F4F0E9]">Configured Feeds</h2>
             <p className="phi-text-sm text-[#F4F0E9]/55 mt-[0.236rem]">
               {data.live
-                ? `${data.feeds.length} feed(s) certified by the operator quorum.`
-                : 'VDI is general-purpose verifiable data infrastructure. Initial PoC feeds are BTC/USD and ETH/USD.'}
+                ? `${data.feeds.length} configured feeds. ${data.feeds.filter(f => f.freshness === "Valid").length} have an unexpired certificate.`
+                : 'Prices, market sessions and drand beacons. Connect to Explorer to see current values.'}
             </p>
           </div>
           <button
@@ -195,12 +196,12 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
             onClick={() => navigate('feeds')}
             className="phi-text-sm text-[#D6A66A] hover:underline inline-flex items-center gap-1"
           >
-            View feeds <ArrowRight className="w-3.5 h-3.5" />
+            View all feeds <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-[1.618rem]">
-          {data.feeds.map((f) => (
+          {data.feeds.slice(0, 2).map((f) => (
             <button
               key={f.id}
               type="button"
@@ -218,13 +219,13 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
               </div>
 
               <div className="font-sora phi-text-h2 font-bold text-[#F4F0E9] tabular-nums">
-                {f.latestValue ?? '- '}
+                {f.freshness === 'Valid' ? f.latestValue : 'No current value'}
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-[0.618rem] phi-text-micro font-mono text-[#F4F0E9]/60 pt-[0.618rem] border-t border-white/5">
-                <div>decimals: {f.decimals ?? '- '}</div>
-                <div>sources: {f.sourceCount ?? '- '}</div>
-                <div>spread: {f.spreadBps ?? '- '} bps</div>
+                <div>schema: {f.schema}</div>
+                <div>signers: {f.signers ?? '-'}</div>
+                <div>threshold: {f.threshold ?? '-'}</div>
                 <div className="text-[#D6A66A]">round #{f.roundId ?? '- '}</div>
               </div>
             </button>

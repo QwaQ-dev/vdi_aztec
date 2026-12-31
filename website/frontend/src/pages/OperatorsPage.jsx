@@ -12,8 +12,8 @@ export function OperatorsPage({ navigate, data }) {
         <h1 className="font-sora phi-text-h2 font-bold text-[#F4F0E9]">Operators</h1>
         <p className="phi-text-body text-[#F4F0E9]/65 max-w-2xl">
           {data.live && data.overview
-            ? `${data.overview.quorumModel} quorum: ${data.overview.configuredOperators} independent operators observe prices on their own and sign the same canonical payload. Every status below is measured; what the Explorer cannot observe is Unknown.`
-            : 'The 3-of-5 quorum is working: five operators sign the same payload. Live telemetry is not connected, so statuses below are Unknown.'}
+            ? `${data.overview.quorumModel} quorum: ${data.overview.configuredOperators} configured operators collect observations independently. The quorum signs one V2 header. Every status below is measured; what the Explorer cannot observe is Unknown.`
+            : 'Demo operator slots. Explorer is disconnected, so operator health and quorum participation are unknown.'}
         </p>
       </div>
 

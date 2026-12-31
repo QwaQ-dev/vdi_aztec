@@ -61,12 +61,9 @@ export function AttestationsPage({ navigate, data }) {
         <h1 className="font-sora phi-text-h2 font-bold text-[#F4F0E9]">Attestations</h1>
         <p className="phi-text-body text-[#F4F0E9]/65 max-w-2xl">
           {data.live ? (
-            'Every attestation listed here was verified against the operator set before it was stored. Search by round, feed, or digest.'
+            'The Explorer validates V2 certificates against the configured operator set. Source-data verification is a separate field and may be false. Search the loaded recent attestations by round, feed, or digest.'
           ) : (
-            <>
-              Includes the canonical <span className="font-mono text-[#F4F0E9]">eth_usd_basic</span>{' '}
-              Poseidon2 digest reference from <span className="font-mono">spec/vectors.json</span>.
-            </>
+'No verified attestations are available offline.'
           )}
         </p>
       </div>

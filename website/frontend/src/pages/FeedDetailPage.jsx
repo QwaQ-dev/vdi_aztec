@@ -13,15 +13,7 @@ export function FeedDetailPage({ feedId, navigate, data }) {
   const liveFeed = (data.feeds || []).find((item) =>
     normalizeFeedId(item.name || item.id) === normalizeFeedId(feedId)
   );
-  const feed = catalogFeed ? { ...catalogFeed, status: liveFeed ? 'live' : catalogFeed.status } : (liveFeed ? {
-    id: normalizeFeedId(liveFeed.name || liveFeed.id),
-    name: liveFeed.name || liveFeed.id,
-    category: liveFeed.category || 'unknown',
-    status: 'live',
-    valueType: 'decimal',
-    unit: null,
-    description: liveFeed.description,
-  } : null);
+  const feed = liveFeed ? { ...catalogFeed, ...liveFeed } : catalogFeed;
 
   if (!feed) {
     return (
@@ -35,12 +27,14 @@ export function FeedDetailPage({ feedId, navigate, data }) {
     );
   }
 
-  const hasLiveTelemetry = feed.status === 'live' && data.live && liveFeed;
+  const hasLiveTelemetry = data.live && liveFeed?.attestation;
   const stats = hasLiveTelemetry ? [
-    ['source_count', liveFeed.sourceCount],
-    ['spread_bps', liveFeed.spreadBps],
-    ['round_id', liveFeed.roundId],
-    ['operator_set_id', liveFeed.operatorSetId],
+    ['Signatures', liveFeed.signers],
+    ['Threshold', liveFeed.threshold],
+    ['Round', liveFeed.roundId],
+    ['Issued', liveFeed.issuedAt],
+    ['Expires', liveFeed.validUntil],
+    ['Operator set', liveFeed.operatorSetId],
   ] : [];
 
   return (
@@ -55,16 +49,17 @@ export function FeedDetailPage({ feedId, navigate, data }) {
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-sora phi-text-h2 font-bold text-[#F4F0E9]">{feed.id}</h1>
             <StatusBadge status={feed.status} />
+            {data.live && liveFeed && <StatusBadge status={liveFeed.freshness} />}
           </div>
           <p className="font-sora phi-text-lead text-[#F4F0E9]/80">{feed.name}</p>
           <p className="phi-text-body text-[#F4F0E9]/60 leading-[1.618]">{feed.description}</p>
         </div>
         <div className="min-w-[180px] rounded-lg border border-white/10 bg-[#292929]/50 p-4">
           <span className="phi-text-body text-[#F4F0E9]/45 block">
-            {hasLiveTelemetry ? 'Latest Value' : feed.status === 'live' ? 'Telemetry unavailable' : 'Availability'}
+            {hasLiveTelemetry ? (liveFeed.freshness === 'Valid' ? 'Latest value' : 'Historical value') : feed.status === 'implemented' ? 'Telemetry unavailable' : 'Availability'}
           </span>
           <span className="font-sora phi-text-h3 font-semibold tabular-nums text-[#F4F0E9] block mt-2">
-            {hasLiveTelemetry ? (liveFeed.latestValue ?? '—') : feed.status === 'planned' ? 'Planned' : '—'}
+            {hasLiveTelemetry ? (liveFeed.latestValue ?? '- ') : feed.status === 'planned' ? 'Planned' : '- '}
           </span>
           {hasLiveTelemetry && liveFeed.observedAt && (
             <span className="font-mono phi-text-sm text-[#F4F0E9]/40 block mt-2">Observed {liveFeed.observedAt}</span>
@@ -75,6 +70,7 @@ export function FeedDetailPage({ feedId, navigate, data }) {
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {[
           ['Feed ID', feed.id],
+          ['Schema', feed.schema ? feed.schema + ' v' + feed.schemaVersion : 'Not reported'],
           ['Category', feed.category.replaceAll('_', ' ')],
           ['Value type', feed.valueType || 'Not finalized'],
           ['Unit', feed.unit || 'Not applicable / not specified'],
@@ -101,21 +97,31 @@ export function FeedDetailPage({ feedId, navigate, data }) {
             {stats.map(([label, value]) => (
               <div key={label} className="rounded-lg border border-white/10 bg-[#292929]/60 p-4">
                 <span className="font-mono phi-text-sm text-[#F4F0E9]/45 block">{label}</span>
-                <span className="font-mono phi-text-body font-semibold text-[#F4F0E9]">{value ?? '—'}</span>
+                <span className="font-mono phi-text-body font-semibold text-[#F4F0E9]">{value ?? '- '}</span>
               </div>
             ))}
           </section>
           <section className="rounded-lg border border-white/10 bg-[#292929]/50 p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-sora font-semibold">Attestation v1 payload</h2>
-              <CopyButton text={liveFeed.payloadHex || ''} label="Copy Hex" />
+              <h2 className="font-sora font-semibold">V2 attestation digest</h2>
+              {liveFeed.digest && <CopyButton text={liveFeed.digest} label="Copy digest" />}
             </div>
             <div className="font-mono phi-text-body text-[#F4F0E9]/80 break-all bg-[#151515] border border-white/10 rounded p-3">
-              {liveFeed.payloadHex || 'No payload available'}
+              {liveFeed.digest || 'No certificate available'}
             </div>
+            {liveFeed.attestation?.typedValue && typeof liveFeed.attestation.typedValue === 'object' && (
+              <dl className="grid gap-3 sm:grid-cols-2">
+                {Object.entries(liveFeed.attestation.typedValue).map(([key, value]) => (
+                  <div key={key} className="min-w-0 border-t border-white/10 pt-2">
+                    <dt className="text-sm text-[#D6A66A]">{key.replaceAll('_', ' ')}</dt>
+                    <dd className="mt-1 break-all font-mono text-sm">{String(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             <p className="phi-text-body text-[#F4F0E9]/50">
               {liveFeed.roundId != null
-                ? `Verified against the operator set: ${liveFeed.signers ?? liveFeed.sourceCount ?? '—'} of ${liveFeed.threshold ?? '—'} operators signed round #${liveFeed.roundId}.`
+                ? `Explorer verified ${liveFeed.signers} signatures for round #${liveFeed.roundId}. Required threshold: ${liveFeed.threshold}. Anyone can reuse this round while it is current and within the consumer time limits.`
                 : 'No certified attestation has been reported for this feed.'}
             </p>
           </section>
@@ -123,12 +129,12 @@ export function FeedDetailPage({ feedId, navigate, data }) {
       ) : (
         <section className="rounded-lg border border-white/10 bg-[#292929]/40 p-5 space-y-2">
           <h2 className="font-sora font-semibold">
-            {feed.status === 'planned' ? 'Planned feed' : 'Live feed'}
+            {feed.status === 'planned' ? 'Planned feed' : 'Implemented feed'}
           </h2>
           <p className="phi-text-body text-[#F4F0E9]/60 leading-relaxed">
             {feed.status === 'planned'
-              ? 'This feed is part of the VDI roadmap but is not currently available for consumption. Provider selection, update policy, validation rules and operational guarantees will be published after implementation.'
-              : 'The feed is implemented in VDI, but current Explorer telemetry is unavailable. No current value or operational health is being inferred.'}
+              ? 'This feed is planned. The operator registry does not provide it yet.'
+              : 'No certificate is available from Explorer for this feed.'}
           </p>
         </section>
       )}

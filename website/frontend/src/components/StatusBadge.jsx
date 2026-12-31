@@ -10,19 +10,19 @@ export function StatusBadge({ status, size = 'sm' }) {
   let Icon = HelpCircle;
 
   if (
-    ['live', 'implemented', 'online', 'healthy', 'fresh', 'verified', 'valid', 'reachable', 'participating'].includes(s)
+    ['live', 'implemented', 'online', 'healthy', 'fresh', 'explorer verified', 'verified', 'valid', 'reachable', 'participating'].includes(s)
   ) {
     classes = 'bg-[#B7D7C0]/10 text-[#B7D7C0] border-[#B7D7C0]/25';
     Icon = CheckCircle2;
   } else if (
-    ['experimental', 'demo vector', 'demo data', 'degraded', 'stale', 'pending'].includes(s)
+    ['experimental', 'demo vector', 'demo data', 'degraded', 'stale', 'pending', 'no data', 'not yet valid', 'unavailable'].includes(s)
   ) {
     classes = 'bg-[#D6A66A]/10 text-[#D6A66A] border-[#D6A66A]/30';
     Icon = AlertTriangle;
   } else if (['offline', 'unreachable', 'invalid', 'expired'].includes(s)) {
     classes = 'bg-red-500/10 text-red-400 border-red-500/25';
     Icon = XCircle;
-  } else if (['planned'].includes(s)) {
+  } else if (['planned', 'reference'].includes(s) || /^v\d/.test(s)) {
     classes = 'bg-white/[0.04] text-[#F4F0E9]/60 border-white/15';
     Icon = Layers;
   }
