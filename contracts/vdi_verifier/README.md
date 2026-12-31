@@ -1,54 +1,35 @@
-# `vdi_verifier` -  reusable Noir verification library
+# V2 verifier library
 
-This package (`type = "lib"`) provides VDI Attestation v1 encoding/decoding, digest generation and Schnorr verification, plus a fixed 3-of-5 operator quorum verifier. It is intended to be imported by Aztec/Noir applications that need authenticated external data without implementing the VDI cryptographic primitives themselves.
+This is a Noir library, not a deployed contract. It accepts byte arrays
+and operator witnesses and returns predicates. The calling circuit must
+assert success. For stateful consumption use [VdiConsumer](../vdi_consumer/README.md).
 
-## External Git dependency
+## Entry points
 
-## Import `vdi_verifier` from Git (external Noir projects)
+- [Public exports](src/lib.nr) include the fixed header length, suite,
+  five-key set size, three-signature threshold and commitment helpers.
+- [verify_v2_quorum_header](src/attestation_v2.nr) checks header policy,
+  both SHA-256 commitments, the pinned operator-set commitment, distinct
+  keys, ordered signer indices and all three suite 0x01 signatures.
+  The single-signature helper is not a quorum check.
+- [operator_set_commitment](src/quorum.nr) hashes the set ID and the five
+  ordered affine key pairs. Pin the result independently of the witness.
+- [Commitment helpers](src/commitments_v2.nr) hash the declared prefix,
+  not fixed-array padding. Value capacity is a compile-time parameter.
+  The original fixtures use 256 bytes and the typed consumer uses 384.
+  Manifest capacity is 256; zero length represents no evidence.
 
-The verifier is a reusable Noir library in this repository. A consumer outside this monorepo can pin it as a Nargo Git dependency: use the repository tag and package directory. The repository tag `v0.2.1` is present in this source snapshot.
+The verifier's last accepted round argument is a strict update floor. The
+shared consumer uses zero for the private check and checks its current
+round and digest in the public self-call.
 
-```toml
-[dependencies]
-# Aztec dependency should match the contract/toolchain version used by your app.
-aztec = { git = "https://github.com/aztec-labs-eng/aztec-nr", tag = "v6.0.0", directory = "aztec" }
-vdi_verifier = { git = "https://github.com/QwaQ-dev/vdi_aztec", tag = "v0.2.1", directory = "contracts/vdi_verifier" }
-```
+The verifier does not parse application CBOR, authenticate a data source,
+read chain time or persist the replay cursor. Callers must bind these checks
+to trusted policy and use the exact committed bytes.
 
-Then import the library API in Noir: 
+## Verify changes
 
-```noir
-use vdi_verifier::{
-    Attestation,
-    verify_quorum_attestation,
-    operators_from_coordinates,
-    signatures_from_limbs,
-    operator_set_commitment,
-};
-```
-
-`verify_quorum_attestation` verifies the canonical payload, expected feed/decimals/operator-set ID, committed five-key operator set, three distinct sorted signer indices, and all three Schnorr signatures. Freshness, application-specific limits, round/replay policy, and the use of the returned value remain the calling contract's responsibility. `vdi_consumer_quorum` is the reference implementation.
-
-For development inside this repository, the local dependency remains convenient: `vdi_verifier = { path = "../../vdi_verifier" }`. For released applications, prefer a pinned Git tag over a moving branch. The dependency is source code compiled into the Noir circuit; it is not a runtime service or npm package.
-
-## Exported API
-
-From `src/lib.nr`: `Attestation`, `attestation_digest`, `decode_attestation`, `encode_attestation`, `pack31`, `validate_domain`, `validate_fields`, `verify_domain`, `scalar_from_limbs`, `try_verify_attestation`, `verify_attestation`, `verify_signature_only`, `N_OPERATORS`, `THRESHOLD`, `OperatorSignature`, `operators_from_coordinates`, `signatures_from_limbs`, `operator_set_commitment`, and `verify_quorum_attestation`. Confirm exact signatures in the pinned release source when integrating.
-
-### Quorum verification
-
-`verify_quorum_attestation(...)` verifies: canonical 107-byte domain/payload fields; expected feed ID, decimals and operator-set ID; the five public keys against the contract's stored Poseidon2 commitment; distinct operator keys; three sorted, unique signer indices in range; and three valid signatures over the same payload digest. It returns the decoded `Attestation`.
-
-Freshness, max-age, feed business rules, round rollback, one-time use, and application policy are intentionally enforced by the calling contract. The library does not fetch data, contact operators, or create Capsules.
-
-## Capsule integration
-
-The reference quorum consumer uses a 132-Field Capsule in slot `2`. Capsule data is untrusted: it is passed to `verify_quorum_attestation` and validated inside Noir. See [`../vdi_consumer_quorum/README.md`](../vdi_consumer_quorum/README.md) and [`../../client/typescript/README.md`](../../client/typescript/README.md) for the reference transport.
-
-## Tests
-
-```bash
-nargo test
-```
-
-VDI is experimental and unaudited. A valid signature confirms key authorization over a payload, not the truthfulness of upstream data.
+Run `nargo test` here with Nargo 1.0.0. From the repository root run
+`bash scripts/test-v2-crosscheck.sh` for Go and both Noir suites.
+Compare changes against the [wire contract](../../spec/attestation-v2.md)
+and [frozen vectors](../../spec/v2-vectors.json).
