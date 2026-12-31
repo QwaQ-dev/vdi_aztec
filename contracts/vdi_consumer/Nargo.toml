@@ -1,2 +1,9 @@
-[workspace]
-members = ["vdi_consumer_contract", "vdi_consumer_test"]
+[package]
+name = "vdi_consumer"
+type = "contract"
+authors = ["qwaq"]
+
+[dependencies]
+aztec = { git = "https://github.com/aztec-labs-eng/aztec-nr", tag = "v6.2.0", directory = "aztec" }
+vdi_verifier = { path = "../vdi_verifier" }
+sha256 = { tag = "v0.3.0", git = "https://github.com/noir-lang/sha256" }
