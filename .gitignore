@@ -17,3 +17,11 @@ oracle/data/
 website/frontend/node_modules/
 website/frontend/dist/
 .env*
+!/oracle/.env.example
+
+# Local builds and developer tooling
+/contracts/*/target/
+/codegenCache.json
+/client/typescript/*.tgz
+*.sqlite
+*.sqlite-*
