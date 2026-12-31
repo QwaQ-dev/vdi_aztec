@@ -23,12 +23,18 @@ func providerKeySlot(legacyEnv string) string {
 	return strings.TrimSpace(os.Getenv("VDI_PROVIDER_KEY_SLOT"))
 }
 
-func providerAPIKey(legacyEnv string) string {
-	slot := providerKeySlot(legacyEnv)
-	if slot != "" {
-		return strings.TrimSpace(os.Getenv(slot + "_" + legacyEnv))
+func providerKeyName(name, slot string) string {
+	if slot == "" {
+		return name
 	}
-	return strings.TrimSpace(os.Getenv(legacyEnv))
+	if name == "TWELVE_DATA_API_KEY" {
+		return name + "_" + slot
+	}
+	return slot + "_" + name
+}
+
+func providerAPIKey(legacyEnv string) string {
+	return strings.TrimSpace(os.Getenv(providerKeyName(legacyEnv, providerKeySlot(legacyEnv))))
 }
 
 func providerKeyMissing(legacyEnv string) bool {
@@ -38,7 +44,7 @@ func providerKeyMissing(legacyEnv string) bool {
 func providerKeyError(provider, legacyEnv string) error {
 	slot := providerKeySlot(legacyEnv)
 	if slot != "" {
-		return fmt.Errorf("%s requires %s_%s for configured key slot %s", provider, slot, legacyEnv, slot)
+		return fmt.Errorf("%s requires %s for configured key slot %s", provider, providerKeyName(legacyEnv, slot), slot)
 	}
 	return fmt.Errorf("%s requires %s", provider, legacyEnv)
 }

@@ -18,7 +18,7 @@ func TestProviderAPIKeyUsesAssignedSlot(t *testing.T) {
 
 func TestProviderAPIKeyDoesNotFallBackWhenSlotIsConfigured(t *testing.T) {
 	t.Setenv("VDI_PROVIDER_KEY_SLOT", "3")
-	t.Setenv("3_TWELVE_DATA_API_KEY", "")
+	t.Setenv("TWELVE_DATA_API_KEY_3", "")
 	t.Setenv("TWELVE_DATA_API_KEY", "legacy-twelve")
 
 	if got := providerAPIKey("TWELVE_DATA_API_KEY"); got != "" {
@@ -38,8 +38,8 @@ func TestProviderAPIKeyUsesLegacyKeyWithoutSlot(t *testing.T) {
 func TestProviderAPIKeyUsesIndependentTwelveDataSlot(t *testing.T) {
 	t.Setenv("VDI_PROVIDER_KEY_SLOT", "1")
 	t.Setenv("TWELVE_DATA_KEY_SLOT", "5")
-	t.Setenv("1_TWELVE_DATA_API_KEY", "twelve-one")
-	t.Setenv("5_TWELVE_DATA_API_KEY", "twelve-five")
+	t.Setenv("TWELVE_DATA_API_KEY_1", "twelve-one")
+	t.Setenv("TWELVE_DATA_API_KEY_5", "twelve-five")
 	t.Setenv("1_FINNHUB_API_KEY", "finnhub-one")
 	t.Setenv("5_FINNHUB_API_KEY", "finnhub-five")
 
@@ -55,7 +55,7 @@ func TestProviderKeyErrorUsesProviderSpecificSlot(t *testing.T) {
 	t.Setenv("VDI_PROVIDER_KEY_SLOT", "1")
 	t.Setenv("TWELVE_DATA_KEY_SLOT", "4")
 	err := providerKeyError("twelve-data", "TWELVE_DATA_API_KEY")
-	if err == nil || !strings.Contains(err.Error(), "4_TWELVE_DATA_API_KEY") {
+	if err == nil || !strings.Contains(err.Error(), "TWELVE_DATA_API_KEY_4") {
 		t.Fatalf("error = %v, want missing slot 4 key", err)
 	}
 }

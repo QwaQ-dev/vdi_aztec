@@ -16,7 +16,8 @@ A provider returns observations; it does not choose the quorum or sign data.
 
 [Key selection](internal/providers/api_keys.go) is strict for Finnhub and
 Twelve Data. When VDI_PROVIDER_KEY_SLOT is 2, Finnhub reads
-`2_FINNHUB_API_KEY`. TWELVE_DATA_KEY_SLOT takes precedence over that
+`2_FINNHUB_API_KEY`. Twelve Data uses `TWELVE_DATA_API_KEY_1` through `TWELVE_DATA_API_KEY_5`.
+TWELVE_DATA_KEY_SLOT takes precedence over that
 shared slot for Twelve Data. Only an unset slot uses an unnumbered key.
 A missing numbered credential does not silently select another one.
 

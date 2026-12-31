@@ -49,7 +49,7 @@ func CheckEnv() []string {
 		for _, e := range p.Env() {
 			if (p.Name() == "finnhub" || p.Name() == "twelve-data") && providerKeySlot(e) != "" {
 				if providerKeyMissing(e) {
-					missing = append(missing, fmt.Sprintf("%s: missing assigned slot key %s_%s", p.Name(), providerKeySlot(e), e))
+					missing = append(missing, fmt.Sprintf("%s: missing assigned slot key %s", p.Name(), providerKeyName(e, providerKeySlot(e))))
 				}
 				continue
 			}
