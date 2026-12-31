@@ -1,6 +1,6 @@
 {
-  "name": "@vdi_aztec/sdk",
-  "version": "0.2.1",
+  "name": "@vdi-protocol/aztec-sdk",
+  "version": "0.3.0",
   "description": "TypeScript SDK for VDI 3-of-5 quorum attestations and Aztec Noir consumers",
   "license": "MIT",
   "author": "qwaq",
@@ -21,13 +21,9 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./capsule": {
-      "types": "./dist/aztec/capsule-builder.d.ts",
-      "import": "./dist/aztec/capsule-builder.js"
-    },
-    "./contract": {
-      "types": "./dist/generated/VdiQuorumConsumer.d.ts",
-      "import": "./dist/generated/VdiQuorumConsumer.js"
+    "./attestation-v2": {
+      "types": "./dist/attestation-v2.d.ts",
+      "import": "./dist/attestation-v2.js"
     }
   },
   "files": [
@@ -41,33 +37,17 @@
     "typecheck": "tsc -p tsconfig.check.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "vitest run --config vitest.e2e.config.ts",
-    "demo": "tsx scripts/demo.ts",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build",
-    "profile": "tsx scripts/profile.ts",
-    "codegen": "bash scripts/codegen.sh"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "engines": {
     "node": ">=24.15"
   },
   "devDependencies": {
-    "@aztec-labs/accounts": "^6.0.0",
-    "@aztec-labs/aztec.js": "^6.0.0",
-    "@aztec-labs/wallets": "^6.0.0",
     "@types/node": "^22.0.0",
-    "tsx": "^4.23.15",
     "typescript": "^5.8.0",
     "vitest": "^3.0.0"
   },
   "sideEffects": false,
-  "peerDependencies": {
-    "@aztec-labs/aztec.js": "^6.0.0"
-  },
-  "peerDependenciesMeta": {
-    "@aztec-labs/aztec.js": {
-      "optional": false
-    }
-  },
   "publishConfig": {
     "access": "public"
   },
@@ -78,8 +58,5 @@
     "attestation",
     "price-feed",
     "zk"
-  ],
-  "dependencies": {
-    "@aztec-labs/noir-contracts.js": "^6.0.0"
-  }
+  ]
 }
