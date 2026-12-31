@@ -1,26 +1,31 @@
 package explorer
 
 import (
+	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
-	"math/big"
+
 	"net"
 	"net/http"
 	"net/url"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/QwaQ-dev/vdi_aztec/internal/attestv2"
 	"github.com/QwaQ-dev/vdi_aztec/internal/quorum"
-	"github.com/QwaQ-dev/vdi_aztec/pkg/vdiclient"
 )
 
 type Config struct {
 	Set   *quorum.Set
+	V2Set *attestv2.OperatorSet
 	Store *Store
 
 	HTTP        *http.Client
@@ -38,53 +43,39 @@ type Config struct {
 	Log *slog.Logger
 }
 
-// statusDoc is what an operator's GET /v1/status returns (only the fields we use).
-type statusDoc struct {
-	Operator      uint8  `json:"operator"`
-	OperatorSetID uint32 `json:"operator_set_id"`
-	TickSeconds   int64  `json:"tick_seconds"`
-	Equivocations int    `json:"equivocations"`
-	Feeds         []struct {
-		Feed        string `json:"feed"`
-		LatestRound uint64 `json:"latest_round"`
-		IssuedAt    uint64 `json:"latest_issued_at"`
-		Expired     bool   `json:"expired"`
-	} `json:"feeds"`
-}
-
-// opState is everything we have actually OBSERVED about one operator. Zero value = nothing
-// observed = every derived status is Unknown.
 type opState struct {
-	polled      bool
-	reachable   bool
-	apiOK       bool
-	apiProblem  string
-	lastAttempt time.Time
-	lastOK      time.Time
-	latencyMs   int64
-	lastError   string
-	status      *statusDoc // last successful /v1/status
-	fetchOK     int        // certificates fetched in the last cycle that verified
-	fetchBad    int        // ... that did not
-	badReason   string
+	v2LatestIssued int64
+	v2LatestExpiry int64
+	v2ObservedTick time.Duration
+	v2Reachable    bool
+	v2APIProblem   string
+	v2FetchOK      int
+	v2FetchBad     int
+	v2LastError    string
 }
 
 type Poller struct {
 	cfg Config
 
-	mu        sync.RWMutex
-	ops       map[uint8]*opState
-	cycles    int
-	lastDone  time.Time
-	tick      time.Duration
-	knownFeed map[string]bool // every feed any operator has told us about
+	mu                  sync.RWMutex
+	ops                 map[uint8]*opState
+	cycles              int
+	lastDone            time.Time
+	knownV2Feed         map[string]V2FeedDefinition
+	v2Tick              time.Duration
+	v2TickObserved      bool
+	v2BackfillDone      map[string]bool
+	v2BackfillRun       map[string]bool
+	v2BackfillCursor    map[string]uint64
+	v2BackfillRemaining map[string]int
+	v2BackfillInit      map[string]bool
 
 	cycleMu      sync.Mutex
 	lastFinished time.Time // wall clock, for the refresh rate limit
 }
 
 func NewPoller(c Config) (*Poller, error) {
-	if c.Set == nil || c.Store == nil {
+	if c.V2Set == nil || c.Set == nil || c.Store == nil {
 		return nil, errors.New("explorer: set and store are required")
 	}
 	if c.PollEvery == 0 {
@@ -116,7 +107,37 @@ func NewPoller(c Config) (*Poller, error) {
 	if c.HTTP == nil {
 		c.HTTP = &http.Client{}
 	}
-	p := &Poller{cfg: c, ops: map[uint8]*opState{}, tick: c.Tick, knownFeed: map[string]bool{}}
+	if c.V2Set != nil {
+		if err := c.V2Set.Validate(); err != nil {
+			return nil, fmt.Errorf("explorer: invalid V2 operator set: %w", err)
+		}
+		grumpkinAllowed := false
+		for _, suite := range c.V2Set.AllowedSuites {
+			if suite == attestv2.SuiteGrumpkin {
+				grumpkinAllowed = true
+			}
+		}
+		if !grumpkinAllowed {
+			return nil, errors.New("explorer: V2 operator set does not allow Grumpkin signatures")
+		}
+		if c.V2Set.ID != c.Set.ID || int(c.V2Set.Threshold) != c.Set.Threshold {
+			return nil, errors.New("explorer: registry and V2 operator set ID/threshold mismatch")
+		}
+		legacyOps := c.Set.Operators()
+		if len(legacyOps) != len(c.V2Set.Operators) {
+			return nil, errors.New("explorer: registry and V2 operator sets have different sizes")
+		}
+		for i, op := range legacyOps {
+			pk := c.V2Set.Operators[i].PublicKey
+			if op.PK.X.Cmp(pk.X) != 0 || op.PK.Y.Cmp(pk.Y) != 0 {
+				return nil, fmt.Errorf("explorer: registry/operator key mismatch at index %d", i)
+			}
+		}
+		if err := c.Store.InitV2(); err != nil {
+			return nil, fmt.Errorf("explorer: initialize V2 store: %w", err)
+		}
+	}
+	p := &Poller{cfg: c, ops: map[uint8]*opState{}, v2Tick: c.Tick, knownV2Feed: map[string]V2FeedDefinition{}, v2BackfillDone: map[string]bool{}, v2BackfillRun: map[string]bool{}, v2BackfillCursor: map[string]uint64{}, v2BackfillRemaining: map[string]int{}, v2BackfillInit: map[string]bool{}}
 	for _, o := range c.Set.Operators() {
 		p.ops[o.ID] = &opState{}
 	}
@@ -156,11 +177,9 @@ func (p *Poller) Refresh(ctx context.Context) {
 	defer cancel()
 	var wg sync.WaitGroup
 	for _, op := range p.cfg.Set.Operators() {
+		op := op
 		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			p.pollOperator(cctx, op)
-		}()
+		go func() { defer wg.Done(); p.pollV2Operator(cctx, op) }()
 	}
 	wg.Wait()
 
@@ -224,166 +243,448 @@ func (p *Poller) get(ctx context.Context, base, path string, out any) error {
 	return json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(out)
 }
 
-func feedPath(feed string, tail string) string {
-	parts := strings.Split(feed, "/")
-	for i, s := range parts {
-		parts[i] = url.PathEscape(s)
-	}
-	return "/v1/attestations/" + strings.Join(parts, "/") + "/" + tail
+type V2FeedDefinition struct {
+	ID            string `json:"id"`
+	Category      string `json:"category"`
+	ValueType     string `json:"value_type"`
+	Schema        string `json:"schema"`
+	SchemaVersion uint8  `json:"schema_version"`
+	Unit          string `json:"unit,omitempty"`
+	Decimals      uint8  `json:"decimals,omitempty"`
+	MaxAgeSeconds uint64 `json:"max_age_seconds,omitempty"`
+	Description   string `json:"description,omitempty"`
+	Enabled       bool   `json:"enabled"`
 }
 
-func (p *Poller) pollOperator(ctx context.Context, op quorum.Operator) {
-	t0 := time.Now()
-	var st statusDoc
-	err := p.get(ctx, op.URL, "/v1/status", &st)
-	latency := time.Since(t0).Milliseconds()
-	now := p.now()
+type v2StatusDoc struct {
+	OperatorID    uint8  `json:"operator_id"`
+	OperatorSetID uint32 `json:"operator_set_id"`
+	TickSeconds   int64  `json:"tick_seconds"`
+}
+type v2FeedsDoc struct {
+	Feeds []V2FeedDefinition `json:"feeds"`
+}
+type v2AttestationDoc struct {
+	FeedID         string          `json:"feed_id"`
+	Round          uint64          `json:"round"`
+	IssuedAt       uint64          `json:"issued_at"`
+	ValidUntil     uint64          `json:"valid_until"`
+	Value          json.RawMessage `json:"value"`
+	ValueCBOR      string          `json:"value_cbor"`
+	SchemaCBOR     string          `json:"schema_cbor"`
+	ManifestCBOR   string          `json:"manifest_cbor"`
+	Header         string          `json:"header"`
+	Certificate    string          `json:"certificate"`
+	Signers        int             `json:"signers"`
+	SourceVerified bool            `json:"source_verified"`
+}
 
-	if err != nil {
-		reason := classify(err)
-		p.mu.Lock()
-		s := p.ops[op.ID]
-		s.polled, s.reachable, s.apiOK, s.lastAttempt = true, false, false, now
-		s.latencyMs, s.lastError, s.apiProblem = latency, reason, ""
-		s.fetchOK, s.fetchBad, s.badReason = 0, 0, ""
-		p.mu.Unlock()
-		p.heartbeat(Heartbeat{OperatorID: op.ID, At: now.Unix(), OK: false, LatencyMs: latency, Error: reason})
+func v2FeedPath(feed, tail string) string {
+	parts := strings.Split(feed, "/")
+	for i := range parts {
+		parts[i] = url.PathEscape(parts[i])
+	}
+	return "/v2/attestations/" + strings.Join(parts, "/") + "/" + tail
+}
+
+func (p *Poller) pollV2Operator(ctx context.Context, op quorum.Operator) {
+	var status v2StatusDoc
+	if err := p.get(ctx, op.URL, "/v2/status", &status); err != nil {
+		p.setV2OperatorError(op.ID, classify(err))
 		return
 	}
-
-	apiOK, problem := true, ""
-	switch {
-	case st.OperatorSetID != p.cfg.Set.ID:
-		apiOK, problem = false, fmt.Sprintf("serves operator set %d, expected %d", st.OperatorSetID, p.cfg.Set.ID)
-	case st.Operator != op.ID:
-		apiOK, problem = false, fmt.Sprintf("identifies as operator %d, expected %d", st.Operator, op.ID)
+	if status.OperatorID != op.ID || status.OperatorSetID != p.cfg.V2Set.ID || status.TickSeconds <= 0 || status.TickSeconds > 86400 {
+		p.setV2OperatorError(op.ID, "V2 operator identity, set or tick mismatch")
+		return
 	}
-
-	var okN, badN int
-	var badReason string
-	if st.OperatorSetID == p.cfg.Set.ID { // certificates of another set are not ours to verify
-		var mu sync.Mutex
-		var wg sync.WaitGroup
-		sem := make(chan struct{}, 8)
-		for _, f := range st.Feeds {
-			wg.Add(1)
-			sem <- struct{}{}
-			go func(feed string) {
-				defer wg.Done()
-				defer func() { <-sem }()
-				got, err := p.fetchFeed(ctx, op, feed)
-				mu.Lock()
-				defer mu.Unlock()
-				switch {
-				case err != nil:
-					badN++
-					badReason = err.Error()
-				case got:
-					okN++
-				}
-			}(f.Feed)
-		}
-		wg.Wait()
-	}
-
-	var latest uint64
-	for _, f := range st.Feeds {
-		if f.LatestRound > latest {
-			latest = f.LatestRound
-		}
-	}
-
 	p.mu.Lock()
-	s := p.ops[op.ID]
-	s.polled, s.reachable, s.apiOK, s.apiProblem = true, true, apiOK, problem
-	s.lastAttempt, s.lastOK, s.latencyMs, s.lastError = now, now, latency, ""
-	s.status, s.fetchOK, s.fetchBad, s.badReason = &st, okN, badN, badReason
-	if st.TickSeconds > 0 {
-		p.tick = time.Duration(st.TickSeconds) * time.Second
+	observedTick := time.Duration(status.TickSeconds) * time.Second
+	if p.v2TickObserved && p.v2Tick != observedTick {
+		p.mu.Unlock()
+		p.setV2OperatorError(op.ID, "V2 operators disagree on round tick")
+		return
 	}
-	for _, f := range st.Feeds {
-		p.knownFeed[f.Feed] = true
+	p.v2Tick, p.v2TickObserved = observedTick, true
+	p.mu.Unlock()
+	var feeds v2FeedsDoc
+	if err := p.get(ctx, op.URL, "/v2/feeds", &feeds); err != nil {
+		p.setV2OperatorError(op.ID, "V2 feed registry unavailable: "+classify(err))
+		return
+	}
+	p.mu.Lock()
+	state := p.ops[op.ID]
+	state.v2Reachable, state.v2APIProblem, state.v2LastError = true, "", ""
+	seenFeeds := make(map[string]bool, len(feeds.Feeds))
+	for _, feed := range feeds.Feeds {
+		if !feed.Enabled {
+			continue
+		}
+		if feed.ID == "" || feed.Category == "" || feed.ValueType == "" || feed.Schema == "" || feed.SchemaVersion == 0 || seenFeeds[feed.ID] {
+			p.mu.Unlock()
+			p.setV2OperatorError(op.ID, "V2 operator advertised an invalid feed registry")
+			return
+		}
+		if _, err := attestv2.FeedID(feed.ID); err != nil {
+			p.mu.Unlock()
+			p.setV2OperatorError(op.ID, "V2 operator advertised an invalid feed ID")
+			return
+		}
+		seenFeeds[feed.ID] = true
+		if existing, ok := p.knownV2Feed[feed.ID]; ok && existing != feed {
+			p.mu.Unlock()
+			p.setV2OperatorError(op.ID, "V2 operators disagree on feed definition: "+feed.ID)
+			return
+		}
+		p.knownV2Feed[feed.ID] = feed
 	}
 	p.mu.Unlock()
-	p.heartbeat(Heartbeat{OperatorID: op.ID, At: now.Unix(), OK: true, LatencyMs: latency, LatestRound: latest})
-}
-
-func (p *Poller) heartbeat(h Heartbeat) {
-	if err := p.cfg.Store.AddHeartbeat(h); err != nil {
-		p.cfg.Log.Warn("heartbeat not stored", "operator", h.OperatorID, "err", err)
-	}
-}
-
-// fetchFeed pulls an operator's latest certificate for a feed and ingests it. It returns
-// whether a certificate was fetched and verified; an error means the operator served
-// something that failed verification.
-func (p *Poller) fetchFeed(ctx context.Context, op quorum.Operator, feed string) (bool, error) {
-	var a vdiclient.Attestation
-	if err := p.get(ctx, op.URL, feedPath(feed, "latest"), &a); err != nil {
-		if errors.Is(err, errNoCert) {
-			return false, nil
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, 8)
+	var okN, badN int
+	var latestIssued, latestExpiry int64
+	var badReason string
+	for _, feed := range feeds.Feeds {
+		if !feed.Enabled || feed.ID == "" {
+			continue
 		}
-		return false, nil // transport problems are reachability, not verification
+		feed := feed.ID
+		wg.Add(1)
+		sem <- struct{}{}
+		go func() {
+			defer wg.Done()
+			defer func() { <-sem }()
+			var doc v2AttestationDoc
+			if err := p.get(ctx, op.URL, v2FeedPath(feed, "latest"), &doc); err != nil {
+				if !errors.Is(err, errNoCert) {
+					mu.Lock()
+					badN++
+					badReason = feed + ": " + err.Error()
+					mu.Unlock()
+				}
+				return
+			}
+			if err := p.IngestV2(&doc, feed, op.ID); err != nil {
+				mu.Lock()
+				badN++
+				badReason = feed + ": " + err.Error()
+				mu.Unlock()
+				return
+			}
+			p.maybeBackfillV2(ctx, op, feed, doc.Round)
+			mu.Lock()
+			if okN == 0 || int64(doc.IssuedAt) > latestIssued {
+				latestIssued, latestExpiry = int64(doc.IssuedAt), int64(doc.ValidUntil)
+			}
+			okN++
+			mu.Unlock()
+		}()
 	}
-	if err := p.Ingest(&a, feed, op.ID); err != nil {
-		p.cfg.Log.Warn("certificate rejected", "operator", op.ID, "feed", feed, "err", err)
-		return false, err
-	}
-	// first time we see this feed: walk back a few slots so history is not empty
-	if n, err := p.cfg.Store.CountFeed(p.cfg.Set.ID, feed); err == nil && n <= 1 {
-		p.backfill(ctx, op, feed, a.RoundID)
-	}
-	return true, nil
+	wg.Wait()
+	p.mu.Lock()
+	state.v2LatestIssued, state.v2LatestExpiry, state.v2ObservedTick = latestIssued, latestExpiry, observedTick
+	state.v2FetchOK, state.v2FetchBad, state.v2LastError = okN, badN, badReason
+	p.mu.Unlock()
 }
 
-func (p *Poller) backfill(ctx context.Context, op quorum.Operator, feed string, from uint64) {
-	for i := uint64(1); i <= uint64(p.cfg.Backfill) && i < from; i++ {
-		var a vdiclient.Attestation
-		if err := p.get(ctx, op.URL, feedPath(feed, fmt.Sprint(from-i)), &a); err != nil {
-			continue // skipped slots are normal
+func (p *Poller) maybeBackfillV2(ctx context.Context, op quorum.Operator, feed string, latestRound uint64) {
+	p.mu.Lock()
+	if p.v2BackfillDone[feed] || p.v2BackfillRun[feed] {
+		p.mu.Unlock()
+		return
+	}
+	if !p.v2BackfillInit[feed] {
+		p.v2BackfillInit[feed] = true
+		if latestRound > 0 {
+			p.v2BackfillCursor[feed] = latestRound - 1
 		}
-		if err := p.Ingest(&a, feed, op.ID); err != nil {
-			p.cfg.Log.Debug("backfill certificate rejected", "feed", feed, "round", from-i, "err", err)
+		p.v2BackfillRemaining[feed] = p.cfg.Backfill
+	}
+	cursor, remaining := p.v2BackfillCursor[feed], p.v2BackfillRemaining[feed]
+	if cursor == 0 || remaining <= 0 {
+		p.v2BackfillDone[feed] = true
+		p.mu.Unlock()
+		return
+	}
+	p.v2BackfillRun[feed] = true
+	p.mu.Unlock()
+	nextCursor, nextRemaining := p.backfillV2(ctx, op, feed, cursor, remaining)
+	p.mu.Lock()
+	p.v2BackfillRun[feed] = false
+	p.v2BackfillCursor[feed], p.v2BackfillRemaining[feed] = nextCursor, nextRemaining
+	if nextCursor == 0 || nextRemaining <= 0 {
+		p.v2BackfillDone[feed] = true
+	}
+	p.mu.Unlock()
+}
+
+func (p *Poller) backfillV2(ctx context.Context, op quorum.Operator, feed string, cursor uint64, remaining int) (uint64, int) {
+	for cursor > 0 && remaining > 0 {
+		if ctx.Err() != nil {
+			return cursor, remaining
 		}
+		var doc v2AttestationDoc
+		err := p.get(ctx, op.URL, v2FeedPath(feed, fmt.Sprint(cursor)), &doc)
+		if ctx.Err() != nil {
+			return cursor, remaining
+		}
+		if err == nil {
+			if err := p.IngestV2(&doc, feed, op.ID); err != nil {
+				p.cfg.Log.Debug("V2 backfill certificate rejected", "feed", feed, "round", cursor, "err", err)
+			}
+		}
+		cursor--
+		remaining--
+	}
+	return cursor, remaining
+}
+
+func (p *Poller) setV2OperatorError(id uint8, reason string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if state := p.ops[id]; state != nil {
+		state.v2Reachable = false
+		state.v2APIProblem = reason
+		state.v2LastError = reason
+		state.v2FetchOK = 0
+		state.v2FetchBad = 0
 	}
 }
 
-// Ingest validates a certificate and stores it. Nothing unverified ever reaches the
-// database: payload shape, domain, field consistency, the operator set and every signature
-// are checked, and the timestamps must be sane.
-func (p *Poller) Ingest(a *vdiclient.Attestation, expectedFeed string, source uint8) error {
-	if a.Feed != expectedFeed {
-		return fmt.Errorf("answered for feed %q, asked for %q", a.Feed, expectedFeed)
+// IngestV2 verifies the certificate, canonical schema/value/manifest bytes, all
+// header commitments and the JSON projection before persisting any Explorer row.
+func (p *Poller) IngestV2(doc *v2AttestationDoc, expectedFeed string, source uint8) error {
+	if p.cfg.V2Set == nil {
+		return errors.New("explorer: V2 ingestion is disabled")
 	}
-	d := DecodePayload(a.PayloadHex)
-	if !d.OK {
-		return fmt.Errorf("invalid payload: %s", strings.Join(d.Errors, " "))
+	if doc == nil {
+		return errors.New("V2 response is empty")
 	}
-	if err := a.Verify(p.cfg.Set); err != nil {
-		return fmt.Errorf("verification failed: %w", err)
+	if doc.FeedID != expectedFeed {
+		return fmt.Errorf("V2 response feed mismatch: got %q, want %q", doc.FeedID, expectedFeed)
 	}
-	if a.IssuedAt < a.ObservedAt || a.ValidUntil <= a.IssuedAt {
-		return errors.New("timestamps out of order")
+	if p.ops[source] == nil {
+		return fmt.Errorf("V2 response came from unknown operator %d", source)
 	}
-	if int64(a.IssuedAt) > p.now().Unix()+300 {
-		return errors.New("issued_at is in the future")
+	feedID, err := attestv2.FeedID(expectedFeed)
+	if err != nil {
+		return err
 	}
-	if _, ok := new(big.Int).SetString(a.Value, 10); !ok {
-		return errors.New("value is not an integer")
+	decode := func(name, value string) ([]byte, error) {
+		b, err := base64.StdEncoding.DecodeString(value)
+		if err != nil {
+			return nil, fmt.Errorf("invalid %s base64: %w", name, err)
+		}
+		return b, nil
 	}
-	row := &Att{
-		SetID: a.OperatorSetID, Feed: a.Feed, RoundID: a.RoundID, Value: a.Value, Decimals: a.Decimals,
-		ObservedAt: int64(a.ObservedAt), IssuedAt: int64(a.IssuedAt), ValidUntil: int64(a.ValidUntil),
-		SourceCount: a.SourceCount, SpreadBps: a.SpreadBps, PayloadHex: a.PayloadHex, Digest: a.DigestHex,
-		Threshold: p.cfg.Set.Threshold, SourceOperator: source,
+	valueCBOR, err := decode("value_cbor", doc.ValueCBOR)
+	if err != nil {
+		return err
 	}
-	for _, s := range a.Signatures {
-		row.Signatures = append(row.Signatures, SigRow{SignerID: s.SignerID, S: s.S, E: s.E})
+	schemaCBOR, err := decode("schema_cbor", doc.SchemaCBOR)
+	if err != nil {
+		return err
 	}
-	_, err := p.cfg.Store.Save(row)
+	manifestCBOR, err := decode("manifest_cbor", doc.ManifestCBOR)
+	if err != nil {
+		return err
+	}
+	headerRaw, err := decode("header", doc.Header)
+	if err != nil {
+		return err
+	}
+	certificateRaw, err := decode("certificate", doc.Certificate)
+	if err != nil {
+		return err
+	}
+	cert, err := attestv2.DecodeCertificate(*p.cfg.V2Set, certificateRaw)
+	if err != nil {
+		return fmt.Errorf("V2 certificate verification failed: %w", err)
+	}
+	encodedHeader, err := cert.Header.Encode()
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(encodedHeader, headerRaw) {
+		return errors.New("V2 response header differs from certificate header")
+	}
+	h := cert.Header
+	if h.FeedID != feedID || h.OperatorSetID != p.cfg.V2Set.ID || h.NetworkID != p.cfg.V2Set.NetworkID {
+		return errors.New("V2 header feed, network or operator set mismatch")
+	}
+	if h.RoundID != doc.Round || h.IssuedAt != doc.IssuedAt || h.ValidUntil != doc.ValidUntil || h.ValidUntil <= h.IssuedAt || h.ObservedAt > h.IssuedAt {
+		return errors.New("V2 response metadata differs from signed header")
+	}
+	if h.IssuedAt > uint64(^uint64(0)>>1) || h.ValidUntil > uint64(^uint64(0)>>1) {
+		return errors.New("V2 timestamp exceeds Explorer storage range")
+	}
+	p.mu.RLock()
+	v2Tick := p.v2Tick
+	p.mu.RUnlock()
+	if v2Tick < time.Second || h.RoundID != h.IssuedAt/uint64(v2Tick/time.Second) {
+		return errors.New("V2 round ID does not match issuance slot")
+	}
+	if int64(h.IssuedAt) > p.now().Unix()+300 {
+		return errors.New("V2 issued_at is in the future")
+	}
+	if doc.Signers != len(cert.Signatures) {
+		return errors.New("V2 signer count differs from certificate")
+	}
+	if _, err := attestv2.DecodeCanonicalCBOR(schemaCBOR); err != nil {
+		return fmt.Errorf("invalid canonical V2 schema: %w", err)
+	}
+	decodedValue, err := attestv2.DecodeCanonicalCBOR(valueCBOR)
+	if err != nil {
+		return fmt.Errorf("invalid canonical V2 value: %w", err)
+	}
+	decodedManifest, err := attestv2.DecodeCanonicalCBOR(manifestCBOR)
+	if err != nil {
+		return fmt.Errorf("invalid canonical V2 manifest: %w", err)
+	}
+	if manifest, ok := decodedManifest.(map[string]any); ok {
+		if rawCount, exists := manifest["source_count"]; exists {
+			count, ok := rawCount.(uint64)
+			if !ok || count != uint64(h.SourceCount) {
+				return errors.New("V2 manifest source_count differs from signed header")
+			}
+		}
+		if rawSources, exists := manifest["sources"]; exists {
+			sources, ok := rawSources.([]any)
+			if !ok || len(sources) != int(h.SourceCount) {
+				return errors.New("V2 manifest source list differs from signed header")
+			}
+		}
+		if rawAggregation, exists := manifest["aggregation_id"]; exists {
+			aggregationID, ok := rawAggregation.(uint64)
+			if !ok || aggregationID != uint64(h.AggregationID) {
+				return errors.New("V2 manifest aggregation ID differs from signed header")
+			}
+		}
+	}
+	valueJSON, err := json.Marshal(decodedValue)
+	if err != nil {
+		return err
+	}
+	var supplied any
+	valueDecoder := json.NewDecoder(bytes.NewReader(doc.Value))
+	valueDecoder.UseNumber()
+	if err := valueDecoder.Decode(&supplied); err != nil {
+		return fmt.Errorf("invalid V2 JSON value: %w", err)
+	}
+	suppliedJSON, err := json.Marshal(supplied)
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(valueJSON, suppliedJSON) {
+		return errors.New("V2 JSON value does not match signed canonical CBOR value")
+	}
+	schemaHash, err := attestv2.SchemaHash(schemaCBOR)
+	if err != nil {
+		return err
+	}
+	if schemaHash != h.SchemaHash {
+		return errors.New("V2 schema hash mismatch")
+	}
+	valueHash, err := attestv2.ValueHash(schemaHash, valueCBOR)
+	if err != nil {
+		return err
+	}
+	if valueHash != h.ValueHash {
+		return errors.New("V2 value hash mismatch")
+	}
+	sourceCommitment, err := attestv2.SourceCommitment(manifestCBOR)
+	if err != nil {
+		return err
+	}
+	if sourceCommitment != h.SourceCommitment {
+		return errors.New("V2 source commitment mismatch")
+	}
+	sourceVerified := false
+	if object, ok := decodedValue.(map[string]any); ok {
+		if rawVerified, exists := object["verified"]; exists {
+			verified, ok := rawVerified.(bool)
+			if !ok {
+				return errors.New("V2 verified field is not boolean")
+			}
+			sourceVerified = verified
+		}
+	}
+	if sourceVerified != doc.SourceVerified {
+		return errors.New("V2 source_verified flag differs from signed value")
+	}
+	digest, err := attestv2.HeaderDigest(h)
+	if err != nil {
+		return err
+	}
+	row := &V2Att{SetID: h.OperatorSetID, Feed: expectedFeed, RoundID: h.RoundID, IssuedAt: int64(h.IssuedAt), ValidUntil: int64(h.ValidUntil), ValueJSON: string(valueJSON), ValueCBOR: valueCBOR, SchemaCBOR: schemaCBOR, ManifestCBOR: manifestCBOR, Header: headerRaw, Certificate: certificateRaw, Signers: len(cert.Signatures), SourceVerified: sourceVerified, Digest: fmt.Sprintf("0x%064x", digest), SourceOperator: source}
+	_, err = p.cfg.Store.SaveV2(row)
 	if errors.Is(err, ErrConflict) {
-		p.cfg.Log.Error("CONFLICTING CERTIFICATE: two valid certificates for one round", "feed", a.Feed, "round", a.RoundID, "operator", source)
-		return nil // the certificate was valid; the conflict is recorded and surfaced globally
+		p.cfg.Log.Error("CONFLICTING V2 CERTIFICATE", "feed", expectedFeed, "round", h.RoundID, "operator", source)
+		return ErrConflict
 	}
 	return err
 }
+
+func (p *Poller) V2Feeds() []V2FeedDefinition {
+	set := make(map[string]V2FeedDefinition)
+	p.mu.RLock()
+	for id, feed := range p.knownV2Feed {
+		set[id] = feed
+	}
+	p.mu.RUnlock()
+	if p.cfg.V2Set != nil {
+		if stored, err := p.cfg.Store.V2Feeds(p.cfg.V2Set.ID); err == nil {
+			for _, id := range stored {
+				if _, ok := set[id]; !ok {
+					set[id] = V2FeedDefinition{ID: id, Enabled: true}
+				}
+			}
+		}
+	}
+	out := make([]V2FeedDefinition, 0, len(set))
+	for _, feed := range set {
+		out = append(out, feed)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out
+}
+
+func (p *Poller) V2Attestations(limit int) ([]V2Att, error) {
+	if p.cfg.V2Set == nil {
+		return nil, errors.New("explorer: V2 ingestion is disabled")
+	}
+	return p.cfg.Store.V2Recent(p.cfg.V2Set.ID, 0, limit)
+}
+
+func (p *Poller) V2Feed(id string) (V2FeedDefinition, error) {
+	for _, feed := range p.V2Feeds() {
+		if feed.ID == id {
+			return feed, nil
+		}
+	}
+	return V2FeedDefinition{}, ErrNotFound
+}
+
+func (p *Poller) V2RawAttestation(feed, target string) (*V2Att, error) {
+	if p.cfg.V2Set == nil {
+		return nil, errors.New("explorer: V2 ingestion is disabled")
+	}
+	if target == "latest" {
+		return p.cfg.Store.V2Latest(p.cfg.V2Set.ID, feed)
+	}
+	round, err := strconv.ParseUint(target, 10, 64)
+	if err != nil {
+		return nil, ErrInvalidRound
+	}
+	return p.cfg.Store.V2ByRound(p.cfg.V2Set.ID, feed, round)
+}
+
+func (p *Poller) V2Attestation(feed, target string) (*V2AttestationView, error) {
+	row, err := p.V2RawAttestation(feed, target)
+	if err != nil {
+		return nil, err
+	}
+	return ptrV2View(row.View(p.cfg.V2Set.ID, int(p.cfg.V2Set.Threshold))), nil
+}
+
+func ptrV2View(v V2AttestationView) *V2AttestationView { return &v }
