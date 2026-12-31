@@ -116,7 +116,7 @@ export async function fetchLatestAttestation(feedId) {
   }
 }
 
-export function feedFreshness(feed, result, now = Date.now()) {
+export function feedFreshness(feed, result, now = Date.now(), tickSeconds) {
   if (feed.status === 'disabled') return 'Disabled';
   if (result.status === 'rejected') return 'Unavailable';
   const att = result.value;
@@ -127,6 +127,12 @@ export function feedFreshness(feed, result, now = Date.now()) {
   if (now < issued) return 'Not yet valid';
   if (now >= expiry) return 'Expired';
   const observed = Date.parse(att.observedAt);
+  // Altare: quote age at signing is not the publication interval.
+  // Allow five minutes for the next round, never beyond Consumer maxAge.
+  if (tickSeconds === 900 && feed.category === 'numeric') {
+    if (!Number.isFinite(observed) || observed > issued) return 'Unknown';
+    return now - issued > 20 * 60_000 || now - observed > 30 * 60_000 ? 'Stale' : 'Valid';
+  }
   if (feed.max_age_seconds > 0 && Number.isFinite(observed) &&
       now - observed > feed.max_age_seconds * 1000) return 'Stale';
   return 'Valid';
@@ -146,7 +152,7 @@ export async function loadSnapshot({ refresh = false } = {}) {
     return {
       ...f,
       attestation: att,
-      freshness: feedFreshness(f, result),
+      freshness: feedFreshness(f, result, Date.now(), overview.tickSeconds),
       operatorSetId: att?.operatorSetId,
       latestValue: att?.value ?? null,
       rawValue: att?.rawValue ?? null,
