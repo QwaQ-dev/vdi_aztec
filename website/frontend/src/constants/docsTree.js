@@ -1,3 +1,6 @@
+import capsuleGuide from '../../../../docs/project/capsules.md?raw';
+import multiFeedGuide from '../../../../docs/project/multi-feed.md?raw';
+import registryGuide from '../../../../docs/project/registry.md?raw';
 import monitoringGuide from '../../../../docs/project/monitoring.md?raw';
 import operatorsGuide from '../../../../docs/project/operators.md?raw';
 import freshnessGuide from '../../../../docs/project/freshness.md?raw';
@@ -79,6 +82,8 @@ export const DOCS_TREE = [
       '## ' + SDK_NAME + ' v' + SDK_VERSION + '\n\n' + sdk.replace(/^# .*\n+/, ''), 'v' + SDK_VERSION),
   ] },
   { section: 'Aztec integration', pages: [
+    guide('aztec/capsules', 'Aztec Capsules', 'capsules', capsuleGuide),
+    guide('aztec/multi-feed', 'One consumer, 25 feeds', 'multi-feed', multiFeedGuide),
     guide('aztec/private-execution', 'Private execution', 'privacy', privacyGuide),
     page('contracts/build', 'Build and codegen', 'contracts/README.md', contracts),
     page('contracts/consumer', 'Aztec consumer', 'contracts/vdi_consumer/README.md', consumer),
@@ -100,6 +105,7 @@ export const DOCS_TREE = [
     page('api/explorer', 'Explorer backend', 'oracle/cmd/backend/README.md', backend),
   ] },
   { section: 'Operations', pages: [
+    guide('ops/registry', 'Updating the feed registry', 'registry', registryGuide),
     page('ops/runtime', 'Run an operator', 'oracle/typed-v2-runtime.md', runtime),
     page('ops/proposals', 'Feed proposals', 'docs/feed-proposals.md', proposals),
     page('ops/testing', 'Tests and local E2E', 'docs/testing.md', testing),

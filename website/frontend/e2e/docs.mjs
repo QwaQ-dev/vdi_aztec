@@ -19,7 +19,7 @@ try {
     for (const button of buttons) if (!button.nextElementSibling) button.click();
   });
   const guides = await page.$$eval('aside a', links => links.map(a => [a.href, a.textContent]));
-  assert.ok(guides.length >= 38);
+  assert.ok(guides.length >= 41);
   for (const width of [1440, 390]) {
     await page.setViewport({ width, height: 900 });
     for (const [url, title] of guides) {
