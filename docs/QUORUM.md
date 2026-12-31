@@ -17,7 +17,7 @@ in the set ordered by ascending operator ID, not the IDs themselves.
    return 404 for that round even when they signed it.
 4. [Explorer](../oracle/cmd/backend/README.md) polls the set. The consumer
    separately checks trusted membership, signatures and commitments and
-   advances its own cursor only for a strictly newer round. Anyone can
+   advances only the selected feed’s cursor, and only for a strictly newer round. Anyone can
    reuse the same signed header while current and fresh. Reading a round
    again does not authorize an operator to sign a different header.
 

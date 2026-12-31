@@ -4,7 +4,7 @@
 
 ## Before execution
 
-The wallet retrieves a certificate and the original artifacts. The SDK prepares arguments for the private consume call. In VDI 0.3.0 the integration passes these arguments directly; there is no separate Capsule setup step. An HTTP service can observe requests, including the feed requested.
+The wallet retrieves a certificate and the original artifacts. The SDK builds a caller-scoped PXE capsule for the private read. Attach the capsule to the interaction with .with({ capsules: [capsule] }); only the expected feed ID is a private argument. An HTTP service can observe requests, including the feed requested.
 
 ## Inside the private call
 
@@ -12,11 +12,11 @@ The consumer verifies membership, signatures, commitments and policy, then decod
 
 ## At the public boundary
 
-The consumer enqueues a self-only public check. It enforces block time and the shared round cursor. A failed check reverts the transaction even if private simulation succeeded.
+The consumer enqueues a self-only public check. It enforces block time and the selected feed’s shared round cursor. A failed check reverts the transaction even if private simulation succeeded.
 
 | Visible or linkable | Not written publicly by the consumer |
 | --- | --- |
-| Round, signed digest and observation, issue and expiry times | Decoded value as a separate public storage entry |
+| Feed slot, round, signed digest and observation, issue and expiry times | Decoded value as a separate public storage entry |
 | Matching Explorer record when the digest is known | The calling application's private balance or business inputs |
 
 An application can still reveal information through its own events, public writes or branching behavior. Review those separately. See the [consumer ABI](../../contracts/vdi_consumer/README.md) and [integration walkthrough](../integration.md).

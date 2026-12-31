@@ -10,13 +10,22 @@ SDK type checking and tests, and standalone Noir verifier tests.
 | SDK | Node >=24.15, npm | `(cd client/typescript && npm ci && npm run typecheck && npm test && npm run build)` |
 | Explorer UI and docs | Node ≥24.15, npm, Firefox | `(cd website/frontend && npm ci && npm test && npm run build && node e2e/docs.mjs)` |
 | Verifier | Nargo 1.0.0 | `(cd contracts/vdi_verifier && nargo test)` |
-| Consumer | Aztec 6.2.0 | `(cd contracts/vdi_consumer && aztec-nargo test && aztec compile)` |
+| Consumer | Aztec 6.2.0 | `(cd contracts/vdi_consumer && aztec compile && aztec test)` |
 | Cross-check | Go and both Noir toolchains | `bash scripts/test-v2-crosscheck.sh` |
 
 The cross-check runs two Go packages and both Noir suites; run the SDK tests
 separately. The [shared vectors](../spec/v2-vectors.json) are the reference
 for wire bytes. The SDK checks commitments and transport, not Schnorr
 verification.
+
+## Multi-feed regression tests
+
+From the consumer workspace run `aztec test` (the Aztec test environment is required).
+Signed local fixtures exercise BTC/USD round 42 and ETH/USD round 41 on the same
+address. A separate negative test requests ETH with a valid BTC certificate.
+The fixtures use public test keys and intentionally broad test timestamps, not a deployment policy.
+Run `(cd oracle && go test ./cmd/gen-consumer-feeds)` to check the generated
+Noir and SDK registries against the operator schemas.
 
 ## Local end-to-end test
 
@@ -43,7 +52,7 @@ The [chain test](../client/typescript/tests/e2e/live.mjs) checks all five feed
 registries and compares Explorer's latest attestation per enabled feed with
 the same round on the operators. The elected leader may be the only node
 serving the full certificate. The test derives the set commitment from the
-local registry, not the HTTP response. It deploys one contract per profile,
+local registry, not the HTTP response. It deploys one contract for all profiles, checks independent cursors and same-schema substitution,
 checks private results against SDK previews, submits local transactions and
 checks the stored round. Two accounts submit the same certificate for each
 profile. The BTC/USD test also repeats the first account's transaction and
@@ -60,7 +69,7 @@ trusted local directory containing the pinned registry and network descriptor.
 For Go and Noir unit tests independent of live providers, run
 `bash scripts/test-v2-crosscheck.sh`.
 
-### Local verification record (2026-12-31, Aztec 6.2.0)
+### Historical single-feed verification record (2026-12-31, Aztec 6.2.0)
 
 Altare round 1998580: SDK cross-checked 25 feeds. The proving run generated
 and independently verified 13 ClientIVC proofs before local submission.
@@ -70,3 +79,14 @@ value/signature cases were rejected. This does not establish public testnet
 acceptance. A clean build still produced 24 Brillig diagnostics across four
 distinct aztec-nr locations (storage, get_contract_instance, nullifier utils
 and private_context). Successful proof checks do not resolve those diagnostics.
+
+### Capsule-only VDI 0.3.0
+
+The live suite requires an Aztec local network on port 18090. Set
+`VDI_EXPLORER_API` to override the default http://127.0.0.1:8080/api.
+`VDI_FIRST_ROUND=1` skips the historical BTC lookup only when the previous
+round does not exist. The default suite checks direct reads and reuse.
+`VDI_PAIR_ONLY=1` focuses on simulating each feed and submitting the
+two-capsule dApp call instead of submitting individual reads. Use
+`VDI_PROVE=1` for independent ClientIVC verification. Start with a fresh
+local L1: a previously accelerated clock can make valid certificates expire.

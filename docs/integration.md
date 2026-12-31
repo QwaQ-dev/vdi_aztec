@@ -19,7 +19,7 @@ Save this as `price.mjs` at the repository root. Run `node price.mjs`. The scrip
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import {
-  VdiClient, encodeCanonicalCBOR, vdiV2SchemaHash, consumerConstructorArgs,
+  VdiClient, forFeed, consumerConstructorArgs,
 } from './client/typescript/dist/index.js';
 
 const registry = JSON.parse(readFileSync('quorum/operator_set.json', 'utf8'));
@@ -29,20 +29,16 @@ const summary = execFileSync('go', [
 const commitment = summary.match(/operator_set_commitment:\s*(0x[\da-f]+)/i);
 if (!commitment) throw Error('Missing operator commitment');
 
-export const config = {
+export const policy = {
   network: '{"ecosystem":"aztec","network":"testnet","deployment":"vdi-test"}',
-  feed: 'BTC/USD',
-  profile: { kind: 'uint', scale: 8 },
-  schemaHash: await vdiV2SchemaHash(encodeCanonicalCBOR({
-    type: 'uint', unit: 'USD', scale: 8,
-  })),
   publicKeys: registry.operators.sort((a, b) => a.id - b.id)
     .map(op => op.pk_x + op.pk_y.slice(2)),
   operatorSetId: registry.id,
   operatorSetCommitment: BigInt(commitment[1]),
-  aggregationId: 1, maxTtl: 2400n, maxAge: 600n,
+  maxTtl: 2400n, maxAge: 600n,
 };
-export const deployArgs = await consumerConstructorArgs(config);
+export const config = forFeed(policy, 'BTC/USD');
+export const deployArgs = await consumerConstructorArgs(policy);
 export const client = new VdiClient('http://127.0.0.1:8080/api');
 const { header, preview } = await client.prepare(config);
 if (preview.kind !== 'uint') throw Error('Expected price');
@@ -55,27 +51,47 @@ Expect a round and a price with eight decimal places. The SDK checks policy, str
 
 ## 3. Connect your Aztec application
 
-[Compile and generate bindings](../contracts/README.md). The following is application code, not another standalone script. Supply your generated VdiConsumerContract, connected wallet and account address (`from`), and the policy and client above. Import the SDK from your installed package. Deploy only once per policy; if the consumer already exists, use its trusted instance instead.
+[Compile and generate bindings](../contracts/README.md). The following is application code, not another standalone script. Supply your generated VdiConsumerContract, connected wallet and account address (`from`), and the policy, config, client and deployArgs from step 2. Supply existingAddress as an AztecAddress or null. Import the SDK from your installed package. Deploy once for the entire registry; if the consumer already exists, use its trusted instance instead.
 
 ```js
-import { decodeConsumerResult } from '@vdi-protocol/aztec-sdk';
+import { Fr } from '@aztec-labs/aztec.js/fields';
+import { Capsule } from '@aztec-labs/aztec.js/tx';
+import { buildVdiCapsule } from '@vdi-protocol/aztec-sdk';
+import { decodeConsumerResult, forFeed } from '@vdi-protocol/aztec-sdk';
 
-const { contract: consumer } = await VdiConsumerContract
-  .deploy(wallet, ...deployArgs).send({ from });
-const { args, header } = await client.prepare(config);
-const call = consumer.methods.consume(...args);
+// Use a trusted AztecAddress for an existing deployment.
+// Set existingAddress to null only if you intend to deploy and pay fees.
+const consumer = existingAddress
+  ? VdiConsumerContract.at(existingAddress, wallet)
+  : (await VdiConsumerContract.deploy(wallet, ...deployArgs).send({ from })).contract;
+const prepared = await client.prepare(config);
+const { header } = prepared;
+const call = consumer.methods.consume_from_capsule(prepared.expectedFeed)
+    .with({ capsules: [buildVdiCapsule(consumer.address, from, prepared, { Fr, Capsule })] });
 const { result } = await call.simulate({ from });
 const price = decodeConsumerResult(config.profile, result);
 console.log('Simulation', header.roundId, price);
 
-// Submit only when ready to pay fees and update the shared cursor.
+// Submit only when ready to pay fees and update the BTC/USD cursor.
 const { receipt } = await call.send({ from });
 console.log('Transaction', receipt.txHash);
 ```
 
 Simulation alone does not change state. For a price-gated action, enforce the comparison on the private result **inside your contract**, not in JavaScript. For example, a 60,000 USD threshold at scale 8 is 6,000,000,000,000. Prevent duplicate claims in application state; the [shared consumer](../contracts/vdi_consumer/README.md) permits repeat reads.
 
-## 4. Test a specific round
+## 4. Switch feeds without redeploying
+
+```js
+const eth = forFeed(policy, 'ETH/USD');
+const quote = await client.prepare(eth);
+const sim = await consumer.methods.consume_from_capsule(quote.expectedFeed)
+    .with({ capsules: [buildVdiCapsule(consumer.address, from, quote, { Fr, Capsule })] }).simulate({ from });
+console.log(decodeConsumerResult(eth.profile, sim.result));
+```
+
+BTC and ETH have the same numeric schema. The contract still verifies the expected feed ID separately. A calling contract should select that ID itself. The public replay cursor is per feed. See [session and beacon examples](project/multi-feed.md) for other result types.
+
+## 5. Test a specific round
 
 ```js
 const same = await client.prepare(config, {

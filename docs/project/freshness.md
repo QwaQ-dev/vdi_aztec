@@ -15,9 +15,9 @@ Consider a measurement observed at 12:00:00 UTC, issued at 12:01:00 and expiring
 
 TTL limits the entire interval from issuance to expiry, not the time remaining when fetched. A 40-minute certificate fails a 20-minute TTL policy immediately. Allow time for proving and inclusion. The SDK's local clock does not control the block timestamp.
 
-## A shared cursor
+## One cursor per feed, shared by all callers
 
-Suppose the consumer has accepted round 42 with digest A. Assuming all other checks pass:
+Suppose the consumer has accepted BTC/USD round 42 with digest A. This does not affect ETH/USD. For BTC/USD, assuming all other checks pass:
 
 - **42, A:** Alice and Bob can both read it, repeatedly.
 - **42, B:** rejected because the header conflicts.

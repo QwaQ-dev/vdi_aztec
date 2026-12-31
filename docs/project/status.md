@@ -6,13 +6,13 @@ VDI 0.3.0 uses Attestation V2 for Aztec applications. The version of a software 
 
 - V2 typed prices, exchange sessions and drand beacons.
 - Five-operator configuration with three signatures per consumer certificate, durable signing decisions and rotating proposers.
-- Explorer history, TypeScript preparation, standalone Noir verification and a shared Aztec consumer.
+- Explorer history, TypeScript preparation, standalone Noir verification and a [single Aztec consumer for 25 feeds](multi-feed.md).
 
 The [test record](../testing.md) distinguishes local execution from proof generation. Neither demonstrates acceptance by a public network.
 
 ## Deployment boundaries
 
-Local Compose runs five processes with a one-minute slot. The [Altare profile](../../oracle/ALTARE.ru.md) uses a 15-minute slot on one host. Five keys on the same machine do not provide five independent failure domains. Check the actual deployment before choosing freshness limits or trusting keys.
+Local Compose runs five processes with a one-minute slot. The [Altare profile](../../oracle/ALTARE-set200.md) uses a 15-minute slot on one host. Five keys on the same machine do not provide five independent failure domains. Check the actual deployment before choosing freshness limits or trusting keys.
 
 ## Proposed or not established
 

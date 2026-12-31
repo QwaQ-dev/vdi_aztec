@@ -1,5 +1,7 @@
 # Start here
 
+[Read via PXE Capsules](project/capsules.md) · [One address for all feeds](project/multi-feed.md)
+
 New to the project? Read [What is VDI?](project/overview.md), [why it exists](project/why.md) and [how it works](project/architecture.md).
 
 VDI gives an Aztec application a signed answer to a question such as “How many USD is one BTC worth?” Three of five operators must sign the same V2 header. Explorer shows the result. Your contract checks the signatures and reads the value from the bytes they committed to.
@@ -11,6 +13,10 @@ VDI gives an Aztec application a signed answer to a question such as “How many
 | Fetch BTC/USD and simulate a private call | [Node.js to Aztec](integration.md) |
 | Run five operators on one machine | [Local setup](../README.md#run-a-local-quorum) |
 | Upgrade an existing application | [V2 migration and testnet checks](migration.md) |
+
+## One contract for 25 feeds
+
+Use one consumer address for prices, market sessions and both drand chains. Select a feed with `forFeed(policy, "BTC/USD")`. The contract checks the expected ID and signed schema together, then advances only that feed’s cursor. [Read different types on one instance](project/multi-feed.md).
 
 ## Read one certificate
 

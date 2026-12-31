@@ -19,6 +19,15 @@ Never send a private key to Explorer. The vector secrets are deliberately
 public. The local Go signer is not constant-time. When using a Unix socket,
 review the signing service separately. See [external signing](../oracle/typed-v2-runtime.md).
 
+## Bind each application action to a feed
+
+A multi-feed address identifies the verifier, not an asset. Pin the consumer address
+and expected feed ID in the calling contract. Never derive both the requested ID
+and the supplied certificate from the same untrusted request. BTC/USD and ETH/USD
+share a schema. A valid price with the wrong ID must not authorize a payout.
+The public slot and digest can identify which feed was used. Keep a separate
+replay floor per feed when migrating; application claims need their own controls.
+
 ## Deployment review
 
 - Restrict peer signing to the private network. Use TLS and an explicit

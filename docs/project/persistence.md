@@ -14,6 +14,6 @@ Explorer indexes verified certificates for queries across proposers. Retention c
 
 ## Contract state
 
-The shared consumer keeps its accepted round and digest independently of Explorer. Restoring an earlier Explorer snapshot cannot lower that cursor. Deploying a new consumer creates a separate history, so plan the transition and preserve application-level claim records.
+The shared consumer keeps a separate accepted round and digest for each feed, independently of Explorer. Restoring an earlier Explorer snapshot cannot lower that cursor. Deploying a new consumer creates a separate history, so plan the transition and preserve application-level claim records.
 
 See [operator operations](../../oracle/typed-v2-runtime.md), [Explorer storage](../../oracle/cmd/backend/README.md) and [key management](../SECURITY.md).

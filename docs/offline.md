@@ -6,7 +6,7 @@ No provider credentials, wallet, Go toolchain or live server required. Use Node 
 (cd client/typescript && npm ci && npm run build)
 ```
 
-Save as `offline.mjs` in the repository root and run `node offline.mjs`. This reads a frozen AZTEC/USD test vector and turns the certificate into the eight arguments expected by the private consumer.
+Save as `offline.mjs` in the repository root and run `node offline.mjs`. This reads a frozen AZTEC/USD test vector and turns the certificate into eight capsule components plus the expected feed ID.
 
 ```js
 import { readFileSync } from 'node:fs';
@@ -38,6 +38,6 @@ const { header, preview, args } = await prepareConsumption(
 console.log(header.roundId, preview, args.length);
 ```
 
-Expect round **1n**, a uint preview of **123456789n** at scale **6** (123.456789 USD), and **8** arguments. Change the fixture clock to `1767000320n` and run again: the SDK should reject the expired certificate.
+Expect round **1n**, a uint preview of **123456789n** at scale **6** (123.456789 USD), and **9** SDK components (not contract arguments). Change the fixture clock to `1767000320n` and run again: the SDK should reject the expired certificate.
 
-The fixed clock and public test keys are only for replaying this fixture. The vector scale is not a default for live feeds. Never override the clock in a live client. This checks encoding and policy, not signatures. Continue with [a local BTC/USD read](integration.md) or [contract tests](testing.md).
+The fixed clock and public test keys are only for replaying this fixture. This historical fixture uses scale 6. The compiled AZTEC/USD policy requires scale 8, so do not submit the fixture to the contract. Never override the clock in a live client. This checks encoding and policy, not signatures. Continue with [a local BTC/USD read](integration.md) or [contract tests](testing.md).

@@ -33,13 +33,13 @@ Explorer polls across operators, checks certificates and indexes history. This i
 
 ## Using a round
 
-The private call verifies the certificate and decodes the committed bytes. The consumer schedules a public check of time and the shared cursor. If that check fails, the transaction reverts, including the application action that depended on it.
+One deployed address serves the [compiled registry](registry.md). The private call looks up the expected feed ID, checks its schema hash and aggregation ID against the signed header, verifies the certificate and decodes the committed bytes. The public check uses the slot selected by that lookup, not an index supplied by the caller. It checks block time and the last round for that feed. If that check fails, the transaction reverts, including the application action that depended on it.
 
 | State | Owner | Why it matters |
 | --- | --- | --- |
 | Signing decisions | Each operator | Prevent a second vote for a conflicting header |
 | Indexed history | Explorer | Find certificates across rotating proposers |
-| Accepted round and digest | Aztec consumer | Reject rollback and conflicting reuse |
+| Accepted round and digest per feed | Aztec consumer | Reject rollback and conflicting reuse |
 | Balances, claims and permissions | Application | Decide what a valid observation authorizes |
 
 For source files and package boundaries see the [implementation map](../feed-architecture.md).

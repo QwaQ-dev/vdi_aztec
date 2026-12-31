@@ -22,8 +22,10 @@ proposer; [quorum](QUORUM.md) is per header, not per HTTP response.
 
 ## Consumer configuration
 
-Pin the deployment network, feed, schema, aggregation and operator policy
-independently of the server. Preserve raw CBOR and certificate bytes; JSON
+Pin the deployment network, operator commitment and time bounds independently
+of the server. The [compiled registry](project/registry.md) pins schema, scale,
+decoder and aggregation for each expected ID. Use [one consumer](project/multi-feed.md)
+for the whole registry. Preserve raw CBOR and certificate bytes; JSON
 display values can lose precision. The contract updates the last accepted
-round only if the transaction succeeds. See
+round for that feed only if the transaction succeeds. See
 [security limitations](SECURITY.md).

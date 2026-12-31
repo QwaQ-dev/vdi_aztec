@@ -5,6 +5,7 @@ The consumer checks that three configured keys endorsed a particular statement. 
 | Scenario | What VDI checks | What remains |
 | --- | --- | --- |
 | A server edits the price | The value must match its signed commitment | A server can refuse to serve data |
+| A borrower submits ETH for a BTC loan | The certificate must match the requested feed ID and its registered schema | The lending contract must choose BTC/USD, not let the borrower choose the ID |
 | A caller uses another network's quote | The header must match the pinned network and feed | The deployer must choose the right policy |
 | A client presents an old certificate | Time limits and the accepted cursor apply | A newer unseen certificate may exist |
 | Several operators use one faulty source | Operators apply source and peer checks | Shared errors may pass agreement |

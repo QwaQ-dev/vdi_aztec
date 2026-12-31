@@ -18,4 +18,4 @@ The **header** is the fixed-size statement. Its **digest** identifies the signed
 
 ## Who decides?
 
-A **consumer** is the Aztec contract that enforces a deployment policy. Its **cursor** remembers the most recently accepted round and digest. Explorer's latest indexed round and the consumer's cursor can differ. [Follow the data flow](architecture.md) or [work through a replay example](freshness.md).
+A **consumer** is the Aztec contract that enforces a deployment policy. Its **cursor** remembers the most recently accepted round and digest separately for each feed. Explorer's latest indexed round and the consumer's cursor can differ. [Follow the data flow](architecture.md) or [work through a replay example](freshness.md).

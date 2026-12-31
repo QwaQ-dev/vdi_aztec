@@ -1,10 +1,15 @@
 # VDI (Verifiable Data Infrastructure)
 
+**Aztec testnet** · `0x10d378d5c55e3277904e799f19d146ead8b5de83e682f776b16f6ef33c53cd36` · SDK: `aztecTestnet.address` and `aztecTestnet.policy` (set 200).
+
+Read the [Aztec Capsules guide](docs/project/capsules.md) for direct calls and two feeds in one dApp transaction.
+
 VDI lets an Aztec contract use prices, market status and drand randomness
 in a private call. Each operator collects its own observations. The contract
 requires three of the five operators to sign the same V2 header. It checks
-the signatures and decodes the signed value. Anyone can reuse the current
-round while it is fresh. Older rounds cannot replace a newer one.
+the signatures and decodes the signed value. One VdiConsumer serves all 25 feeds.
+Anyone can reuse a fresh round. An update to BTC/USD does not change
+the last accepted round for ETH/USD.
 
 Read the [security notes](docs/SECURITY.md)
 before deploying a contract or configuring keys.
@@ -12,6 +17,16 @@ before deploying a contract or configuring keys.
 ## VDI 0.3.0 · Attestation V2
 
 [What is VDI?](docs/project/overview.md) · [Architecture](docs/project/architecture.md) · [Use cases](docs/project/applications.md) · [Start here](docs/start.md) · [Use Explorer](docs/explorer.md) · [Run the BTC/USD example](docs/integration.md) · [Migrate and check testnet](docs/migration.md) · [Build the website](website/README.md)
+
+## One deployment, multiple feeds
+
+- [Read prices, sessions and randomness at one address](docs/project/multi-feed.md).
+- [Inspect all 25 feed IDs and update the compiled registry](docs/project/registry.md).
+- [Build the Aztec workspace](contracts/README.md) and [check the ABI](contracts/vdi_consumer/README.md).
+
+The SDK selects the feed with `forFeed(policy, name)`. A schema describes how to
+decode an answer, not which asset it belongs to. The calling application must
+bind the expected feed ID to its own business rule.
 
 ## Run a local quorum
 
