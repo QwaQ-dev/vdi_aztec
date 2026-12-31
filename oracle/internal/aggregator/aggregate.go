@@ -1,6 +1,7 @@
 package aggregator
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"time"
@@ -33,17 +34,26 @@ func Aggregate(f config.Feed, quotes []Labeled, now time.Time) Result {
 	res := Result{FeedID: f.ID}
 
 	live := make([]Labeled, 0, len(quotes))
+	invalid, stale, future := 0, 0, 0
 	for _, q := range quotes {
 		if q.Price <= 0 || math.IsNaN(q.Price) || math.IsInf(q.Price, 0) {
+			invalid++
 			continue
 		}
-		if now.Sub(time.Unix(q.Timestamp, 0)) > f.MaxAge {
+		age := now.Sub(time.Unix(q.Timestamp, 0))
+		if age > f.MaxAge {
+			stale++
+			continue
+		}
+		if age < -30*time.Second {
+			future++
 			continue
 		}
 		live = append(live, q)
 	}
 	if len(live) == 0 {
 		res.Status = NoData
+		res.Note = fmt.Sprintf("received=%d valid=0 invalid=%d stale=%d future=%d max_age=%s", len(quotes), invalid, stale, future, f.MaxAge)
 		return res
 	}
 
@@ -60,11 +70,13 @@ func Aggregate(f config.Feed, quotes []Labeled, now time.Time) Result {
 
 	if len(live) == 2 && mathx.PctDiff(live[0].Price, live[1].Price) > f.MaxDeviationPct {
 		res.Status = Disagreement
+		res.Note = fmt.Sprintf("two valid sources differ beyond max_deviation_pct=%.4f", f.MaxDeviationPct)
 		return res
 	}
 
 	if len(live) < f.MinSources {
 		res.Status = InsufficientSources
+		res.Note = fmt.Sprintf("valid=%d required=%d invalid=%d stale=%d future=%d", len(live), f.MinSources, invalid, stale, future)
 		return res
 	}
 
