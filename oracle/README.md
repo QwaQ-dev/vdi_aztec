@@ -1,6 +1,6 @@
 # Go services
 
-VPS (Altare, 3/5, 15 minutes): [запуск и проверка](ALTARE.ru.md).
+VPS (Altare, 3/5, 15 minutes): [запуск и проверка](ALTARE-set200.md).
 
 Use Go 1.27.5 as declared in [go.mod](go.mod). Run these commands from
 this directory. Building and unit testing do not require a live quorum.
@@ -17,6 +17,7 @@ go run ./cmd/backend -help
 
 | Command | Purpose |
 | --- | --- |
+| [gen-consumer-feeds](cmd/gen-consumer-feeds/) | Generate matching Noir and SDK policies from [the registry](../docs/project/registry.md), without calling providers. |
 | [vdi-node](cmd/vdi-node/) | Current operator. Runs numeric, market and drand feeds together. |
 | [backend](cmd/backend/README.md) | Polls operators, verifies certificates and serves Explorer. |
 | [genkey](cmd/genkey/) | Local test keys only. Prints a secret to stdout; use the [setup script](../quorum-init.sh) rather than logging its output. |

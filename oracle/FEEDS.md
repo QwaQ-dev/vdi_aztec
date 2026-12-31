@@ -33,6 +33,8 @@ the signed metadata and randomness, not BLS itself.
    Apply matching definitions to all operators. Check the feed definition
    and a new certificate through [the API](../docs/api/v2.md).
 
+5. For Aztec support, [regenerate and test the Noir and SDK registries](../docs/project/registry.md) and deploy the updated consumer. The current instance cannot acquire a new ID by polling Explorer.
+
 ## Add a new schema
 
 Define semantics in [v2.go](internal/typedfeeds/v2.go), register the handler
