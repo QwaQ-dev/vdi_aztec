@@ -1,8 +1,21 @@
 FROM node:24-alpine AS web
-WORKDIR /web
+WORKDIR /workspace/website/frontend
 COPY website/frontend/package.json website/frontend/package-lock.json ./
 RUN npm ci
 COPY website/frontend/ ./
+COPY README.md /workspace/README.md
+COPY spec/attestation-v2.md /workspace/spec/attestation-v2.md
+COPY docs/api/v2.md /workspace/docs/api/v2.md
+COPY docs/project/ /workspace/docs/project/
+COPY docs/start.md docs/offline.md docs/integration.md docs/explorer.md docs/migration.md /workspace/docs/
+COPY oracle/README.md /workspace/oracle/README.md
+COPY docs/feed-architecture.md docs/QUORUM.md docs/SECURITY.md docs/testing.md docs/feed-proposals.md /workspace/docs/
+COPY oracle/FEEDS.md oracle/PROVIDERS.md oracle/typed-v2-runtime.md /workspace/oracle/
+COPY oracle/cmd/backend/README.md /workspace/oracle/cmd/backend/README.md
+COPY client/typescript/README.md client/typescript/package.json /workspace/client/typescript/
+COPY contracts/README.md /workspace/contracts/README.md
+COPY contracts/vdi_consumer/README.md /workspace/contracts/vdi_consumer/README.md
+COPY contracts/vdi_verifier/README.md /workspace/contracts/vdi_verifier/README.md
 ENV VITE_API_URL=/
 RUN npm run build
 
@@ -10,14 +23,16 @@ FROM golang:1.27.5-alpine AS go
 WORKDIR /src
 COPY oracle/go.mod oracle/go.sum ./
 RUN go mod download
-COPY oracle/ ./
+COPY oracle/cmd/backend/ ./cmd/backend/
+COPY oracle/internal/ ./internal/
+COPY oracle/pkg/ ./pkg/
 ENV CGO_ENABLED=0
 RUN go build -trimpath -o /out/ ./cmd/backend
 
 FROM alpine:3.23
 RUN apk add --no-cache ca-certificates && adduser -D -H -u 10001 vdi && mkdir /data && chown vdi:vdi /data
 COPY --from=go /out/ /usr/local/bin/
-COPY --from=web /web/dist /web
+COPY --from=web /workspace/website/frontend/dist /web
 USER vdi
 WORKDIR /data
 CMD ["backend", "-operator-set", "/etc/vdi/operator_set.json", "-listen", ":8080", "-db", "/data/explorer.db", "-static", "/web"]
