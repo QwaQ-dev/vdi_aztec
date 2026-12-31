@@ -1,0 +1,38 @@
+# One externally signed V2 operator per host. No dev keys or Explorer in this stack.
+services:
+  operator:
+    build: ./oracle
+    command: ["vdi-node", "-id", "${VDI_OPERATOR_ID:?operator ID required}", "-set", "/etc/vdi/operator-set.json", "-feeds", "/etc/vdi/feeds.yaml", "-db", "/data/vdi-v2.sqlite"]
+    env_file: "${VDI_OPERATOR_ENV_FILE:?operator environment file required}"
+    environment:
+      VDI_SIGNER_SOCKET: /run/vdi-signer/signer.sock
+      TWELVE_DATA_USAGE_FILE: /data/twelvedata-usage.json
+    volumes:
+      - operator-data:/data
+      - type: bind
+        source: ${VDI_OPERATOR_SET_FILE:?public operator registry required}
+        target: /etc/vdi/operator-set.json
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${VDI_FEEDS_FILE:-./oracle/feeds.yaml}
+        target: /etc/vdi/feeds.yaml
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${VDI_SIGNER_DIRECTORY:?signer socket directory required}
+        target: /run/vdi-signer
+        read_only: true
+        bind: { create_host_path: false }
+    ports: ["127.0.0.1:${VDI_OPERATOR_PORT:-8081}:8081"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8081/ready"]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+volumes:
+  operator-data:

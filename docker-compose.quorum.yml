@@ -1,5 +1,6 @@
 # Local 3-of-5 quorum: 5 operators on one machine (testing only).
 # Run ./quorum-init.sh first.
+
 name: vdi-quorum
 
 x-node: &node
@@ -11,42 +12,107 @@ services:
     <<: *node
     build: ./oracle
     env_file: [./oracle/.env, ./quorum/node1.env]
-    command: ["vdi-node", "-id", "1", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-db", "/data/node.db", "-tick", "1m", "-ttl", "40m"]
-    volumes: ["node1-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
+    environment:
+      VDI_PROVIDER_KEY_SLOT: "1"
+      # Dedicated Twelve Data credential for this operator (independent of Finnhub slot).
+      TWELVE_DATA_KEY_SLOT: "1"
+      TWELVE_DATA_CREDITS_PER_MINUTE: ${TWELVE_DATA_CREDITS_PER_MINUTE:-8}
+      TWELVE_DATA_CREDITS_PER_DAY: ${TWELVE_DATA_CREDITS_PER_DAY:-800}
+      TWELVE_DATA_REFRESH: ${TWELVE_DATA_REFRESH:-15m}
+      TWELVE_DATA_USAGE_FILE: "/data/twelvedata-usage.json"
+      VDI_LOG_LEVEL: "debug"
+      VDI_V2_NETWORK_DESCRIPTOR: '{"ecosystem":"aztec","network":"testnet","deployment":"vdi-test"}'
+    command: ["vdi-node", "-local-reference-signer", "-id", "1", "-set", "/etc/vdi/operator_set.json", "-feeds", "/etc/vdi/feeds.yaml", "-listen", ":8081", "-db", "/data/vdi-v2.sqlite", "-tick", "1m", "-ttl", "40m", "-max-age", "6m", "-peer-timeout", "8s"]
+    volumes:
+      - node1-data:/data
+      - ./quorum/operator_set.json:/etc/vdi/operator_set.json:ro
+      - ./oracle/feeds.yaml:/etc/vdi/feeds.yaml:ro
     ports: ["127.0.0.1:18081:8081"]
 
   node2:
     <<: *node
     env_file: [./oracle/.env, ./quorum/node2.env]
-    command: ["vdi-node", "-id", "2", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-db", "/data/node.db", "-tick", "1m", "-ttl", "40m"]
-    volumes: ["node2-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
+    environment:
+      VDI_PROVIDER_KEY_SLOT: "2"
+      TWELVE_DATA_KEY_SLOT: "2"
+      TWELVE_DATA_CREDITS_PER_MINUTE: ${TWELVE_DATA_CREDITS_PER_MINUTE:-8}
+      TWELVE_DATA_CREDITS_PER_DAY: ${TWELVE_DATA_CREDITS_PER_DAY:-800}
+      TWELVE_DATA_REFRESH: ${TWELVE_DATA_REFRESH:-15m}
+      TWELVE_DATA_USAGE_FILE: "/data/twelvedata-usage.json"
+      VDI_LOG_LEVEL: "debug"
+      VDI_V2_NETWORK_DESCRIPTOR: '{"ecosystem":"aztec","network":"testnet","deployment":"vdi-test"}'
+    command: ["vdi-node", "-local-reference-signer", "-id", "2", "-set", "/etc/vdi/operator_set.json", "-feeds", "/etc/vdi/feeds.yaml", "-listen", ":8081", "-db", "/data/vdi-v2.sqlite", "-tick", "1m", "-ttl", "40m", "-max-age", "6m", "-peer-timeout", "8s"]
+    volumes:
+      - node2-data:/data
+      - ./quorum/operator_set.json:/etc/vdi/operator_set.json:ro
+      - ./oracle/feeds.yaml:/etc/vdi/feeds.yaml:ro
     ports: ["127.0.0.1:18082:8081"]
 
   node3:
     <<: *node
     env_file: [./oracle/.env, ./quorum/node3.env]
-    command: ["vdi-node", "-id", "3", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-db", "/data/node.db", "-tick", "1m", "-ttl", "40m"]
-    volumes: ["node3-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
+    environment:
+      VDI_PROVIDER_KEY_SLOT: "3"
+      TWELVE_DATA_KEY_SLOT: "3"
+      TWELVE_DATA_CREDITS_PER_MINUTE: ${TWELVE_DATA_CREDITS_PER_MINUTE:-8}
+      TWELVE_DATA_CREDITS_PER_DAY: ${TWELVE_DATA_CREDITS_PER_DAY:-800}
+      TWELVE_DATA_REFRESH: ${TWELVE_DATA_REFRESH:-15m}
+      TWELVE_DATA_USAGE_FILE: "/data/twelvedata-usage.json"
+      VDI_LOG_LEVEL: "debug"
+      VDI_V2_NETWORK_DESCRIPTOR: '{"ecosystem":"aztec","network":"testnet","deployment":"vdi-test"}'
+    command: ["vdi-node", "-local-reference-signer", "-id", "3", "-set", "/etc/vdi/operator_set.json", "-feeds", "/etc/vdi/feeds.yaml", "-listen", ":8081", "-db", "/data/vdi-v2.sqlite", "-tick", "1m", "-ttl", "40m", "-max-age", "6m", "-peer-timeout", "8s"]
+    volumes:
+      - node3-data:/data
+      - ./quorum/operator_set.json:/etc/vdi/operator_set.json:ro
+      - ./oracle/feeds.yaml:/etc/vdi/feeds.yaml:ro
     ports: ["127.0.0.1:18083:8081"]
 
   node4:
     <<: *node
     env_file: [./oracle/.env, ./quorum/node4.env]
-    command: ["vdi-node", "-id", "4", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-db", "/data/node.db", "-tick", "1m", "-ttl", "40m"]
-    volumes: ["node4-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
+    environment:
+      VDI_PROVIDER_KEY_SLOT: "1"
+      TWELVE_DATA_KEY_SLOT: "4"
+      TWELVE_DATA_CREDITS_PER_MINUTE: ${TWELVE_DATA_CREDITS_PER_MINUTE:-8}
+      TWELVE_DATA_CREDITS_PER_DAY: ${TWELVE_DATA_CREDITS_PER_DAY:-800}
+      TWELVE_DATA_REFRESH: ${TWELVE_DATA_REFRESH:-15m}
+      TWELVE_DATA_USAGE_FILE: "/data/twelvedata-usage.json"
+      VDI_LOG_LEVEL: "debug"
+      VDI_V2_NETWORK_DESCRIPTOR: '{"ecosystem":"aztec","network":"testnet","deployment":"vdi-test"}'
+    command: ["vdi-node", "-local-reference-signer", "-id", "4", "-set", "/etc/vdi/operator_set.json", "-feeds", "/etc/vdi/feeds.yaml", "-listen", ":8081", "-db", "/data/vdi-v2.sqlite", "-tick", "1m", "-ttl", "40m", "-max-age", "6m", "-peer-timeout", "8s"]
+    volumes:
+      - node4-data:/data
+      - ./quorum/operator_set.json:/etc/vdi/operator_set.json:ro
+      - ./oracle/feeds.yaml:/etc/vdi/feeds.yaml:ro
     ports: ["127.0.0.1:18084:8081"]
 
   node5:
     <<: *node
     env_file: [./oracle/.env, ./quorum/node5.env]
-    command: ["vdi-node", "-id", "5", "-set", "/etc/vdi/operator_set.json", "-listen", ":8081", "-db", "/data/node.db", "-tick", "1m", "-ttl", "40m"]
-    volumes: ["node5-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
+    environment:
+      VDI_PROVIDER_KEY_SLOT: "2"
+      TWELVE_DATA_KEY_SLOT: "5"
+      TWELVE_DATA_CREDITS_PER_MINUTE: ${TWELVE_DATA_CREDITS_PER_MINUTE:-8}
+      TWELVE_DATA_CREDITS_PER_DAY: ${TWELVE_DATA_CREDITS_PER_DAY:-800}
+      TWELVE_DATA_REFRESH: ${TWELVE_DATA_REFRESH:-15m}
+      TWELVE_DATA_USAGE_FILE: "/data/twelvedata-usage.json"
+      VDI_LOG_LEVEL: "debug"
+      VDI_V2_NETWORK_DESCRIPTOR: '{"ecosystem":"aztec","network":"testnet","deployment":"vdi-test"}'
+    command: ["vdi-node", "-local-reference-signer", "-id", "5", "-set", "/etc/vdi/operator_set.json", "-feeds", "/etc/vdi/feeds.yaml", "-listen", ":8081", "-db", "/data/vdi-v2.sqlite", "-tick", "1m", "-ttl", "40m", "-max-age", "6m", "-peer-timeout", "8s"]
+    volumes:
+      - node5-data:/data
+      - ./quorum/operator_set.json:/etc/vdi/operator_set.json:ro
+      - ./oracle/feeds.yaml:/etc/vdi/feeds.yaml:ro
     ports: ["127.0.0.1:18085:8081"]
 
   explorer:
-    build: { context: ., dockerfile: Dockerfile.explorer }
-    command: ["backend", "-operator-set", "/etc/vdi/operator_set.json", "-listen", ":8080", "-db", "/data/explorer.db", "-tick", "1m", "-static", "/web"]
-    volumes: ["explorer-data:/data", "./quorum/operator_set.json:/etc/vdi/operator_set.json:ro"]
+    build:
+      context: .
+      dockerfile: Dockerfile.explorer
+    command: ["backend", "-operator-set", "/etc/vdi/operator_set.json", "-v2-network-descriptor", '{"ecosystem":"aztec","network":"testnet","deployment":"vdi-test"}', "-listen", ":8080", "-db", "/data/explorer.db", "-tick", "1m", "-static", "/web"]
+    volumes:
+      - explorer-data:/data
+      - ./quorum/operator_set.json:/etc/vdi/operator_set.json:ro
     ports: ["127.0.0.1:8080:8080"]
     environment:
       VDI_TELEGRAM_BOT_TOKEN: ${VDI_TELEGRAM_BOT_TOKEN:-}
