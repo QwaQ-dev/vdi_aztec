@@ -17,7 +17,7 @@ import (
 
 // A different slot duration changes the meaning of round IDs. Keep this
 // deployment separate from the original ten-minute signing locks and set 100.
-const altareDir = "data/altare-15m"
+const altareDir = "data/altare-15m-set200"
 const altareSet = altareDir + "/operator_set.json"
 
 func altareKey(i int) (string, error) {
@@ -32,7 +32,7 @@ func prepareAltare() error {
 	if strings.TrimSpace(os.Getenv("VDI_V2_NETWORK_DESCRIPTOR")) == "" {
 		return errors.New("missing VDI_V2_NETWORK_DESCRIPTOR")
 	}
-	for _, name := range []string{"COINGECKO_API_KEY", "COINMARKETCAP_API_KEY", "1_TWELVE_DATA_API_KEY", "2_TWELVE_DATA_API_KEY", "3_TWELVE_DATA_API_KEY", "4_TWELVE_DATA_API_KEY", "5_TWELVE_DATA_API_KEY"} {
+	for _, name := range []string{"COINGECKO_API_KEY", "COINMARKETCAP_API_KEY", "TWELVE_DATA_API_KEY_1", "TWELVE_DATA_API_KEY_2", "TWELVE_DATA_API_KEY_3", "TWELVE_DATA_API_KEY_4", "TWELVE_DATA_API_KEY_5"} {
 		if strings.TrimSpace(os.Getenv(name)) == "" {
 			return fmt.Errorf("missing %s in oracle/.env or VPS environment", name)
 		}
@@ -42,6 +42,14 @@ func prepareAltare() error {
 		if os.Getenv(fmt.Sprintf("VDI_SK_%d", i)) != "" {
 			count++
 		}
+	}
+	// A published deployment must never silently generate replacement signers.
+	_, pinErr := os.Stat("altare.operator_set.json")
+	if pinErr != nil && !errors.Is(pinErr, os.ErrNotExist) {
+		return pinErr
+	}
+	if pinErr == nil && count != 5 {
+		return errors.New("published Altare set requires VDI_SK_1..5")
 	}
 	if count != 0 && count != 5 {
 		return errors.New("provide all five VDI_SK_1..5 or none")
@@ -93,13 +101,22 @@ func prepareAltare() error {
 		}
 		ops = append(ops, quorum.Operator{ID: uint8(i), PK: attest.SchnorrPublicKey(sk), URL: fmt.Sprintf("http://127.0.0.1:908%d", i)})
 	}
-	set, err := quorum.NewSet(101, 3, ops)
+	set, err := quorum.NewSet(200, 3, ops)
 	if err != nil {
 		return err
 	}
 	data, err := quorum.MarshalSet(set)
 	if err != nil {
 		return err
+	}
+	if pinErr == nil {
+		pinned, err := os.ReadFile("altare.operator_set.json")
+		if err != nil {
+			return err
+		}
+		if !bytes.Equal(bytes.TrimSpace(pinned), bytes.TrimSpace(data)) {
+			return errors.New("VDI_SK_1..5 do not match published altare.operator_set.json")
+		}
 	}
 	prior, err := os.ReadFile(altareSet)
 	if errors.Is(err, os.ErrNotExist) {

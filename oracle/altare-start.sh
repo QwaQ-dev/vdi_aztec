@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 umask 077
-dir=data/altare-15m
+dir=data/altare-15m-set200
 web=../website/frontend/dist
 port=${PORT:-8080}
 [ -x .altare/app ] && [ -x .altare/explorer ] || { echo 'Build both Go binaries first' >&2; exit 1; }
