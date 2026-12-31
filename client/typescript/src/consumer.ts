@@ -1,3 +1,4 @@
+import { feedPolicies } from "./feeds.js";
 import {
   encodeCanonicalCBOR, decodeAttestationV2Header, vdiV2FeedId, vdiV2NetworkId, vdiV2SchemaHash,
   vdiV2SourceCommitment, vdiV2ValueHash,
@@ -8,18 +9,31 @@ export type FeedProfile =
   | { kind: "market_status" }
   | { kind: "drand_mainnet" | "drand_quicknet" };
 
-export interface ConsumerConfig {
+export interface ConsumerDeployment {
   network: string;
-  feed: string;
-  profile: FeedProfile;
-  schemaHash: Uint8Array;
   operatorSetId: number;
   operatorSetCommitment: bigint;
   /** Five ordered, trusted 0x-prefixed affine x||y keys. */
   publicKeys: readonly string[];
-  aggregationId: number;
   maxTtl: bigint;
   maxAge: bigint;
+}
+
+export interface ConsumerConfig extends ConsumerDeployment {
+  feed: string;
+  profile: FeedProfile;
+  schemaHash: Uint8Array;
+  aggregationId: number;
+}
+
+export type SupportedFeed = keyof typeof feedPolicies;
+export const supportedFeeds = Object.freeze(Object.keys(feedPolicies) as SupportedFeed[]);
+
+export function forFeed(deployment: ConsumerDeployment, feed: SupportedFeed): ConsumerConfig {
+  check(Object.hasOwn(feedPolicies, feed), "Unsupported consumer feed");
+  const { profile, aggregationId, schema } = feedPolicies[feed];
+  const schemaHash = Uint8Array.from(schema.match(/../g)!, pair => parseInt(pair, 16));
+  return { ...deployment, feed, profile: { ...profile }, aggregationId, schemaHash };
 }
 
 export interface AttestationWire {
@@ -79,31 +93,34 @@ function operatorKeys(keys: readonly string[]) {
   });
 }
 
-async function validateConfig(config: ConsumerConfig) {
-  const { profile, operatorSetId, operatorSetCommitment, schemaHash } = config;
+function validateDeployment(config: ConsumerDeployment) {
+  const { operatorSetId, operatorSetCommitment } = config;
   const keys = operatorKeys(config.publicKeys);
-  check(schemaHash.length === 32 && Object.hasOwn(kinds, profile.kind), "Invalid schema or profile");
   check(Number.isInteger(operatorSetId) && operatorSetId >= 0 && operatorSetId <= 0xffffffff, "Invalid set id");
   check(operatorSetCommitment > 0n && operatorSetCommitment < FR, "Invalid set commitment");
+  uint64(config.maxTtl);
+  uint64(config.maxAge);
+  return keys;
+}
+
+async function validateConfig(config: ConsumerConfig) {
+  const keys = validateDeployment(config);
+  const { profile, schemaHash } = config;
+  check(schemaHash.length === 32 && Object.hasOwn(kinds, profile.kind), "Invalid schema or profile");
   if (profile.kind === "drand_mainnet" || profile.kind === "drand_quicknet") {
     check(config.feed === (profile.kind === "drand_mainnet" ? "DRAND/MAINNET" : "DRAND/QUICKNET"), "Wrong drand chain");
   }
   byte(config.aggregationId);
   if (profile.kind === "uint") byte(profile.scale);
-  uint64(config.maxTtl);
-  uint64(config.maxAge);
   const [networkId, feedId] = await Promise.all([vdiV2NetworkId(config.network), vdiV2FeedId(config.feed)]);
   return { keys, networkId, feedId };
 }
 
 /** Positional arguments for VdiConsumer.deploy(wallet, ...args). */
-export async function consumerConstructorArgs(config: ConsumerConfig) {
-  const { networkId, feedId } = await validateConfig(config);
-  const { profile, operatorSetId, operatorSetCommitment, schemaHash } = config;
-  return [Array.from(networkId), Array.from(feedId),
-    Array.from(schemaHash), operatorSetId, operatorSetCommitment, kinds[profile.kind],
-    profile.kind === "uint" ? profile.scale : 0, config.aggregationId,
-    config.maxTtl, config.maxAge] as const;
+export async function consumerConstructorArgs(config: ConsumerDeployment) {
+  validateDeployment(config);
+  return [Array.from(await vdiV2NetworkId(config.network)), config.operatorSetId,
+    config.operatorSetCommitment, config.maxTtl, config.maxAge] as const;
 }
 
 export function decodeConsumerResult(profile: FeedProfile, result: readonly [bigint, readonly (number | bigint)[] | Uint8Array]): ConsumerResult {
@@ -160,9 +177,9 @@ export async function prepareConsumption(wire: AttestationWire, config: Consumer
   equal(header.valueHash, await vdiV2ValueHash(header.schemaHash, value), "Value commitment");
   equal(header.sourceCommitment, await vdiV2SourceCommitment(manifest), "Source commitment");
   const args = [Array.from(raw), keys, indices, limbs,
-    padded(value, 384), value.length, padded(manifest, 256), manifest.length] as const;
+    padded(value, 384), value.length, padded(manifest, 256), manifest.length, Array.from(feedId)] as const;
   const preview = await decodeFeedValue(config.profile, value);
-  return { header, args, preview };
+  return { header, args, preview, expectedFeed: args[8] };
 }
 
 export class VdiClient {
