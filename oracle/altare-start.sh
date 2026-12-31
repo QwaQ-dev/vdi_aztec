@@ -1,33 +1,52 @@
 #!/bin/sh
-# Runs 5 quorum nodes + the Explorer (API and website) on one machine (testing only).
-# Needs VDI_SK_1..VDI_SK_5 and the API keys in the environment. Run ./build.sh first.
+# One-host test deployment. Run from a persistent checkout.
 set -eu
 cd "$(dirname "$0")"
-PORT="${PORT:-8080}"
-WEB=../website/frontend/dist
-[ -x .altare/app ] && [ -x .altare/explorer ] && [ -f "$WEB/index.html" ] || {
-  echo "not built, run ./build.sh" >&2; exit 1; }
+umask 077
+dir=data/altare-15m
+web=../website/frontend/dist
+port=${PORT:-8080}
+[ -x .altare/app ] && [ -x .altare/explorer ] || { echo 'Build both Go binaries first' >&2; exit 1; }
 mkdir -p data
+exec 9>data/altare.lock
+flock -n 9 || { echo 'Altare already running' >&2; exit 1; }
+[ ! -f .env ] || chmod 600 .env
+./.altare/app -altare-init
+setfile=$dir/operator_set.json
 pids=""
-trap 'kill $pids 2>/dev/null || true' EXIT
+cleanup() {
+  trap - EXIT INT TERM
+  for p in $pids; do kill -TERM "$p" 2>/dev/null || :; done
+  for p in $pids; do wait "$p" 2>/dev/null || :; done
+}
+trap cleanup EXIT
 trap 'exit 0' INT TERM
-
 for i in 1 2 3 4 5; do
-  eval "sk=\${VDI_SK_$i:?VDI_SK_$i is not set}"
-  # nodes listen on localhost only; the outside world talks to the explorer
-  VDI_OPERATOR_SK="$sk" ./.altare/app -id "$i" -set altare.operator_set.json \
-    -listen "127.0.0.1:908$i" -db "data/node$i.db" -tick 10m -ttl 40m &
+  VDI_ALIGNED_FX=1 TWELVE_DATA_KEY_SLOT="$i" TWELVE_DATA_USAGE_FILE="$dir/usage$i.json" TWELVE_DATA_REFRESH=15m \
+    ./.altare/app -local-reference-signer -id "$i" -set "$setfile" \
+    -listen "127.0.0.1:908$i" -db "$dir/node$i.db" -tick 15m -ttl 40m -peer-timeout 25s &
   pids="$pids $!"
 done
-
-# the explorer must not inherit the signing keys
-env -u VDI_SK_1 -u VDI_SK_2 -u VDI_SK_3 -u VDI_SK_4 -u VDI_SK_5 -u VDI_OPERATOR_SK \
-  ./.altare/explorer -operator-set altare.operator_set.json -listen ":$PORT" \
-  -db data/explorer.db -tick 10m -static "$WEB" -trust-proxy &
+unset VDI_SK_1 VDI_SK_2 VDI_SK_3 VDI_SK_4 VDI_SK_5 VDI_OPERATOR_SK
+# A clean Go-only checkout has no dist. Keep the API usable on hosts
+# without Node, and never pass the signing environment to npm scripts.
+if [ ! -f "$web/index.html" ] && command -v npm >/dev/null 2>&1 && [ -f ../website/frontend/package-lock.json ]; then
+  (cd ../website/frontend && env -i HOME="$HOME" PATH="$PATH" sh -ec '
+    if [ ! -x node_modules/.bin/vite ]; then npm ci --no-audit --no-fund; fi
+    VITE_API_URL=/ npm run build
+  ') || echo 'Frontend build failed; continuing with API' >&2
+fi
+set -- -operator-set "$setfile" -listen "${VDI_BIND:-}:$port" -db "$dir/explorer.db" -tick 15m
+if [ -f "$web/index.html" ]; then
+  set -- "$@" -static "$web"
+else
+  echo 'No frontend dist: API only. Build website/frontend for the UI.' >&2
+fi
+[ "${VDI_TRUST_PROXY:-0}" != 1 ] || set -- "$@" -trust-proxy
+./.altare/explorer "$@" &
 pids="$pids $!"
-
-# if any process dies, stop everything so the supervisor restarts it all
+echo "VDI 3/5, UTC :00/:15/:30/:45, Explorer :$port, registry $setfile"
 while :; do
   for p in $pids; do kill -0 "$p" 2>/dev/null || exit 1; done
-  sleep 5
+  sleep 2
 done
