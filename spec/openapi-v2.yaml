@@ -1,0 +1,85 @@
+openapi: 3.1.0
+info:
+  title: VDI Oracle V2 Read API
+  version: 0.3.0
+  description: Read-only API for VDI V2 feeds, attestations, operator set and embedded CBOR artifacts. Clients must verify the returned cryptographic artifacts.
+servers:
+  - url: http://localhost:8081
+paths:
+  /v2/status:
+    get:
+      operationId: getV2Status
+      responses:
+        '200': { description: Operator and runtime status }
+  /healthz:
+    get:
+      operationId: healthz
+      responses:
+        '200': { description: Liveness status }
+  /ready:
+    get:
+      operationId: readiness
+      responses:
+        '200': { description: Ready }
+        '503': { description: Runtime or durable storage unavailable }
+  /v2/feeds:
+    get:
+      operationId: listV2Feeds
+      responses:
+        '200':
+          description: Enabled registry feed definitions
+          content:
+            application/json:
+              schema: { type: object, properties: { feeds: { type: array, items: { $ref: '#/components/schemas/FeedDefinition' } } } }
+  /v2/feeds/{feed}:
+    get:
+      operationId: getV2Feed
+      parameters: [{ $ref: '#/components/parameters/FeedID' }]
+      responses:
+        '200': { description: Feed definition }
+        '404': { description: Unknown feed }
+  /v2/attestations/{feed}/latest:
+    get:
+      operationId: getLatestV2Attestation
+      parameters: [{ $ref: '#/components/parameters/FeedID' }]
+      responses:
+        '200': { description: Complete persisted V2 certificate and committed artifacts }
+        '404': { description: No certificate yet }
+        '503': { description: Persistence unavailable }
+  /v2/attestations/{feed}/{round}:
+    get:
+      operationId: getV2AttestationByRound
+      parameters:
+        - { $ref: '#/components/parameters/FeedID' }
+        - name: round
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[0-9]+$' }
+      responses:
+        '200': { description: Complete persisted V2 certificate and committed artifacts }
+        '400': { description: Invalid round }
+        '404': { description: Certificate not found }
+  /v2/operator-set:
+    get:
+      operationId: getV2OperatorSet
+      responses:
+        '200': { description: Operator-set metadata and public keys for comparison with trusted configuration }
+components:
+  parameters:
+    FeedID:
+      name: feed
+      in: path
+      required: true
+      description: Feed ID such as BTC/USD; slash is part of the ID.
+      schema: { type: string }
+  schemas:
+    FeedDefinition:
+      type: object
+      properties:
+        id: { type: string }
+        category: { type: string }
+        value_type: { type: string }
+        schema: { type: string }
+        schema_version: { type: integer }
+        decimals: { type: integer }
+        enabled: { type: boolean }
