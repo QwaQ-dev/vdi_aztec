@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { createRequire, registerHooks } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { VdiClient, consumerConstructorArgs, decodeConsumerResult, encodeCanonicalCBOR, vdiV2SchemaHash } from "../../dist/index.js";
+import { createCapsuleClient, buildVdiCapsule, forFeed, VdiClient, consumerConstructorArgs, decodeConsumerResult, encodeCanonicalCBOR, vdiV2SchemaHash } from "../../dist/index.js";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const read = path => JSON.parse(readFileSync(resolve(root, path), "utf8"));
@@ -23,10 +23,12 @@ const load = name => import(cli.resolve("@aztec-labs/" + name));
 const { EmbeddedWallet } = await load("wallets/embedded");
 const { registerInitialLocalNetworkAccountsInWallet } = await load("wallets/testing");
 const { loadContractArtifact } = await load("aztec.js/abi");
+const { Capsule } = await load("aztec.js/tx");
+const { Fr } = await load("aztec.js/fields");
 const { Contract } = await load("aztec.js/contracts");
-const artifact = loadContractArtifact(read("contracts/vdi_consumer/target/vdi_consumer-VdiConsumer.json"));
+const artifact = loadContractArtifact(read("contracts/vdi_consumer/target/vdi_consumer_contract-VdiConsumer.json"));
 const altare = process.env.VDI_ALTARE === "1";
-const altareDir = resolve(root, process.env.VDI_ALTARE_DIR || "oracle/data/altare-15m");
+const altareDir = resolve(root, process.env.VDI_ALTARE_DIR || "oracle/data/altare-15m-set200");
 const registryPath = altare ? resolve(altareDir, "operator_set.json") : "quorum/operator_set.json";
 const set = read(registryPath);
 const summary = execFileSync("go", ["run","./cmd/vdi-commitment",resolve(root, registryPath)],
@@ -36,9 +38,9 @@ const trusted = {
   operatorSetId: set.id,
   operatorSetCommitment: BigInt(summary.match(/operator_set_commitment:\s*(0x\w+)/)[1]),
   publicKeys: set.operators.sort((a,b) => a.id-b.id).map(o => o.pk_x + o.pk_y.slice(2)),
-  maxTtl: 2400n, maxAge: 2400n,
+  maxTtl: 2400n, maxAge: altare ? 1800n : 2400n,
 };
-const explorer = new VdiClient("http://127.0.0.1:8080/api");
+const explorer = new VdiClient(process.env.VDI_EXPLORER_API || "http://127.0.0.1:8080/api");
 const nodes = Array.from({length:5}, (_, i) => "http://127.0.0.1:" + ((altare ? 9081 : 18081)+i));
 async function json(url) {
   const response = await fetch(url, {signal:AbortSignal.timeout(10000)});
@@ -70,7 +72,8 @@ async function policy(f) {
 }
 
 async function crosscheck(f) {
-  const config = await policy(f);
+  const config = forFeed(trusted, f.id);
+  assert.deepEqual(config, await policy(f));
   const att = await explorer.prepare(config);
   const round = att.header.roundId;
   const copies = await Promise.allSettled(nodes.map(url => new VdiClient(url).prepare(config,{round})));
@@ -88,9 +91,11 @@ async function crosscheck(f) {
 }
 
 const samples = new Map();
+const all = [];
 for (const f of feeds) {
   try {
     const sample = await crosscheck(f);
+    all.push(sample);
     if (!samples.has(sample.config.profile.kind) || f.id === "BTC/USD") samples.set(sample.config.profile.kind,sample);
   } catch (err) {
     console.error(f.id,err.message);
@@ -127,40 +132,75 @@ try {
   }) : node;
   wallet = await EmbeddedWallet.create(checkedNode, { ephemeral: true, pxe: { proverEnabled: proving } });
   const [from, second] = await registerInitialLocalNetworkAccountsInWallet(wallet);
+  const args = await consumerConstructorArgs(trusted);
+  const {contract} = await Contract.deploy(wallet,artifact,args).send({from});
+  console.log("SHARED CONSUMER", contract.address.toString());
+  const btc = all.find(s => s.config.feed === "BTC/USD");
+  const eth = all.find(s => s.config.feed === "ETH/USD");
+  if (btc && eth) {
+    const swapped = structuredClone(btc.att.args);
+    swapped[8] = eth.att.args[8];
+    await assert.rejects(contract.methods.consume_from_capsule(swapped[8]).with({capsules:[buildVdiCapsule(contract.address, from, {args:swapped}, {Fr, Capsule})]}).simulate({from}), /VDI invalid attestation/);
+    samples.set("second-price", eth);
+  }
+  if (process.env.VDI_PAIR_ONLY === "1") samples.clear();
   for (const {config,att} of samples.values()) {
-    console.log("DEPLOY",config.feed);
-    const args = await consumerConstructorArgs(config);
-    const {contract} = await Contract.deploy(wallet,artifact,args).send({from});
-    const cursor = async () => (await contract.methods.last_round().simulate({from})).result;
+    const cursor = async () => (await contract.methods.last_round(att.args[8]).simulate({from})).result;
     assert.equal(await cursor(),0n);
-    const consume = (...args) => contract.methods.consume(...args);
-    const {result} = await consume(...att.args).simulate({from});
+    const viaCapsule = (scope, args = att.args) => contract.methods.consume_from_capsule(att.args[8])
+      .with({capsules:[buildVdiCapsule(contract.address, scope, {args}, {Fr, Capsule})]});
+    const {result} = await viaCapsule(from).simulate({from});
+    console.log("CAPSULE", config.feed);
+    if (config.feed === "BTC/USD") {
+      await assert.rejects(contract.methods.consume_from_capsule(att.args[8]).simulate({from}), /VDI missing capsule/);
+      await assert.rejects(viaCapsule(second).simulate({from}), /VDI missing capsule|scope/i);
+    }
     assert.deepEqual(decodeConsumerResult(config.profile,result),att.preview);
     const changed = structuredClone(att.args);
     changed[4][0] ^= 1;
-    await assert.rejects(consume(...changed).simulate({from}), /VDI invalid attestation/);
+    await assert.rejects(viaCapsule(from, changed).simulate({from}), /VDI invalid attestation/);
     const forged = structuredClone(att.args);
     forged[3][0][0] ^= 1n;
-    await assert.rejects(consume(...forged).simulate({from}), /VDI invalid attestation/);
+    await assert.rejects(viaCapsule(from, forged).simulate({from}), /VDI invalid attestation/);
     assert.equal(await cursor(),0n);
     const started = Date.now();
-    const {receipt} = await consume(...att.args).send({from});
+    const {receipt} = await viaCapsule(from).send({from});
     console.log("CONSUMED", config.feed, String(receipt.txHash), "ms", Date.now()-started, "fee",String(receipt.transactionFee));
     assert.equal(await cursor(),att.header.roundId);
-    const repeat = await consume(...att.args).simulate({from});
+    const repeat = await viaCapsule(from).simulate({from});
     assert.deepEqual(decodeConsumerResult(config.profile, repeat.result),att.preview);
-    const shared = await consume(...att.args).simulate({from:second});
+    const shared = await viaCapsule(second).simulate({from:second});
     assert.deepEqual(decodeConsumerResult(config.profile, shared.result),att.preview);
-    const {receipt: reuse} = await consume(...att.args).send({from:second});
-    if (config.feed === "BTC/USD") {
-      await consume(...att.args).send({from});
+    const {receipt: reuse} = await viaCapsule(second).send({from:second});
+    if (config.feed === "BTC/USD" && process.env.VDI_FIRST_ROUND !== "1") {
+      await viaCapsule(from).send({from});
       const previous = await explorer.prepare(config,{round:att.header.roundId - 1n});
-      await assert.rejects(consume(...previous.args).simulate({from:second}), /VDI older round/);
+      await assert.rejects(viaCapsule(second, previous.args).simulate({from:second}), /VDI older round/);
     }
     assert.equal(await cursor(),att.header.roundId);
     console.log("MINED",config.feed,String(receipt.txHash),"REUSED",String(reuse.txHash));
   }
-  if (proving) assert.ok(verified >= samples.size * 3, "Missing proof checks");
+  for (const {att} of samples.values()) {
+    assert.equal((await contract.methods.last_round(att.args[8]).simulate({from})).result, att.header.roundId);
+  }
+  for (const {config, att} of all) {
+    if ([...samples.values()].some(s => s.config.feed === config.feed)) continue;
+    const capsule = buildVdiCapsule(contract.address, from, att, {Fr, Capsule});
+    const {result} = await contract.methods.consume_from_capsule(att.args[8]).with({capsules:[capsule]}).simulate({from});
+    assert.deepEqual(decodeConsumerResult(config.profile, result), att.preview);
+    console.log("CAPSULE", config.feed);
+  }
+  if (btc && eth) {
+    const example = loadContractArtifact(read("contracts/vdi_consumer/target/vdi_example-VdiExample.json"));
+    const {contract: app} = await Contract.deploy(wallet, example, []).send({from});
+    const vdi = createCapsuleClient(explorer, trusted, {Fr, Capsule});
+    const capsules = await Promise.all([btc, eth].map(({config,att}) =>
+      vdi.getCapsule(config.feed, {consumer:contract.address, scope:app.address, round:att.header.roundId})));
+    const pair = app.methods.prices(contract.address).with({capsules});
+    assert.deepEqual((await pair.simulate({from, additionalScopes:[app.address]})).result, [btc.att.preview.value, eth.att.preview.value]);
+    console.log("DAPP BTC + ETH", String((await pair.send({from, additionalScopes:[app.address]})).receipt.txHash));
+  }
+  if (proving) assert.ok(verified >= 1 + samples.size * 2 + (btc && eth ? 2 : 0), "Missing proof checks");
 } finally {
   try { await wallet?.stop(); } finally { await verifier?.stop(); }
 }

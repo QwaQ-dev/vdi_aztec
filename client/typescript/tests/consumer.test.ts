@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  VdiClient, decodeFeedValue, encodeCanonicalCBOR, consumerConstructorArgs, decodeConsumerResult, prepareConsumption,
+  vdiCapsuleFields, forFeed, supportedFeeds, VdiClient, decodeFeedValue, encodeCanonicalCBOR, consumerConstructorArgs, decodeConsumerResult, prepareConsumption,
   type ConsumerConfig, type FeedProfile,
 } from "../src/index.js";
 
@@ -25,6 +25,13 @@ describe("VdiConsumer", () => {
   it("maps the shared Go certificate to the Noir ABI", async () => {
     const { header, args } = await prepareConsumption(wire, config, { now });
     const [raw, keys, indices, limbs, value, length, manifest, size] = args;
+    const {slot, fields} = vdiCapsuleFields({args});
+    expect(fields).toHaveLength(884);
+    expect(slot).toBe(BigInt("0x" + Buffer.from(header.feedId).toString("hex")));
+    expect(fields.slice(0,217)).toEqual(raw.map(BigInt));
+    expect(fields[626]).toBe(BigInt(length));
+    expect(fields.at(-1)).toBe(BigInt(size));
+    expect(args[8]).toEqual([...header.feedId]);
     expect(header.roundId).toBe(1n);
     expect(raw).toEqual([...hex(v.header_hex)]);
     expect(indices).toEqual([0, 2, 4]);
@@ -72,10 +79,17 @@ describe("VdiConsumer", () => {
 
   it("preserves constructor order and typed results for each profile", async () => {
     const profiles: FeedProfile[] = [config.profile, {kind:"market_status"}, {kind:"drand_mainnet"}, {kind:"drand_quicknet"}];
-    const feeds = ["AZTEC/USD", "NYSE/MARKET_STATUS", "DRAND/MAINNET", "DRAND/QUICKNET"];
+    const deploy = await consumerConstructorArgs(config);
+    expect(deploy).toEqual([[...hex(v.header_hex).subarray(18, 50)], 100, config.operatorSetCommitment, 600n, 600n]);
+    expect(supportedFeeds).toHaveLength(25);
+    for (const name of supportedFeeds) {
+      const policy = forFeed(config, name);
+      expect(policy.schemaHash).toHaveLength(32);
+      expect(await consumerConstructorArgs(policy)).toEqual(deploy);
+    }
+    expect(forFeed(config, "BTC/USD").schemaHash).toEqual(forFeed(config, "ETH/USD").schemaHash);
+    expect(() => forFeed(config, "fake" as never)).toThrow("Unsupported");
     for (const [kind, profile] of profiles.entries()) {
-      const args = await consumerConstructorArgs({...config, profile, feed: feeds[kind]!});
-      expect(args.slice(5)).toEqual([kind, kind ? 0 : 6, 1, 600n, 600n]);
       const raw = new Uint8Array(32).fill(kind >= 2 ? 255 : 0);
       const n = kind === 1 ? 2n : (1n << 64n) - 1n;
       expect(decodeConsumerResult(profile, [n, raw])).toEqual(kind === 0 ? { ...profile, value: n }
@@ -116,4 +130,16 @@ describe("typed CBOR previews", () => {
       await expect(decodeFeedValue(profile, encodeCanonicalCBOR({...beacon,...patch}))).rejects.toThrow();
     }
   });
+});
+
+it("pins the public testnet registry and exact network bytes", async () => {
+  const { aztecTestnet } = await import("../src/index.js");
+  const set = JSON.parse(readFileSync(new URL("../../../oracle/altare.operator_set.json", import.meta.url), "utf8"));
+  const policy = aztecTestnet.policy;
+  expect(set.id).toBe(policy.operatorSetId);
+  expect(set.threshold).toBe(3);
+  expect(set.operators.map((o: {pk_x:string; pk_y:string}) => o.pk_x + o.pk_y.slice(2))).toEqual(policy.publicKeys);
+  const [network, id, commitment, ttl, age] = await consumerConstructorArgs(policy);
+  expect(Buffer.from(network).toString("hex")).toBe("3e32e9ae434aac56a15a7d7763e060e5c7629cd0c1e01e08e1951061f8f65ea1");
+  expect([id, commitment, ttl, age]).toEqual([200, policy.operatorSetCommitment, 2400n, 1800n]);
 });
