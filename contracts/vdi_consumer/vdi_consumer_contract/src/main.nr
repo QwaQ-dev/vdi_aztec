@@ -1,3 +1,6 @@
+pub mod capsule;
+mod feeds;
+mod policy;
 mod packing;
 mod rounds;
 mod numeric;
@@ -6,13 +9,16 @@ use aztec::macros::aztec;
 
 #[aztec]
 pub contract VdiConsumer {
+    use aztec::oracle::capsules;
+    use crate::capsule::VdiCapsule;
+    use crate::policy::policy;
     use crate::numeric::timestamp;
     use crate::packing::{pack, unpack};
     use crate::rounds::is_update;
     use crate::typed::decode;
     use aztec::{
-        macros::{functions::{external, initializer, only_self, view}, storage::storage},
-        state_vars::{PublicImmutable, PublicMutable},
+        macros::{functions::{external, internal, initializer, only_self, view}, storage::storage},
+        state_vars::{Map, PublicImmutable, PublicMutable},
     };
     use std::embedded_curve_ops::{EmbeddedCurvePoint, EmbeddedCurveScalar};
     use vdi_verifier::{attestation_v2_digest, V2OperatorSignature, verify_v2_quorum_header};
@@ -20,49 +26,48 @@ pub contract VdiConsumer {
     #[storage]
     struct Storage<C> {
         network: PublicImmutable<[u128; 2], C>,
-        feed: PublicImmutable<[u128; 2], C>,
-        schema: PublicImmutable<[u128; 2], C>,
         set_id: PublicImmutable<u32, C>,
         commitment: PublicImmutable<Field, C>,
-        kind: PublicImmutable<u8, C>,
-        scale: PublicImmutable<u8, C>,
-        aggregation: PublicImmutable<u8, C>,
         ttl: PublicImmutable<u64, C>,
         age: PublicImmutable<u64, C>,
-        last_round: PublicMutable<u64, C>,
-        last_digest: PublicMutable<Field, C>,
+        last_round: Map<Field, PublicMutable<u64, C>, C>,
+        last_digest: Map<Field, PublicMutable<Field, C>, C>,
     }
 
     #[external("public")]
     #[initializer]
     fn constructor(
         network: [u8; 32],
-        feed: [u8; 32],
-        schema: [u8; 32],
         set_id: u32,
         commitment: Field,
-        kind: u8,
-        scale: u8,
-        aggregation: u8,
         ttl: u64,
         age: u64,
     ) {
         assert((ttl > 0) & (age > 0));
         self.storage.network.initialize(pack(network));
-        self.storage.feed.initialize(pack(feed));
-        self.storage.schema.initialize(pack(schema));
         self.storage.set_id.initialize(set_id);
         self.storage.commitment.initialize(commitment);
-        assert(kind <= 3);
-        self.storage.kind.initialize(kind);
-        self.storage.scale.initialize(scale);
-        self.storage.aggregation.initialize(aggregation);
         self.storage.ttl.initialize(ttl);
         self.storage.age.initialize(age);
     }
 
     #[external("private")]
-    fn consume(
+    fn consume_from_capsule(expected_feed: [u8; 32]) -> (u64, [u8; 32]) {
+        // V2 IDs have a zero prefix and fit in a field without reduction.
+        let mut slot: Field = 0;
+        for i in 0..32 {
+            slot = slot * 256 + expected_feed[i] as Field;
+        }
+        let scope = self.msg_sender();
+        // Safety: PXE is untrusted. Verify exactly as for explicit arguments.
+        let maybe: Option<VdiCapsule> = unsafe { capsules::load(self.address, slot, scope) };
+        assert(maybe.is_some(), "VDI missing capsule");
+        let c = maybe.unwrap();
+        self.internal.verify(c.header, c.keys, c.indices, c.limbs, c.value, c.value_len, c.manifest, c.manifest_len, expected_feed)
+    }
+
+    #[internal("private")]
+    fn verify(
         header: [u8; 217],
         keys: [[Field; 2]; 5],
         indices: [u32; 3],
@@ -71,7 +76,9 @@ pub contract VdiConsumer {
         value_len: u16,
         manifest: [u8; 256],
         manifest_len: u16,
+        expected_feed: [u8; 32],
     ) -> (u64, [u8; 32]) {
+        let (slot, schema, kind, scale, aggregation) = policy(expected_feed);
         let operators = keys.map(|key| EmbeddedCurvePoint::new(key[0], key[1]));
         let signatures = [0, 1, 2].map(|i| {
             V2OperatorSignature {
@@ -93,8 +100,8 @@ pub contract VdiConsumer {
                 signatures,
                 self.storage.commitment.read(),
                 unpack(self.storage.network.read()),
-                unpack(self.storage.feed.read()),
-                unpack(self.storage.schema.read()),
+                expected_feed,
+                schema,
                 self.storage.set_id.read(),
                 issued,
                 self.storage.ttl.read(),
@@ -108,37 +115,38 @@ pub contract VdiConsumer {
             ),
             "VDI invalid attestation",
         );
-        assert(header[184] == self.storage.aggregation.read());
+        assert(header[184] == aggregation);
         let result = decode(
             value,
             value_len,
-            self.storage.kind.read(),
-            self.storage.scale.read(),
+            kind,
+            scale,
         );
-        self.enqueue_self.accept(round, attestation_v2_digest(header), observed, issued, expiry);
+        self.enqueue_self.accept(slot, round, attestation_v2_digest(header), observed, issued, expiry);
         result
     }
 
     #[external("public")]
     #[only_self]
-    fn accept(round: u64, digest: Field, observed: u64, issued: u64, expiry: u64) {
+    fn accept(slot: Field, round: u64, digest: Field, observed: u64, issued: u64, expiry: u64) {
         let now = self.context.timestamp();
         assert((issued <= now) & (now < expiry));
         assert(now - observed <= self.storage.age.read());
         if is_update(
             round,
             digest,
-            self.storage.last_round.read(),
-            self.storage.last_digest.read(),
+            self.storage.last_round.at(slot).read(),
+            self.storage.last_digest.at(slot).read(),
         ) {
-            self.storage.last_round.write(round);
-            self.storage.last_digest.write(digest);
+            self.storage.last_round.at(slot).write(round);
+            self.storage.last_digest.at(slot).write(digest);
         }
     }
 
     #[external("public")]
     #[view]
-    fn last_round() -> u64 {
-        self.storage.last_round.read()
+    fn last_round(feed: [u8; 32]) -> u64 {
+        let (slot, _, _, _, _) = policy(feed);
+        self.storage.last_round.at(slot).read()
     }
 }
