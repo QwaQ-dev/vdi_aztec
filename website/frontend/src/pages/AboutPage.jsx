@@ -21,7 +21,7 @@ export function AboutPage({ navigate }) {
     ['Explorer', 'Polls the operators and verifies certificates before adding them to the history.'],
     ['TypeScript SDK', 'Checks commitments, decodes previews and builds the arguments for VdiConsumer.'],
     ['Noir verifier', 'Checks the signed header, operator membership, signatures and value and manifest commitments.'],
-    ['Aztec consumer', 'Anyone can reuse the current signed round while it is fresh. The contract rejects older rounds and conflicting headers.'],
+    ['Aztec consumer', 'Anyone can reuse the current signed round while it is fresh. One address serves 25 feeds, each with its own round and digest.'],
   ];
 
   return (

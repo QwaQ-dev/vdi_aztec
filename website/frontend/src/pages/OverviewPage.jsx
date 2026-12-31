@@ -77,7 +77,7 @@ export function OverviewPage({ navigate, lastRefreshed, data }) {
           </h1>
           <p className="phi-text-lead text-[#F4F0E9]/75 max-w-xl">
             Aztec contracts verify signed prices, market sessions and drand beacons in Noir.
-            Everyone can reuse the same signed round while it remains current and fresh.
+            One consumer contract supports 25 feeds and tracks each feed’s rounds independently.
           </p>
           <div className="flex flex-wrap items-center gap-[1rem] pt-[0.382rem]">
             <button

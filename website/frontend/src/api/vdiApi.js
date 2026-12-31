@@ -167,14 +167,17 @@ export async function submitFeedProposal(payload) {
   return request('/api/feed-proposals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
 }
 
-// Transport only: verification happens in VdiConsumer.consume. Never infer
+// Transport only: verification happens in VdiConsumer.consume_from_capsule. Never infer
 // trusted keys from an Explorer response or re-encode the displayed value.
-export function toConsumerInputs(att, trustedKeysHex) {
+export function toConsumerInputs(att, trustedKeysHex, expectedFeedId) {
   const bytes = (base64) => Array.from(atob(base64), (c) => c.charCodeAt(0));
   const header = bytes(att.header);
   const cert = bytes(att.certificate);
   if (header.length !== 217 || header.some((b, i) => cert[i] !== b)) {
     throw new Error('Certificate header mismatch');
+  }
+  if (expectedFeedId?.length !== 32 || header.slice(50, 82).some((b, i) => expectedFeedId[i] !== b)) {
+    throw new Error('Expected feed mismatch');
   }
   const bitmap = cert[217];
   const indices = [0, 1, 2, 3, 4].filter((i) => bitmap & (1 << i));
@@ -199,5 +202,5 @@ export function toConsumerInputs(att, trustedKeysHex) {
   }
   const pad = (raw, size) => raw.concat(Array(size - raw.length).fill(0));
   return { header, keys, indices, limbs, value: pad(value, 384), value_len: value.length,
-    manifest: pad(manifest, 256), manifest_len: manifest.length };
+    manifest: pad(manifest, 256), manifest_len: manifest.length, expected_feed: Array.from(expectedFeedId) };
 }
