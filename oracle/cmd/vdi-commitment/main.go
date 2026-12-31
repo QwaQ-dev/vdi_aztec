@@ -32,7 +32,7 @@ func main() {
 	fmt.Printf("operator_set_id:        %d\n", set.ID)
 	fmt.Printf("operators / threshold:  %d of %d\n", set.Threshold, set.Size())
 	fmt.Printf("operator_set_commitment: 0x%064x\n", c)
-	fmt.Println("\nconstructor(operator_set_commitment, feed_id, decimals, operator_set_id, max_age)")
+	fmt.Println("\nconstructor(network, feed, schema, set_id, commitment, kind, scale, aggregation, ttl, age)")
 	fmt.Println("operator index in an attestation = position of the operator in ascending id order:")
 	for i, o := range set.Operators() {
 		fmt.Printf("  index %d = operator %d\n", i, o.ID)

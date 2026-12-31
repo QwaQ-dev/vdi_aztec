@@ -1,10 +1,8 @@
 package quorum
 
 import (
-	"encoding/binary"
 	"fmt"
 	"sort"
-	"time"
 
 	"github.com/QwaQ-dev/vdi_aztec/internal/attest"
 )
@@ -65,61 +63,4 @@ func (s *Set) Get(id uint8) (Operator, bool) {
 		return s.ops[i], true
 	}
 	return Operator{}, false
-}
-
-// Leader is deterministic round-robin over operator IDs; every node computes it locally.
-func (s *Set) Leader(round uint64) uint8 {
-	return s.ops[round%uint64(len(s.ops))].ID
-}
-
-// Policy is the per-feed protocol policy. It is agreed out of band (part of the spec /
-// operator set release), not negotiated at runtime.
-type Policy struct {
-	Feed     string
-	Decimals uint8
-
-	TTL  time.Duration // valid_until = issued_at + TTL
-	Tick time.Duration // round_id = issued_at / Tick (seconds)
-
-	MaxReportAge time.Duration // issued_at - observed_at upper bound
-	MaxClockSkew time.Duration // |issued_at - local now| upper bound
-
-	// MinReports is the minimum number of operator reports in a proposal. The effective
-	// minimum is max(MinReports, set.Threshold).
-	MinReports int
-
-	// MaxLocalDeviationBps: how far (in bps) the proposed value may be from the
-	// follower's own observation before it refuses to sign.
-	MaxLocalDeviationBps uint32
-}
-
-func (p Policy) check() error {
-	switch {
-	case p.Feed == "":
-		return fmt.Errorf("%w: empty feed", ErrBadPolicy)
-	case p.Tick < time.Second || p.Tick%time.Second != 0:
-		return fmt.Errorf("%w: tick must be whole seconds >= 1s", ErrBadPolicy)
-	case p.TTL < time.Second:
-		return fmt.Errorf("%w: ttl", ErrBadPolicy)
-	case p.MaxClockSkew < 0 || p.MaxReportAge <= 0:
-		return fmt.Errorf("%w: skew/age", ErrBadPolicy)
-	}
-	return nil
-}
-
-func (p Policy) tickSeconds() uint64 { return uint64(p.Tick / time.Second) }
-
-// RoundAt returns the slot (round_id) a timestamp belongs to.
-func (p Policy) RoundAt(unix uint64) uint64 { return unix / p.tickSeconds() }
-
-// Validate reports whether the policy itself is usable.
-func (p Policy) Validate() error { return p.check() }
-
-// Leader is the round leader FOR THIS FEED: round-robin over the set, shifted by a
-// per-feed offset derived from the feed id, so different feeds are led by different
-// operators within the same slot and the load spreads out. Fully deterministic.
-func (p Policy) Leader(set *Set, round uint64) uint8 {
-	f := attest.FeedID(p.Feed)
-	off := binary.BigEndian.Uint64(f[24:]) % uint64(set.Size())
-	return set.Leader(round + off)
 }
