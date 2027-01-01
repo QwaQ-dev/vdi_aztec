@@ -1,230 +1,140 @@
-# @vdi_aztec/sdk
+# @vdi-protocol/aztec-sdk
 
-[![npm version](https://img.shields.io/npm/v/%40vdi_aztec%2Fsdk?label=npm)](https://www.npmjs.com/package/%40vdi_aztec/sdk)
+**Aztec testnet** · `0x10d378d5c55e3277904e799f19d146ead8b5de83e682f776b16f6ef33c53cd36` · SDK: `aztecTestnet.address` and `aztecTestnet.policy` (set 200).
 
-TypeScript SDK for integrating VDI 3-of-5 quorum attestations with Aztec private contracts.
+[Aztec Capsules: direct and nested calls](../../docs/project/capsules.md)
 
-> **Status:** experimental and unaudited. Do not use for production-critical applications without an independent security review.
+ESM TypeScript SDK for the Aztec 6 VdiConsumer. Node >=24.15 or a modern
+browser with Web Crypto. No runtime dependencies. The root also exports
+the original header, canonical CBOR and SHA-256 helpers from ./attestation-v2.
 
-The SDK retrieves quorum certificates from a VDI operator API, checks their structure and freshness before proving, and builds the 132-Field PXE Capsule consumed by `vdi_consumer_quorum`. The SDK is not a trust boundary: the Noir verifier and consumer contract verify the certificate on-chain.
+For a runnable local example with public key ordering, schema hashing and decimal formatting, see [Node.js to Aztec](../../docs/integration.md). For upgrades see [V2 migration](../../docs/migration.md).
 
-## Install from npm
+## Build and install locally
 
-The repository package is `0.2.1` for the quorum API. The public npm registry currently lists `0.1.0` as latest (legacy single-signer); the `0.2.1` source release is not yet published there. Do not use registry latest for quorum integration. After publishing and verifying `0.2.1`, install it with:
-
-```bash
-npm install @vdi_aztec/sdk@^0.2.1
-```
-
-For the Aztec Capsule and generated reference-consumer bindings, install the matching Aztec 6 client package as well:
+From this package directory run:
 
 ```bash
-npm install @aztec-labs/aztec.js@^6.0.0
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm pack
 ```
 
-Requirements: Node.js `>=24.15.0` and Aztec `v6`. The core API (`VDIClient`, `checkAttestation`, `decodePayload`) does not require an Aztec wallet. The `/capsule` and `/contract` entry points require `@aztec-labs/aztec.js`.
+Install the resulting tarball in another project with `npm install` and its
+path. No registry publication is required. The package is ESM-only and
+includes TypeScript declarations. The contract binding and wallet come
+from the application, not this SDK.
 
-> Version compatibility matters. The repository currently targets the `0.2.x` 3-of-5 release. The npm `0.1.0` release is legacy single-signer (111-Field capsule) and is not compatible with `vdi_consumer_quorum`. Do not use an unqualified `npm install @vdi_aztec/sdk` until the quorum release is published and becomes the `latest` dist-tag.
+## Deployment versus read configuration
 
-## Quick start: read and validate an attestation
+[One consumer, 25 feeds](../../docs/project/multi-feed.md) covers the complete workflow.
 
-```ts
-import { VDIClient, checkAttestation } from "@vdi_aztec/sdk";
+| SDK entry point | Purpose |
+| --- | --- |
+| `supportedFeeds` | Names compiled into this SDK version, not a live availability check |
+| `consumerConstructorArgs(policy)` | Five deployment arguments, independent of feed |
+| `forFeed(policy, name)` | Select the registered profile, schema hash and aggregation ID |
+| `client.prepare(config)` | Fetch the certificate and prepare a V2 capsule payload and expected feed ID |
+| `vdiV2FeedId(name)` | Derive the full ID for a cursor query without fetching a certificate |
+| `decodeConsumerResult(config.profile, result)` | Interpret a private result using the same selected profile |
 
-const client = new VDIClient({
-  endpoint: "https://vdi-aztec.go.altare.global",
-  timeoutMs: 10_000,
-});
+## Prepare an Aztec interaction
 
-const attestation = await client.getLatest("BTC/USD");
-const decoded = checkAttestation(attestation, {
-  maxAgeSeconds: 900,
-  expect: { operatorSetId: 100 },
-});
-
-// `value` is a bigint fixed-point integer. Do not convert it to Number.
-console.log({
-  feed: attestation.feed,
-  value: decoded.value.toString(),
-  decimals: decoded.decimals,
-  roundId: decoded.roundId.toString(),
-  validUntil: decoded.validUntil.toString(),
-});
-```
-
-`checkAttestation` is a **non-cryptographic attestation preflight**: it decodes the canonical 107-byte payload, checks API fields against payload fields, validates expected metadata and checks expiry / optional maximum age. It does **not** recompute the Poseidon2 digest, validate the operator set, or verify Schnorr signatures. Use it to reject malformed/stale input early, not as proof of authenticity. Cryptographic verification happens inside Noir (or in a separate Go verifier).
-
-## Aztec integration: 3-of-5 Capsule
-
-The reference contract is `VdiQuorumConsumer` from `vdi_consumer_quorum`. The SDK builds a 132-Field Capsule in slot `2` and scopes it to the consumer contract and calling account.
-
-Your application needs:
-
-- an initialized Aztec 6 `wallet` and `account`;
-- a fee payment method supported by your environment;
-- the trusted operator-set JSON, obtained out-of-band and pinned with your application;
-- the operator-set commitment used when deploying the consumer;
-- a deployed `VdiQuorumConsumer` instance.
-
-Never fetch the trusted operator set from the same API that supplies the attestation. Do not use a sample/test operator set as a production trust anchor.
+Use the contract binding generated by Aztec codegen. Supply the configuration
+from your trusted deployment, not from the server returning the certificate.
 
 ```ts
+import { Fr } from '@aztec-labs/aztec.js/fields';
+import { Capsule } from '@aztec-labs/aztec.js/tx';
+import { buildVdiCapsule } from '@vdi-protocol/aztec-sdk';
 import {
-  VDIClient,
-  checkAttestation,
-  createQuorumCapsuleConsumeInteraction,
-} from "@vdi_aztec/sdk";
-import type { QuorumOperatorSet } from "@vdi_aztec/sdk";
-import { buildQuorumAttestationCapsule } from "@vdi_aztec/sdk/capsule";
-import { VdiQuorumConsumerContract } from "@vdi_aztec/sdk/contract";
-import operatorSetJson from "./operator_set.json" with { type: "json" };
+  VdiClient, consumerConstructorArgs, decodeConsumerResult, forFeed,
+  supportedFeeds, type ConsumerDeployment,
+} from "@vdi-protocol/aztec-sdk";
 
-const operatorSet = operatorSetJson as QuorumOperatorSet; // pin this configuration in your app
-const client = new VDIClient({ endpoint: process.env.VDI_API_URL! });
+const policy: ConsumerDeployment = {
+  network: networkDescriptor, // canonical descriptor, not its hash
+  operatorSetId, operatorSetCommitment, publicKeys, // trusted, ordered keys
+  maxTtl: 2400n, maxAge: 600n, // local one-minute stack
+};
+const deployArgs = await consumerConstructorArgs(policy);
+const deployment = VdiConsumerContract.deploy(wallet, ...deployArgs);
 
-// `consumer` is a VdiQuorumConsumerContract instance, already deployed.
-// `wallet`, `account`, and `fee` are initialized by your Aztec application.
-const attestation = await client.getLatest("BTC/USD");
-const decoded = checkAttestation(attestation, {
-  maxAgeSeconds: 900,
-  expect: { operatorSetId: operatorSet.id },
-});
-
-const capsule = buildQuorumAttestationCapsule(
-  consumer.address,
-  account.address,
-  attestation,
-  operatorSet,
-);
-const interaction = createQuorumCapsuleConsumeInteraction(consumer, capsule);
-
-// Simulation returns the value after contract-side verification.
-const { result: verifiedValue } = await interaction.simulate({
-  from: account.address,
-  fee,
-});
-await interaction.send({ from: account.address, fee });
-
-console.log("Verified private value:", String(verifiedValue));
+// One deployed consumer address for the entire registry.
+const client = new VdiClient("http://127.0.0.1:8080/api");
+console.log(supportedFeeds);
+const config = forFeed(policy, "BTC/USD");
+const prepared = await client.prepare(config);
+const interaction = consumer.methods.consume_from_capsule(prepared.expectedFeed)
+    .with({ capsules: [buildVdiCapsule(consumer.address, accountAddress, prepared, { Fr, Capsule })] });
+const { result } = await interaction.simulate({ from: accountAddress });
+const decoded = decodeConsumerResult(config.profile, result);
 ```
 
-The deployment constructor for the reference consumer expects the operator-set commitment, BTC and ETH feed IDs, decimals, operator-set ID, and maximum age. The commitment must be computed from the exact operator set pinned by the application; see [`QUORUM.md`](../../QUORUM.md) and the `vdi-commitment` Go command.
+The example uses the local numeric feed scale and 40-minute TTL. Verify
+those values for your deployment. Neither building a deployment nor
+simulating an interaction sends a transaction.
 
-A fresh round can be consumed more than once. The reference contract rejects a round older than the last accepted round; it does not implement one-time consumption. Applications requiring one-time use must add their own policy.
-
-## Package entry points
-
-| Import | Main exports | Aztec dependency |
-|---|---|---|
-| `@vdi_aztec/sdk` | `VDIClient`, `checkAttestation`, `decodePayload`, `validateOperatorSet`, `quorumCapsuleFields`, `createQuorumCapsuleConsumeInteraction`, `VDIError` | No wallet required for API / validation functions; Aztec types are peer types |
-| `@vdi_aztec/sdk/capsule` | `buildQuorumAttestationCapsule` | Yes |
-| `@vdi_aztec/sdk/contract` | `VdiQuorumConsumerContract` generated reference binding | Yes |
-
-## API reference
-
-### `VDIClient`
+## Read another feed at the same address
 
 ```ts
-new VDIClient({ endpoint, timeoutMs?, fetch? })
+const session = forFeed(policy, "NYSE/MARKET_STATUS");
+const next = await client.prepare(session);
+const read = await consumer.methods.consume_from_capsule(next.expectedFeed)
+    .with({ capsules: [buildVdiCapsule(consumer.address, accountAddress, next, { Fr, Capsule })] }).simulate({ from: accountAddress });
+console.log(decodeConsumerResult(session.profile, read.result));
+const cursor = await consumer.methods.last_round(next.expectedFeed).simulate({ from: accountAddress });
 ```
 
-| Method | Description |
-|---|---|
-| `getFeeds(signal?)` | Lists feeds served by the API |
-| `getFeed(feed, signal?)` | Reads a feed snapshot from an operator node |
-| `getLatest(feed, signal?)` | Gets the latest 3-of-5 quorum certificate |
-| `getAttestation(feed, roundId, signal?)` | Gets a specific historical certificate |
+The only private argument is the expected feed ID, not the schema hash.
+A calling contract must bind it to the asset or session it intends to use.
+The five constructor parameters apply to every feed. Old bindings are incompatible.
+Use the SDK and consumer built from the same registry revision.
 
-Feed identifiers accept `BTC/USD` and `BTC-USD`. `roundId` accepts an unsigned 64-bit integer as `bigint`, `number` (safe integers only), or decimal string.
+## Reusing a round
 
-### Validation and Capsule helpers
+There is no caller allowlist. Any account or contract can use the same
+attestation repeatedly while it is current and fresh. The optional
+`lastRound` is an inclusive lower bound. The contract also checks that
+the header digest for an equal round matches the one already stored.
+A newer round replaces the previous one for that feed only. The signed expiry and maximum
+observation age apply on every call. Enforce one-time actions in your app.
 
-| Function | Description |
-|---|---|
-| `decodePayload(payloadHex)` | Decodes the canonical 107-byte Attestation v1 payload |
-| `checkAttestation(attestation, options?)` | Checks payload/API consistency, expected fields, expiry and optional max age |
-| `validateOperatorSet(set)` | Validates a distinct-key 3-of-5 operator set and sorts operators by ID |
-| `quorumCapsuleFields(attestation, set)` | Returns the exact 132 Fields expected by Noir |
-| `buildQuorumAttestationCapsule(contract, scope, attestation, set)` | Creates the scoped Aztec Capsule in slot 2 |
-| `createQuorumCapsuleConsumeInteraction(consumer, capsule)` | Attaches the Capsule to `verify_and_consume_from_capsule` |
+When upgrading from a single-feed deployment, [migrate the instance](../../docs/migration.md) and regenerate bindings. Never reuse another feed’s lastRound floor.
 
-`checkAttestation` does not cryptographically verify signatures. The consumer contract must verify the operator-set commitment and three distinct signatures in Noir.
+Use `client.prepare(config, { round: 123n, lastRound: 122n, signal })` to
+request a specific round. Times are Unix seconds; optional `now` overrides
+local time for offline tests only. Pass an optional fetch implementation as
+the second constructor argument. For already downloaded JSON, use
+`prepareConsumption(wire, config, options)` instead. Operator snake_case
+and Explorer camelCase are supported. Only raw canonical bytes are used.
 
-### Errors
+| Profile | Result |
+| --- | --- |
+| `{ kind: "uint", scale: 6 }` | bigint mantissa and pinned scale |
+| `{ kind: "market_status" }` | pre_market, open, post_market, closed, halted or unknown |
+| `{ kind: "drand_mainnet" }` | DRAND/MAINNET beacon round (bigint) and 32 randomness bytes |
+| `{ kind: "drand_quicknet" }` | DRAND/QUICKNET beacon round (bigint) and 32 randomness bytes |
 
-Errors are instances of `VDIError` and expose a stable `code`, including `INVALID_ARGUMENT`, `BAD_RESPONSE`, `INVALID_PAYLOAD`, `INVALID_ATTESTATION`, `INVALID_SIGNATURE`, `MISMATCH`, `EXPIRED`, `TOO_OLD`, `NOT_FOUND`, `HTTP`, `NETWORK`, `TIMEOUT`, and `ABORTED`.
+## Trust boundary
 
-## Run the end-to-end test
+Preflight checks header policy, exact 3-of-5 certificate structure, scalar
+ranges, key encodings, commitments and canonical typed CBOR. It does **not**
+verify Schnorr signatures or recompute the operator-set commitment. The
+contract performs those checks. Neither a successful preflight nor the
+`preview` returned by it is an authenticated oracle result. The standalone
+`decodeFeedValue(profile, bytes)` only parses the committed value format.
+For drand, operators verify BLS; this SDK checks chain, verified flag,
+signature sizes and SHA-256(signature) against randomness.
 
-The repository E2E test uses the public VDI API, Aztec testnet, sponsored fees, and the configured operator set. It deploys a quorum consumer, consumes BTC twice using the same fresh round, then consumes ETH.
+The consumer ABI uses 384 value bytes and 256 manifest bytes, zero-padded
+with explicit lengths. Oversized inputs and extra signatures are rejected.
 
-```bash
-git clone https://github.com/QwaQ-dev/vdi_aztec.git
-cd vdi_aztec/client/typescript
-npm install
-npm run codegen     # requires the pinned Aztec 6.0.0 CLI
-npm run test:e2e
-```
+## Test coverage
 
-Defaults and overrides are documented in [`tests/e2e/README.md`](tests/e2e/README.md). The repository pins Aztec 6.0.0, while the current Aztec Testnet documentation lists 6.1.0. This version mismatch has not been validated in this environment. Do not treat the testnet E2E as verified until the contract toolchain, JS lockfile and target network version are aligned and the test passes. If upgrading, change the Noir pin, JS lockfile and generated artifact together. This is an integration test, not a production deployment guide.
-
-## Develop the SDK from source
-
-```bash
-cd client/typescript
-npm install
-npm run codegen     # required: tests and contract entry point use generated bindings
-npm run typecheck
-npm test
-npm run build
-```
-
-Install the pinned Aztec CLI if it is not already available:
-
-```bash
-VERSION=6.0.0 bash -i <(curl -sL https://install.aztec.network/6.0.0)
-```
-
-After changing the Noir consumer, regenerate its TypeScript binding and artifact with the Aztec 6.0.0 CLI before building / publishing:
-
-```bash
-npm run codegen
-npm run typecheck
-npm test
-npm run build
-```
-
-The `prepublishOnly` lifecycle runs code generation, type checking, unit tests, and the package build. Publish only after confirming the generated contract artifact matches the exact contract release being documented.
-
-## Publish the quorum release
-
-The repository manifest is `@vdi_aztec/sdk@0.2.1`. The npm registry currently exposes `0.1.0` as latest (legacy single-signer); publish `0.2.1` before telling application developers to install the quorum SDK:
-
-```bash
-npm login
-npm publish --access public
-npm view @vdi_aztec/sdk version
-```
-
-`npm publish` runs `prepublishOnly`, including `codegen`, type checking, unit tests and the package build. It requires the Aztec 6 CLI and valid npm publisher credentials. Do not change the version to an already-published version; increment `package.json` and `package-lock.json` together for subsequent releases. After publication, update the README and website status to indicate that `0.2.1` is available, and verify `npm view @vdi_aztec/sdk version` returns the intended release.
-
-## Security notes
-
-- The API response, SDK, Capsule and operator-set JSON delivered by an API are untrusted inputs.
-- Pin the operator set and its commitment from a source you independently trust.
-- The Noir contract is the cryptographic security boundary.
-- A 3-of-5 quorum tolerates two unavailable operators, but it does not provide Byzantine safety against equivocation by the overlapping signer; see [`QUORUM.md`](../../QUORUM.md).
-- Operator signatures do not prove that upstream providers are truthful or independent.
-- VDI is experimental and unaudited.
-
-MIT. See [`LICENSE`](LICENSE).
-
-
-## Use cases for the SDK and verifier
-
-- **App-side preflight without a proof:** inspect a returned attestation, decode its value/metadata, detect malformed or inconsistent payload fields, and reject expired/too-old data before asking PXE to prove a contract call. This is a convenience/risk-reduction step, not cryptographic verification.
-- **Custom private DeFi consumer:** use SDK transport and Capsule helpers while importing `vdi_verifier` directly into a custom Noir contract for collateral checks, private lending limits, liquidation triggers, vault rules or private limit orders.
-- **Independent verifier integration:** consume API certificates in a Go service or Explorer and verify signatures against a pinned operator set before storing or displaying verified status.
-- **Custom data-driven Aztec app:** extend feed adapters and policy in the Oracle, then keep application-specific acceptance conditions in the Consumer contract.
-
-For the reusable Noir package's Git dependency and exported functions, see [`../../contracts/vdi_verifier/README.md`](../../contracts/vdi_verifier/README.md).
+Unit tests use frozen V2 vectors, synthetic typed values and mock HTTP.
+In the source repository, run `./scripts/test-e2e.sh` from the root to
+exercise real operator and Explorer responses against a local Aztec network.
+See `tests/e2e/live.mjs` for the deployment and transaction code.

@@ -40,15 +40,15 @@ export function OperatorDetailPage({ operatorId, navigate, data }) {
           <p className="phi-text-sm text-[#F4F0E9]/55 mt-[0.382rem] max-w-xl">{op.note}</p>
         </div>
         <div className="font-mono phi-text-sm text-[#F4F0E9]/60 space-y-[0.236rem]">
-          <div>operator_set_id: {op.operatorSetId ?? '—'}</div>
-          <div>latest_round: {op.latestRound !== null ? `#${op.latestRound}` : '—'}</div>
+          <div>operator_set_id: {op.operatorSetId ?? '- '}</div>
+          <div>latest_round: {op.latestRound !== null ? `#${op.latestRound}` : '- '}</div>
         </div>
       </div>
 
       {op.pubKeyX && (
         <div className="rounded-lg border border-white/10 bg-[#292929]/60 p-[1rem] space-y-[0.786rem]">
           <h2 className="phi-text-micro uppercase tracking-wider text-[#F4F0E9]/55">
-            {data.live ? 'Grumpkin Public Key (public, from the operator set)' : 'Grumpkin Public Key (Demo Reference — never expose private keys)'}
+            {data.live ? 'Grumpkin Public Key (public, from the operator set)' : 'Grumpkin Public Key (Demo Reference -  never expose private keys)'}
           </h2>
           {[['x', op.pubKeyX], ['y', op.pubKeyY]].map(([coord, val]) => (
             <div key={coord} className="space-y-[0.236rem]">
@@ -102,8 +102,8 @@ export function OperatorDetailPage({ operatorId, navigate, data }) {
                     <td className="py-[0.382rem] pr-[1rem]">{t.at.replace('T', ' ').replace('Z', '')}</td>
                     <td className="py-[0.382rem] pr-[1rem]">{t.ok ? 'ok' : 'failed'}</td>
                     <td className="py-[0.382rem] pr-[1rem]">{t.latencyMs} ms</td>
-                    <td className="py-[0.382rem] pr-[1rem]">{t.latestRound ? `#${t.latestRound}` : '—'}</td>
-                    <td className="py-[0.382rem]">{t.error || '—'}</td>
+                    <td className="py-[0.382rem] pr-[1rem]">{t.latestRound ? `#${t.latestRound}` : '- '}</td>
+                    <td className="py-[0.382rem]">{t.error || '- '}</td>
                   </tr>
                 ))}
               </tbody>

@@ -33,7 +33,7 @@ html { background-color: #151515; font-size: 16px; scroll-behavior: smooth; }
 @media (min-width: 1024px) {
     .phi-docs-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
+        grid-template-columns: minmax(16rem, 0.38fr) minmax(0, 1fr);
         gap: var(--phi-space-5);
     }
 }

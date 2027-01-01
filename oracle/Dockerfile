@@ -6,12 +6,12 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 
-COPY . .
+COPY cmd/ ./cmd/
+COPY internal/ ./internal/
+COPY pkg/ ./pkg/
 # SQLite driver is pure Go (modernc.org/sqlite), so cgo is not needed
 ENV CGO_ENABLED=0
-RUN go build -trimpath -ldflags="-s -w" -o /out/api ./cmd/api \
- && go build -trimpath -ldflags="-s -w" -o /out/reporter ./cmd/reporter \
- && go build -trimpath -ldflags="-s -w" -o /out/vdi-node ./cmd/vdi-node \
+RUN go build -trimpath -ldflags="-s -w" -o /out/vdi-node ./cmd/vdi-node \
  && go build -trimpath -ldflags="-s -w" -o /out/genkey ./cmd/genkey
 
 FROM alpine:3.23
@@ -23,6 +23,5 @@ COPY --from=build /out/ /usr/local/bin/
 
 USER vdi
 WORKDIR /data
-ENV VDI_DB=/data/vdi.db VDI_ADDR=:1234
-EXPOSE 1234
-CMD ["api"]
+EXPOSE 8081
+CMD ["vdi-node"]

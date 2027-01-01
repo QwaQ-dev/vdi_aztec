@@ -14,20 +14,20 @@ type coinmarketcap struct{}
 func init() { Register(&coinmarketcap{}) }
 
 func (*coinmarketcap) Name() string  { return "coinmarketcap" }
-func (*coinmarketcap) Env() []string { return []string{"COINMARKETCAP_API"} }
+func (*coinmarketcap) Env() []string { return []string{"COINMARKETCAP_API_KEY"} }
 
 type cmcEntry struct {
 	Cmcrank *int `json:"cmc_rank"`
 	Quote   struct {
 		USD struct {
-			Price       *float64 `json:"price"`
-			LastUpdated string   `json:"last_updated"`
+			Price       json.RawMessage `json:"price"`
+			LastUpdated string          `json:"last_updated"`
 		} `json:"USD"`
 	} `json:"quote"`
 }
 
 func (*coinmarketcap) FetchPrices(ctx context.Context, symbols []string) (map[string]Quote, error) {
-	key, err := requireEnv("COINMARKETCAP_API")
+	key, err := requireEnv("COINMARKETCAP_API_KEY")
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +63,8 @@ func (*coinmarketcap) FetchPrices(ctx context.Context, symbols []string) (map[st
 
 		for i := range list {
 			e := &list[i]
-			if e.Quote.USD.Price == nil {
+			price, _, parseErr := parseDecimalRaw(e.Quote.USD.Price)
+			if parseErr != nil || price <= 0 {
 				continue
 			}
 			rank := math.MaxInt
@@ -83,7 +84,11 @@ func (*coinmarketcap) FetchPrices(ctx context.Context, symbols []string) (map[st
 		if err != nil {
 			continue
 		}
-		out[symbol] = Quote{Price: *best.Quote.USD.Price, Timestamp: t.Unix()}
+		price, decimal, parseErr := parseDecimalRaw(best.Quote.USD.Price)
+		if parseErr != nil || price <= 0 {
+			continue
+		}
+		out[symbol] = Quote{Price: price, Decimal: decimal, Timestamp: t.Unix()}
 	}
 
 	return out, nil

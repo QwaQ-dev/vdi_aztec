@@ -2,103 +2,142 @@ import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { StatusBadge } from '../components/StatusBadge';
 import { CopyButton } from '../components/CopyButton';
+import { FEED_CATALOG } from '../constants/feedCatalog';
+
+function normalizeFeedId(id = '') {
+  return id.replaceAll('-', '/').toUpperCase();
+}
 
 export function FeedDetailPage({ feedId, navigate, data }) {
-  const feed = data.feeds.find((f) => f.id === feedId) || data.feeds[0];
+  const catalogFeed = FEED_CATALOG.find((item) => item.id === normalizeFeedId(feedId));
+  const liveFeed = (data.feeds || []).find((item) =>
+    normalizeFeedId(item.name || item.id) === normalizeFeedId(feedId)
+  );
+  const feed = liveFeed ? { ...catalogFeed, ...liveFeed } : catalogFeed;
+
   if (!feed) {
     return (
-      <div className="space-y-[1.618rem]">
-        <button
-          type="button"
-          onClick={() => navigate('feeds')}
-          className="inline-flex items-center gap-[0.382rem] phi-text-sm text-[#F4F0E9]/60 hover:text-[#F4F0E9]"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Feeds
+      <div className="space-y-4">
+        <button type="button" onClick={() => navigate('feeds')}
+          className="inline-flex items-center gap-2 phi-text-body text-[#F4F0E9]/60 hover:text-[#F4F0E9]">
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Feed Catalog
         </button>
-        <p className="phi-text-body text-[#F4F0E9]/65">No feeds are known yet.</p>
+        <p className="phi-text-body text-[#F4F0E9]/65">This feed is not present in the catalog.</p>
       </div>
     );
   }
 
+  const hasLiveTelemetry = data.live && liveFeed?.attestation;
+  const stats = hasLiveTelemetry ? [
+    ['Signatures', liveFeed.signers],
+    ['Threshold', liveFeed.threshold],
+    ['Round', liveFeed.roundId],
+    ['Issued', liveFeed.issuedAt],
+    ['Expires', liveFeed.validUntil],
+    ['Operator set', liveFeed.operatorSetId],
+  ] : [];
+
   return (
     <div className="space-y-[1.618rem]">
-      <button
-        type="button"
-        onClick={() => navigate('feeds')}
-        className="inline-flex items-center gap-[0.382rem] phi-text-sm text-[#F4F0E9]/60 hover:text-[#F4F0E9]"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to Feeds
+      <button type="button" onClick={() => navigate('feeds')}
+        className="inline-flex items-center gap-2 phi-text-body text-[#F4F0E9]/60 hover:text-[#F4F0E9]">
+        <ArrowLeft className="w-3.5 h-3.5" /> Back to Feed Catalog
       </button>
 
-      <div className="flex flex-wrap items-start justify-between gap-[1rem] border-b border-white/10 pb-[1.618rem]">
-        <div className="space-y-[0.618rem] max-w-2xl">
-          <div className="flex items-center gap-[0.786rem]">
-            <h1 className="font-sora phi-text-h2 font-bold text-[#F4F0E9]">{feed.name}</h1>
-            <StatusBadge status={feed.freshness} />
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-[1.618rem]">
+        <div className="space-y-3 max-w-2xl">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-sora phi-text-h2 font-bold text-[#F4F0E9]">{feed.id}</h1>
+            <StatusBadge status={feed.status} />
+            {data.live && liveFeed && <StatusBadge status={liveFeed.freshness} />}
           </div>
-          <p className="phi-text-sm text-[#F4F0E9]/60 leading-[1.618]">{feed.description}</p>
+          <p className="font-sora phi-text-lead text-[#F4F0E9]/80">{feed.name}</p>
+          <p className="phi-text-body text-[#F4F0E9]/60 leading-[1.618]">{feed.description}</p>
         </div>
-        <div className="text-right">
-          <span className="phi-text-sm text-[#F4F0E9]/50 block">{data.live ? 'Latest Value' : 'Demo Value'}</span>
-          <span className="font-sora phi-text-h2 font-bold tabular-nums text-[#F4F0E9]">
-            {feed.latestValue ?? '—'}
+        <div className="min-w-[180px] rounded-lg border border-white/10 bg-[#292929]/50 p-4">
+          <span className="phi-text-body text-[#F4F0E9]/45 block">
+            {hasLiveTelemetry ? (liveFeed.freshness === 'Valid' ? 'Latest value' : 'Historical value') : feed.status === 'implemented' ? 'Telemetry unavailable' : 'Availability'}
           </span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-[1rem] phi-text-sm font-mono">
-        {[
-          ['decimals', feed.decimals],
-          ['source_count', feed.sourceCount],
-          ['spread_bps', feed.spreadBps],
-          ['operator_set_id', feed.operatorSetId],
-        ].map(([k, v]) => (
-          <div key={k} className="rounded-lg border border-white/10 bg-[#292929]/60 p-[1rem]">
-            <span className="text-[#F4F0E9]/45 block mb-[0.236rem]">{k}</span>
-            <span className="text-[#F4F0E9] phi-text-body font-semibold">{v ?? '—'}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="rounded-lg border border-white/10 bg-[#292929]/50 p-[1.618rem] space-y-[1rem]">
-        <div className="flex flex-wrap items-center justify-between gap-[0.618rem]">
-          <h2 className="font-sora phi-text-body font-semibold text-[#F4F0E9]">
-            107-Byte Payload Hex Preview
-          </h2>
-          <CopyButton text={feed.payloadHex || ''} label="Copy Hex" />
-        </div>
-        <div className="font-mono phi-text-sm text-[#F4F0E9]/85 break-all bg-[#151515] border border-white/10 rounded p-[0.786rem]">
-          {feed.payloadHex || '—'}
-        </div>
-        <div className="flex items-center gap-[0.786rem] pt-[0.618rem] border-t border-white/5 phi-text-sm text-[#F4F0E9]/60">
-          <img
-            src="./images/mascot_standing.jpeg"
-            alt="VDI Mascot awaiting telemetry"
-            className="w-10 h-10 rounded-md object-cover border border-white/10 opacity-75 shrink-0"
-          />
-          {data.live ? (
-            <span>
-              {feed.roundId != null
-                ? `Verified against the operator set: ${feed.signers} of ${feed.threshold} operators signed round #${feed.roundId}.`
-                : 'No certified attestation has been seen for this feed yet.'}{' '}
-              {feed.attestationId && (
-                <button
-                  type="button"
-                  onClick={() => navigate('attestations', feed.attestationId)}
-                  className="text-[#D6A66A] hover:underline"
-                >
-                  View attestation
-                </button>
-              )}
-            </span>
-          ) : (
-            <span>
-              Awaiting live telemetry connection. Displayed value and payload hex are demo data for
-              round #{feed.roundId}.
-            </span>
+          <span className="font-sora phi-text-h3 font-semibold tabular-nums text-[#F4F0E9] block mt-2">
+            {hasLiveTelemetry ? (liveFeed.latestValue ?? '- ') : feed.status === 'planned' ? 'Planned' : '- '}
+          </span>
+          {hasLiveTelemetry && liveFeed.observedAt && (
+            <span className="font-mono phi-text-sm text-[#F4F0E9]/40 block mt-2">Observed {liveFeed.observedAt}</span>
           )}
         </div>
       </div>
+
+      <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {[
+          ['Feed ID', feed.id],
+          ['Schema', feed.schema ? feed.schema + ' v' + feed.schemaVersion : 'Not reported'],
+          ['Category', feed.category.replaceAll('_', ' ')],
+          ['Value type', feed.valueType || 'Not finalized'],
+          ['Unit', feed.unit || 'Not applicable / not specified'],
+        ].map(([label, value]) => (
+          <div key={label} className="rounded-lg border border-white/10 bg-[#292929]/45 p-4">
+            <span className="phi-text-sm uppercase tracking-wider text-[#F4F0E9]/40 block">{label}</span>
+            <span className="phi-text-body font-medium text-[#F4F0E9] block mt-1 capitalize">{value}</span>
+          </div>
+        ))}
+      </section>
+
+      {feed.possibleValues && (
+        <section className="rounded-lg border border-white/10 bg-[#292929]/40 p-4 space-y-2">
+          <h2 className="font-sora font-semibold">Possible values</h2>
+          <div className="flex flex-wrap gap-2">
+            {feed.possibleValues.map((value) => <span key={value} className="font-mono phi-text-body rounded border border-white/10 px-2 py-1 text-[#F4F0E9]/70">{value}</span>)}
+          </div>
+        </section>
+      )}
+
+      {hasLiveTelemetry ? (
+        <>
+          <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {stats.map(([label, value]) => (
+              <div key={label} className="rounded-lg border border-white/10 bg-[#292929]/60 p-4">
+                <span className="font-mono phi-text-sm text-[#F4F0E9]/45 block">{label}</span>
+                <span className="font-mono phi-text-body font-semibold text-[#F4F0E9]">{value ?? '- '}</span>
+              </div>
+            ))}
+          </section>
+          <section className="rounded-lg border border-white/10 bg-[#292929]/50 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-sora font-semibold">V2 attestation digest</h2>
+              {liveFeed.digest && <CopyButton text={liveFeed.digest} label="Copy digest" />}
+            </div>
+            <div className="font-mono phi-text-body text-[#F4F0E9]/80 break-all bg-[#151515] border border-white/10 rounded p-3">
+              {liveFeed.digest || 'No certificate available'}
+            </div>
+            {liveFeed.attestation?.typedValue && typeof liveFeed.attestation.typedValue === 'object' && (
+              <dl className="grid gap-3 sm:grid-cols-2">
+                {Object.entries(liveFeed.attestation.typedValue).map(([key, value]) => (
+                  <div key={key} className="min-w-0 border-t border-white/10 pt-2">
+                    <dt className="text-sm text-[#D6A66A]">{key.replaceAll('_', ' ')}</dt>
+                    <dd className="mt-1 break-all font-mono text-sm">{String(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <p className="phi-text-body text-[#F4F0E9]/50">
+              {liveFeed.roundId != null
+                ? `Explorer verified ${liveFeed.signers} signatures for round #${liveFeed.roundId}. Required threshold: ${liveFeed.threshold}. Anyone can reuse this round while it is current and within the consumer time limits.`
+                : 'No certified attestation has been reported for this feed.'}
+            </p>
+          </section>
+        </>
+      ) : (
+        <section className="rounded-lg border border-white/10 bg-[#292929]/40 p-5 space-y-2">
+          <h2 className="font-sora font-semibold">
+            {feed.status === 'planned' ? 'Planned feed' : 'Implemented feed'}
+          </h2>
+          <p className="phi-text-body text-[#F4F0E9]/60 leading-relaxed">
+            {feed.status === 'planned'
+              ? 'This feed is planned. The operator registry does not provide it yet.'
+              : 'No certificate is available from Explorer for this feed.'}
+          </p>
+        </section>
+      )}
     </div>
   );
 }

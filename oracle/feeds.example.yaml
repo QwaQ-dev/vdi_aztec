@@ -1,0 +1,323 @@
+# VDI V2 numeric feed registry. Numeric feeds are encoded as canonical V2
+# decimal values and signed by the V2-only operator runtime.
+feeds:
+  # Crypto: three independent market-data adapters where available.
+  - id: BTC/USD
+    group: crypto
+    decimals: 8
+    min_sources: 2
+    max_age: 10m
+    max_deviation_pct: 3
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources:
+      - { provider: coingecko, symbol: bitcoin }
+      - { provider: coinmarketcap, symbol: BTC }
+      - { provider: bybit, symbol: BTCUSDT }
+  - id: ETH/USD
+    group: crypto
+    decimals: 8
+    min_sources: 2
+    max_age: 10m
+    max_deviation_pct: 3
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources:
+      - { provider: coingecko, symbol: ethereum }
+      - { provider: coinmarketcap, symbol: ETH }
+      - { provider: bybit, symbol: ETHUSDT }
+  - id: SOL/USD
+    group: crypto
+    decimals: 8
+    min_sources: 2
+    max_age: 10m
+    max_deviation_pct: 3
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources:
+      - { provider: coingecko, symbol: solana }
+      - { provider: coinmarketcap, symbol: SOL }
+      - { provider: bybit, symbol: SOLUSDT }
+  - id: BNB/USD
+    group: crypto
+    decimals: 8
+    min_sources: 2
+    max_age: 10m
+    max_deviation_pct: 3
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources:
+      - { provider: coingecko, symbol: binancecoin }
+      - { provider: coinmarketcap, symbol: BNB }
+      - { provider: bybit, symbol: BNBUSDT }
+  - id: XRP/USD
+    group: crypto
+    decimals: 8
+    min_sources: 2
+    max_age: 10m
+    max_deviation_pct: 3
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources:
+      - { provider: coingecko, symbol: ripple }
+      - { provider: coinmarketcap, symbol: XRP }
+      - { provider: bybit, symbol: XRPUSDT }
+  - id: ADA/USD
+    group: crypto
+    decimals: 8
+    min_sources: 2
+    max_age: 10m
+    max_deviation_pct: 3
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources:
+      - { provider: coingecko, symbol: cardano }
+      - { provider: coinmarketcap, symbol: ADA }
+      - { provider: bybit, symbol: ADAUSDT }
+  - id: DOGE/USD
+    group: crypto
+    decimals: 8
+    min_sources: 2
+    max_age: 10m
+    max_deviation_pct: 3
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources:
+      - { provider: coingecko, symbol: dogecoin }
+      - { provider: coinmarketcap, symbol: DOGE }
+      - { provider: bybit, symbol: DOGEUSDT }
+  - id: AVAX/USD
+    group: crypto
+    decimals: 8
+    min_sources: 2
+    max_age: 10m
+    max_deviation_pct: 3
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources:
+      - { provider: coingecko, symbol: avalanche-2 }
+      - { provider: coinmarketcap, symbol: AVAX }
+      - { provider: bybit, symbol: AVAXUSDT }
+  - id: LINK/USD
+    group: crypto
+    decimals: 8
+    min_sources: 2
+    max_age: 10m
+    max_deviation_pct: 3
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources:
+      - { provider: coingecko, symbol: chainlink }
+      - { provider: coinmarketcap, symbol: LINK }
+      - { provider: bybit, symbol: LINKUSDT }
+  - id: DOT/USD
+    group: crypto
+    decimals: 8
+    min_sources: 2
+    max_age: 10m
+    max_deviation_pct: 3
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources:
+      - { provider: coingecko, symbol: polkadot }
+      - { provider: coinmarketcap, symbol: DOT }
+      - { provider: bybit, symbol: DOTUSDT }
+  - id: AZTEC/USD
+    group: crypto
+    decimals: 8
+    min_sources: 2
+    max_age: 10m
+    max_deviation_pct: 3
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources:
+      - { provider: coingecko, symbol: aztec }
+      - { provider: coinmarketcap, symbol: AZTEC }
+      - { provider: bybit, symbol: AZTECUSDT }
+  - id: ZEC/USD
+    group: crypto
+    decimals: 8
+    min_sources: 2
+    max_age: 10m
+    max_deviation_pct: 3
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources:
+      - { provider: coingecko, symbol: zcash }
+      - { provider: coinmarketcap, symbol: ZEC }
+
+  # US stocks and ETFs: Finnhub only. Twelve Data credits are reserved for FX,
+  # which has no other source. On a paid plan you can add it back here.
+  - id: AAPL/USD
+    group: stock
+    decimals: 6
+    min_sources: 1
+    max_age: 15m
+    max_deviation_pct: 5
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources: [{ provider: finnhub, symbol: AAPL }]
+  - id: MSFT/USD
+    group: stock
+    decimals: 6
+    min_sources: 1
+    max_age: 15m
+    max_deviation_pct: 5
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources: [{ provider: finnhub, symbol: MSFT }]
+  - id: GOOGL/USD
+    group: stock
+    decimals: 6
+    min_sources: 1
+    max_age: 15m
+    max_deviation_pct: 5
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources: [{ provider: finnhub, symbol: GOOGL }]
+  - id: NVDA/USD
+    group: stock
+    decimals: 6
+    min_sources: 1
+    max_age: 15m
+    max_deviation_pct: 5
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources: [{ provider: finnhub, symbol: NVDA }]
+  - id: TSLA/USD
+    group: stock
+    decimals: 6
+    min_sources: 1
+    max_age: 15m
+    max_deviation_pct: 5
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources: [{ provider: finnhub, symbol: TSLA }]
+  - id: AMZN/USD
+    group: stock
+    decimals: 6
+    min_sources: 1
+    max_age: 15m
+    max_deviation_pct: 5
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources: [{ provider: finnhub, symbol: AMZN }]
+  - id: META/USD
+    group: stock
+    decimals: 6
+    min_sources: 1
+    max_age: 15m
+    max_deviation_pct: 5
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources: [{ provider: finnhub, symbol: META }]
+  - id: SPY/USD
+    group: etf
+    decimals: 6
+    min_sources: 1
+    max_age: 15m
+    max_deviation_pct: 5
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources: [{ provider: finnhub, symbol: SPY }]
+  - id: QQQ/USD
+    group: etf
+    decimals: 6
+    min_sources: 1
+    max_age: 15m
+    max_deviation_pct: 5
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources: [{ provider: finnhub, symbol: QQQ }]
+  - id: GLD/USD
+    group: etf
+    decimals: 6
+    min_sources: 1
+    max_age: 15m
+    max_deviation_pct: 5
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources: [{ provider: finnhub, symbol: GLD }]
+  - id: TLT/USD
+    group: etf
+    decimals: 6
+    min_sources: 1
+    max_age: 15m
+    max_deviation_pct: 5
+    deviation_pct: 0.5
+    heartbeat: 1h
+    sources: [{ provider: finnhub, symbol: TLT }]
+
+  # FX: Twelve Data exchange/price API; symbols use BASE/QUOTE notation.
+  - id: EUR/USD
+    group: forex
+    decimals: 8
+    min_sources: 1
+    max_age: 20m
+    max_deviation_pct: 2
+    deviation_pct: 0.25
+    heartbeat: 1h
+    sources: [{ provider: twelve-data, symbol: EUR/USD }]
+  - id: GBP/USD
+    group: forex
+    decimals: 8
+    min_sources: 1
+    max_age: 20m
+    max_deviation_pct: 2
+    deviation_pct: 0.25
+    heartbeat: 1h
+    sources: [{ provider: twelve-data, symbol: GBP/USD }]
+  - id: AUD/USD
+    group: forex
+    decimals: 8
+    min_sources: 1
+    max_age: 20m
+    max_deviation_pct: 2
+    deviation_pct: 0.25
+    heartbeat: 1h
+    sources: [{ provider: twelve-data, symbol: AUD/USD }]
+  - id: NZD/USD
+    group: forex
+    decimals: 8
+    min_sources: 1
+    max_age: 20m
+    max_deviation_pct: 2
+    deviation_pct: 0.25
+    heartbeat: 1h
+    sources: [{ provider: twelve-data, symbol: NZD/USD }]
+  - id: JPY/USD
+    group: forex
+    decimals: 8
+    min_sources: 1
+    max_age: 20m
+    max_deviation_pct: 2
+    deviation_pct: 0.25
+    heartbeat: 1h
+    sources: [{ provider: twelve-data, symbol: JPY/USD }]
+  - id: CHF/USD
+    group: forex
+    decimals: 8
+    min_sources: 1
+    max_age: 20m
+    max_deviation_pct: 2
+    deviation_pct: 0.25
+    heartbeat: 1h
+    sources: [{ provider: twelve-data, symbol: CHF/USD }]
+  - id: CAD/USD
+    group: forex
+    decimals: 8
+    min_sources: 1
+    max_age: 20m
+    max_deviation_pct: 2
+    deviation_pct: 0.25
+    heartbeat: 1h
+    sources: [{ provider: twelve-data, symbol: CAD/USD }]
+  - id: CNY/USD
+    group: forex
+    decimals: 8
+    min_sources: 1
+    max_age: 20m
+    max_deviation_pct: 2
+    deviation_pct: 0.25
+    heartbeat: 1h
+    sources: [{ provider: twelve-data, symbol: CNY/USD }]

@@ -15,5 +15,15 @@ quorum/
 .altare/
 oracle/data/
 website/frontend/node_modules/
-website/frontend/dist/
+website/frontend/dist/*
+!website/frontend/dist/assets/
+!website/frontend/dist/index.html
 .env*
+!/oracle/.env.example
+
+# Local builds and developer tooling
+/contracts/*/target/
+/codegenCache.json
+/client/typescript/*.tgz
+*.sqlite
+*.sqlite-*

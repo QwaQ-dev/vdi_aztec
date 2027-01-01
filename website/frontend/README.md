@@ -1,37 +1,18 @@
-# VDI Explorer frontend
+# Explorer frontend
 
-React frontend for the VDI Explorer. It includes the network dashboard, operator and feed views, attestation explorer, developer quick start, and documentation pages.
-
-## Run
+React and Vite, Node ≥24.15. From this directory:
 
 ```bash
-npm install
-VITE_API_URL=http://localhost:8090 npm run dev
-npm run build
+npm ci
+VITE_API_URL=disabled npm run dev
 ```
 
-`VITE_API_URL` is the Explorer backend origin (for example `http://localhost:8090`). If it is unset or the backend cannot be reached, the frontend uses built-in fallback fixtures and clearly labels them `DEMO DATA`; it must not represent fallback values as live telemetry.
+For live development replace `disabled` with the Explorer origin (local Compose: `http://127.0.0.1:8080`, no /api suffix). Allow the Vite origin in the [backend](../../oracle/cmd/backend/README.md). For a same-origin deployment build with `VITE_API_URL=/ npm run build` and serve dist through the backend. Variables are baked into the bundle; never include secrets.
 
-## Data flow
+The dashboard loads on mount and every 15 seconds. Unreachable snapshots switch to labeled demo data. Individual missing certificates are not filled with demo values. See [HTTP examples](API_INTEGRATION.md).
 
-- `src/api/vdiApi.js` calls `/api/v1/*` on the Explorer backend.
-- `src/App.jsx` loads a snapshot on startup and refreshes it every 15 seconds.
-- The refresh control requests a backend poll before loading the snapshot.
-- Pages receive live data through props; fallback fixtures are used only when the API is unavailable.
-- Attestations are identified by `feed:round` (for example `BTC-USD:6000123`), because round IDs are shared across feeds.
-- The backend verifies quorum certificates against its configured operator set before storing them.
+## Update the documentation
 
-## Developer portal and docs
+Docs opens [What is VDI?](../../docs/project/overview.md); Developers opens the [SDK guide](../../client/typescript/README.md). Edit the Markdown source, not the generated bundle. Register new pages in [docsTree.js](src/constants/docsTree.js) with a stable slug and repository-relative path. Add external inputs to [the Docker build](../../Dockerfile.explorer) and check its [ignore rules](../../Dockerfile.explorer.dockerignore). Keep the repository layout when building; Vite imports Markdown outside the frontend directory.
 
-The Developers page includes SDK quickstart, API endpoints, a non-cryptographic Attestation Preflight/decoder, a signature-format demo clearly marked as non-cryptographic, and integration use cases including direct Git import of the Noir library. Docs includes separate API Reference pages for TypeScript SDK and Noir verifier, plus protocol, Oracle, consumer, security and operations. Keep these pages synchronized with `client/typescript/README.md`, `QUORUM.md`, and the Go / Noir source whenever interfaces change.
-
-## Tests
-
-The frontend test suite uses Vitest, jsdom and Testing Library:
-
-```bash
-npm test          # offline fallback-mode test; API port is intentionally unavailable
-npm run test:live # requires a running 3-of-5 network and Explorer backend
-```
-
-The live test expects real operator telemetry and verified quorum certificates. It must not be used against fallback fixtures.
+Run `npm test` for offline navigation and fallback checks, then `npm run build`. Run `node e2e/docs.mjs` with Firefox installed to check every guide at desktop and mobile widths. With a running local quorum use `npm run test:live`; [full E2E](../../docs/testing.md) also checks Firefox and Aztec.

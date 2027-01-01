@@ -1,56 +1,41 @@
-# VDI Explorer backend
+# Explorer backend
 
-Part of the working 3-of-5 quorum. Run the commands below from `oracle/`.
+The [backend](main.go) polls the public operator APIs, verifies V2
+certificates against the configured set, and stores history in SQLite.
+It is not a signer. Do not give it operator private keys.
 
-Polls the operators' public APIs, **cryptographically verifies every certificate against the configured operator set**, stores the
-verified history in SQLite, and serves `/api/v1/*` for the Explorer UI.
+## Run locally
+
+The [local stack](../../../README.md#run-a-local-quorum) serves Explorer on
+port 8080 and uses container hostnames for operator URLs. To run the Go
+backend outside Docker instead, use a public registry with host-reachable
+URLs. The host normally cannot resolve the Docker names node1 to node5. From the repository root:
 
 ```bash
-go run ./cmd/backend -operator-set operator_set.json -listen :8090 -db explorer.db
-go test ./internal/explorer
+cd oracle
+go run ./cmd/backend -operator-set "$VDI_OPERATOR_SET_FILE" \
+  -v2-network-descriptor "$VDI_V2_NETWORK_DESCRIPTOR" \
+  -listen 127.0.0.1:8090 -db explorer.db
 ```
 
-| Flag | Default | |
-|---|---|---|
-| `-operator-set` | `operator_set.json` | public keys and URLs of the operators |
-| `-listen` | `:8090` | |
-| `-db` | `explorer.db` | verified history + heartbeats (SQLite) |
-| `-poll` | `10s` | polling interval |
-| `-node-timeout` | `2s` | per-request timeout; one stuck operator cannot hang a cycle |
-| `-tick` | `5m` | slot length, until an operator reports its own |
-| `-cors-origin` | `*` | set to the site's origin in production |
-| `-retention` | `720h` | how long certificates are kept |
-| `-static` | empty | directory with the built frontend (empty = API only) |
+Set both variables in your shell first. Use the same descriptor bytes as
+the operators. The default poll period is 10 seconds, request timeout
+2 seconds and retention 30 days. Set `-static` to a built frontend directory
+to serve it alongside the API. Set `-cors-origin` to the intended origin.
+Enable `-trust-proxy` only behind a proxy that controls forwarded headers.
 
-## API
+## Verify operation
 
-| Route | Returns |
-|---|---|
-| `GET /api/v1/overview[?refresh=1]` | `networkStatus, activeOperators, configuredOperators, quorumModel, feedsCount, feeds, latestAttestationRound/Feed, lastUpdatedUtc, conflicts, isDemo`. `refresh=1` polls now (rate-limited). |
-| `GET /api/v1/operators`, `/operators/{id}` | the 5 slots (`op-1`..): `overallStatus, connectivity, apiHealth, dataFreshness, signingHealth, verification, quorumParticipation, lastHeartbeat, latestRound, operatorSetId, pubKeyX/Y, configuredFeeds, note`; detail adds `telemetry` (last 50 polls) |
-| `GET /api/v1/feeds`, `/feeds/{id}` | `id` (`BTC-USD`), `name`, `feedIdHex`, `latestValue` ("3,200.00000000"), `rawValue`, `decimals`, `observedAt/issuedAt/validUntil`, `sourceCount`, `spreadBps`, `roundId`, `freshness`, `payloadHex`, `signers`, `threshold`, `attestationId` |
-| `GET /api/v1/attestations?q=&limit=&cursor=` | `{items, nextCursor}`, newest first; `q` matches round, feed, digest; limit max 200 |
-| `GET /api/v1/attestations/{id}` | one attestation: decoded fields, `payloadHex`, `digest`, `signatures[]` (`sigS/sigE` = first, for the single-signature UI) |
-| `GET /api/v1/decode?hex=` | server-side decoder with the same rules as the browser's |
-| `GET /api/v1/operator-set` | the public operator set |
-| `GET /v1/feeds`, `/v1/attestations/{feed}/latest`, `/{round}` | operator-style routes served from the verified store, with `ETag` and short `Cache-Control`; `pkg/vdiclient` can use the Explorer as an endpoint |
+- `GET /health` checks the backend. `GET /api/v2/overview?refresh=1`
+  requests an updated snapshot.
+- `/api/v2/operators`, `/api/v2/operator-set` and `/api/v2/feeds` expose
+  measured operators, public configuration and feed definitions.
+- `GET /api/v2/attestations?limit=10` lists recent results. Append
+  `/BTC/USD/latest` or `/BTC/USD/{round}` to the attestations path instead
+  of using the query to retrieve one certificate.
+- [Feed proposals](../../../docs/feed-proposals.md) are separate writes.
+  Telegram notifications are optional and are not part of consensus.
 
-**Attestation ids are `feed:round` (`BTC-USD:6000123`).** Round ids are `time / slot`, shared by all
-feeds, so a round number alone is ambiguous (a bare number returns 409 with the candidates).
-
-## What the statuses mean (everything is measured, otherwise `Unknown`)
-
-* `connectivity` Reachable/Unreachable: did the last poll answer. `Unknown` before the first poll.
-* `apiHealth`: the operator answers and identifies itself correctly (right id and operator set). `Degraded` otherwise.
-* `dataFreshness`: age of the newest certificate the operator serves (`Stale` after 1.5 slots, `Expired` past `valid_until`).
-* `verification`: `Verified` if what it served in the last poll verified against the operator set, `Invalid` if any certificate failed. Failed certificates are never stored.
-* `signingHealth` / `quorumParticipation`: from signatures inside recent certificates. **A leader stops at the threshold, so a healthy operator can be absent from several certificates.** Absence only becomes `Degraded` after 12 recent certificates without a signature; before that it is `Unknown`.
-* `networkStatus`: `Healthy` only if at least the threshold of operators is reachable, every feed is `Fresh`, and there is no conflict. `Offline` if nobody answers. `Unknown` before the first poll.
-* `conflicts`: two different, individually valid certificates for one round (the case 3-of-5 cannot exclude). The first is kept, the event is counted and makes the network `Degraded`.
-
-## Security
-
-* No private keys: it reads only the public operator set. Operator URLs are not exposed in responses.
-* Ingestion validates payload length (107 bytes), domain, field consistency, operator set, all signatures, timestamp order and a future-`issued_at` bound before anything is written.
-* `latest` can never move backwards; stored history is append-only.
-* Bounded inputs: `q` ≤ 100 chars, `limit` ≤ 200, body size limited, parameterised SQL.
+Explorer attestation responses use camelCase fields; the [operator API](../../../docs/api/v2.md)
+uses snake_case. The SDK accepts both. The Explorer operator-set response retains snake_case fields such as `network_id` and `public_key_x`. Check expiry independently of
+historical verification. From the Go module run `go test ./internal/explorer`.

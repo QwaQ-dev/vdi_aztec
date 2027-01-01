@@ -8,3 +8,9 @@
 quorum
 client
 contracts
+
+!client/typescript/README.md
+!client/typescript/package.json
+!contracts/README.md
+!contracts/vdi_consumer/README.md
+!contracts/vdi_verifier/README.md

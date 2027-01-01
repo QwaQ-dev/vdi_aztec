@@ -8,7 +8,8 @@ import (
 )
 
 type Quote struct {
-	Price     float64
+	Price     float64 // numeric aggregation input; Decimal is retained for exact V2 encoding
+	Decimal   string  // source decimal representation for exact V2 encoding
 	Timestamp int64
 }
 
@@ -46,6 +47,12 @@ func CheckEnv() []string {
 	var missing []string
 	for _, p := range registry {
 		for _, e := range p.Env() {
+			if (p.Name() == "finnhub" || p.Name() == "twelve-data") && providerKeySlot(e) != "" {
+				if providerKeyMissing(e) {
+					missing = append(missing, fmt.Sprintf("%s: missing assigned slot key %s", p.Name(), providerKeyName(e, providerKeySlot(e))))
+				}
+				continue
+			}
 			if os.Getenv(e) == "" {
 				missing = append(missing, fmt.Sprintf("%s: %s", p.Name(), e))
 			}

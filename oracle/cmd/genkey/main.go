@@ -20,6 +20,7 @@ import (
 	"os"
 
 	"github.com/QwaQ-dev/vdi_aztec/internal/attest"
+	"github.com/QwaQ-dev/vdi_aztec/internal/attestv2"
 )
 
 func fail(err error) {
@@ -43,11 +44,11 @@ func main() {
 
 	// self-check with the same code the oracle uses
 	msg := big.NewInt(42)
-	s, e, err := attest.SchnorrSign(sk, msg)
+	sig, err := attestv2.SignDigest(sk, msg)
 	if err != nil {
 		fail(err)
 	}
-	if !attest.SchnorrVerify(pk, s, e, msg) {
+	if !attestv2.VerifyDigest(pk, msg, sig) {
 		fail(fmt.Errorf("self-verification failed"))
 	}
 

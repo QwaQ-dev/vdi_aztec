@@ -1,2 +1,2 @@
 [workspace]
-members = ["vdi_consumer_contract", "vdi_consumer_test"]
+members = ["vdi_consumer_contract", "vdi_consumer_test", "vdi_example"]

@@ -2,6 +2,7 @@ package providers
 
 import (
 	"context"
+	"encoding/json"
 	"net/url"
 	"strings"
 )
@@ -11,15 +12,15 @@ type coingecko struct{}
 func init() { Register(&coingecko{}) }
 
 func (*coingecko) Name() string  { return "coingecko" }
-func (*coingecko) Env() []string { return []string{"COINGECKO_API"} }
+func (*coingecko) Env() []string { return []string{"COINGECKO_API_KEY"} }
 
 type cgItem struct {
-	USD           *float64 `json:"usd"`
-	LastUpdatedAt int64    `json:"last_updated_at"`
+	USD           json.RawMessage `json:"usd"`
+	LastUpdatedAt int64           `json:"last_updated_at"`
 }
 
 func (*coingecko) FetchPrices(ctx context.Context, ids []string) (map[string]Quote, error) {
-	key, err := requireEnv("COINGECKO_API")
+	key, err := requireEnv("COINGECKO_API_KEY")
 	if err != nil {
 		return nil, err
 	}
@@ -37,11 +38,11 @@ func (*coingecko) FetchPrices(ctx context.Context, ids []string) (map[string]Quo
 
 	out := make(map[string]Quote, len(data))
 	for id, v := range data {
-		if v.USD == nil {
+		price, decimal, err := parseDecimalRaw(v.USD)
+		if err != nil || price <= 0 {
 			continue
 		}
-
-		out[id] = Quote{Price: *v.USD, Timestamp: v.LastUpdatedAt}
+		out[id] = Quote{Price: price, Decimal: decimal, Timestamp: v.LastUpdatedAt}
 	}
 
 	return out, nil

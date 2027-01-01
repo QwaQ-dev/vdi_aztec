@@ -3,7 +3,10 @@ package aggregator
 import (
 	"context"
 	"fmt"
+	"log/slog"
+	"sort"
 	"sync"
+	"time"
 
 	"github.com/QwaQ-dev/vdi_aztec/internal/config"
 	"github.com/QwaQ-dev/vdi_aztec/internal/providers"
@@ -20,6 +23,21 @@ func Collect(ctx context.Context, feeds []config.Feed) (map[string][]Labeled, ma
 		for prov, sym := range f.Sources {
 			bySrc[prov] = append(bySrc[prov], sym)
 		}
+	}
+	// A provider receives each symbol only once even when multiple feed IDs
+	// reference it. Stable ordering makes requests and diagnostics reproducible.
+	for provider, symbols := range bySrc {
+		seen := make(map[string]struct{}, len(symbols))
+		unique := make([]string, 0, len(symbols))
+		for _, symbol := range symbols {
+			if _, ok := seen[symbol]; ok {
+				continue
+			}
+			seen[symbol] = struct{}{}
+			unique = append(unique, symbol)
+		}
+		sort.Strings(unique)
+		bySrc[provider] = unique
 	}
 
 	var (
@@ -42,16 +60,28 @@ func Collect(ctx context.Context, feeds []config.Feed) (map[string][]Labeled, ma
 				return
 			}
 
+			started := time.Now()
+			slog.Debug("provider collection started", "provider", name, "requested_symbols", len(syms), "symbols", syms)
 			q, err := p.FetchPrices(ctx, syms)
+			if err == nil && len(q) == 0 {
+				err = fmt.Errorf("provider returned no quotes for %d requested symbols", len(syms))
+			}
+			missing := make([]string, 0)
+			for _, symbol := range syms {
+				if _, ok := q[symbol]; !ok {
+					missing = append(missing, symbol)
+				}
+			}
+			if err != nil {
+				slog.Warn("provider collection completed with errors", "provider", name, "requested", len(syms), "returned", len(q), "missing", missing, "duration", time.Since(started), "error", err)
+			} else {
+				slog.Debug("provider collection completed", "provider", name, "requested", len(syms), "returned", len(q), "missing", missing, "duration", time.Since(started))
+			}
 
 			mu.Lock()
 			defer mu.Unlock()
 
-			if err != nil {
-				errs[name] = err
-				return
-			}
-			got[name] = q
+			recordProviderResult(got, errs, name, q, err)
 		}()
 	}
 
@@ -67,4 +97,21 @@ func Collect(ctx context.Context, feeds []config.Feed) (map[string][]Labeled, ma
 	}
 
 	return out, errs
+}
+
+// recordProviderResult retains partial quotes even when the provider also
+// reports failures for other requested symbols.
+func recordProviderResult(
+	got map[string]map[string]providers.Quote,
+	errs map[string]error,
+	name string,
+	quotes map[string]providers.Quote,
+	err error,
+) {
+	if len(quotes) > 0 {
+		got[name] = quotes
+	}
+	if err != nil {
+		errs[name] = err
+	}
 }

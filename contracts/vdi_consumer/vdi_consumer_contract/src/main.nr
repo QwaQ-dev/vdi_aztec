@@ -1,174 +1,152 @@
 pub mod capsule;
-
+mod feeds;
+mod policy;
+mod packing;
+mod rounds;
+mod numeric;
+mod typed;
 use aztec::macros::aztec;
 
 #[aztec]
-pub contract Main {
-    use aztec::macros::functions::{external, initializer, only_self};
-    use aztec::macros::storage::storage;
+pub contract VdiConsumer {
     use aztec::oracle::capsules;
-    use aztec::state_vars::{Map, PublicImmutable, PublicMutable};
-
+    use crate::capsule::VdiCapsule;
+    use crate::policy::policy;
+    use crate::numeric::timestamp;
+    use crate::packing::{pack, unpack};
+    use crate::rounds::is_update;
+    use crate::typed::decode;
+    use aztec::{
+        macros::{functions::{external, internal, initializer, only_self, view}, storage::storage},
+        state_vars::{Map, PublicImmutable, PublicMutable},
+    };
     use std::embedded_curve_ops::{EmbeddedCurvePoint, EmbeddedCurveScalar};
-
-    use vdi_verifier::{Attestation, verify_attestation};
-
-    use crate::capsule::{AttestationCapsule, VDI_ATTESTATION_SLOT};
+    use vdi_verifier::{attestation_v2_digest, V2OperatorSignature, verify_v2_quorum_header};
 
     #[storage]
-    struct Storage<Context> {
-        public_key_x: PublicImmutable<Field, Context>,
-        public_key_y: PublicImmutable<Field, Context>,
-
-        feed_id: PublicImmutable<Field, Context>,
-        decimals: PublicImmutable<u8, Context>,
-        operator_set_id: PublicImmutable<u32, Context>,
-
-        max_age: PublicImmutable<u64, Context>,
-
-        // Only the round counter is public. The price never touches public state.
-        last_round_ids: Map<Field, PublicMutable<u64, Context>, Context>,
+    struct Storage<C> {
+        network: PublicImmutable<[u128; 2], C>,
+        set_id: PublicImmutable<u32, C>,
+        commitment: PublicImmutable<Field, C>,
+        ttl: PublicImmutable<u64, C>,
+        age: PublicImmutable<u64, C>,
+        last_round: Map<Field, PublicMutable<u64, C>, C>,
+        last_digest: Map<Field, PublicMutable<Field, C>, C>,
     }
 
+    #[external("public")]
     #[initializer]
-    #[external("private")]
     fn constructor(
-        public_key_x: Field,
-        public_key_y: Field,
-        feed_id: Field,
-        decimals: u8,
-        operator_set_id: u32,
-        max_age: u64,
+        network: [u8; 32],
+        set_id: u32,
+        commitment: Field,
+        ttl: u64,
+        age: u64,
     ) {
-        self.enqueue_self._initialize(
-            public_key_x,
-            public_key_y,
-            feed_id,
-            decimals,
-            operator_set_id,
-            max_age,
-        );
+        assert((ttl > 0) & (age > 0));
+        self.storage.network.initialize(pack(network));
+        self.storage.set_id.initialize(set_id);
+        self.storage.commitment.initialize(commitment);
+        self.storage.ttl.initialize(ttl);
+        self.storage.age.initialize(age);
     }
 
-    #[external("public")]
-    #[only_self]
-    fn _initialize(
-        public_key_x: Field,
-        public_key_y: Field,
-        feed_id: Field,
-        decimals: u8,
-        operator_set_id: u32,
-        max_age: u64,
-    ) {
-        self.storage.public_key_x.initialize(public_key_x);
-        self.storage.public_key_y.initialize(public_key_y);
-        self.storage.feed_id.initialize(feed_id);
-        self.storage.decimals.initialize(decimals);
-        self.storage.operator_set_id.initialize(operator_set_id);
-        self.storage.max_age.initialize(max_age);
-    }
-
-    /// Capsule path: the attestation is delivered through the PXE, not through arguments.
-    /// Returns the verified price to the caller only (private return value, nothing public).
     #[external("private")]
-    fn verify_and_consume_from_capsule() -> u128 {
-        // Capsules are scoped by (contract, account): only the caller's own capsule is read.
+    fn consume_from_capsule(expected_feed: [u8; 32]) -> (u64, [u8; 32]) {
+        // V2 IDs have a zero prefix and fit in a field without reduction.
+        let mut slot: Field = 0;
+        for i in 0..32 {
+            slot = slot * 256 + expected_feed[i] as Field;
+        }
         let scope = self.msg_sender();
-
-        // Safety: capsule loads are unconstrained. Every field is verified below
-        // (domain, field rules, feed/decimals/operator set, Schnorr signature).
-        let maybe_capsule: Option<AttestationCapsule> = unsafe {
-            capsules::load(self.address, VDI_ATTESTATION_SLOT, scope)
-        };
-        assert(maybe_capsule.is_some(), "no attestation capsule");
-        let cap = maybe_capsule.unwrap();
-
-        let public_key = EmbeddedCurvePoint::new(
-            self.storage.public_key_x.read(),
-            self.storage.public_key_y.read(),
-        );
-        let s = EmbeddedCurveScalar::new(cap.s_lo, cap.s_hi);
-        let e = EmbeddedCurveScalar::new(cap.e_lo, cap.e_hi);
-
-        let attestation: Attestation = verify_attestation(
-            cap.payload,
-            public_key,
-            s,
-            e,
-            self.storage.feed_id.read(),
-            self.storage.decimals.read(),
-            self.storage.operator_set_id.read(),
-        );
-
-        assert(attestation.round_id > 0);
-
-        self.enqueue_self._consume_round(
-            attestation.feed_id,
-            attestation.round_id,
-            attestation.observed_at,
-            attestation.valid_until,
-        );
-
-        // Application logic would use the price here, in private.
-        attestation.value
+        // Safety: PXE is untrusted. Verify exactly as for explicit arguments.
+        let maybe: Option<VdiCapsule> = unsafe { capsules::load(self.address, slot, scope) };
+        assert(maybe.is_some(), "VDI missing capsule");
+        let c = maybe.unwrap();
+        self.internal.verify(c.header, c.keys, c.indices, c.limbs, c.value, c.value_len, c.manifest, c.manifest_len, expected_feed)
     }
 
-    /// Args path, kept for the transition period. Same checks, same public footprint.
-    #[external("private")]
-    fn verify_and_consume(
-        payload: [u8; 107],
-        s_lo: Field,
-        s_hi: Field,
-        e_lo: Field,
-        e_hi: Field,
-    ) {
-        let public_key = EmbeddedCurvePoint::new(
-            self.storage.public_key_x.read(),
-            self.storage.public_key_y.read(),
+    #[internal("private")]
+    fn verify(
+        header: [u8; 217],
+        keys: [[Field; 2]; 5],
+        indices: [u32; 3],
+        limbs: [[Field; 4]; 3],
+        value: [u8; 384],
+        value_len: u16,
+        manifest: [u8; 256],
+        manifest_len: u16,
+        expected_feed: [u8; 32],
+    ) -> (u64, [u8; 32]) {
+        let (slot, schema, kind, scale, aggregation) = policy(expected_feed);
+        let operators = keys.map(|key| EmbeddedCurvePoint::new(key[0], key[1]));
+        let signatures = [0, 1, 2].map(|i| {
+            V2OperatorSignature {
+                index: indices[i],
+                s: EmbeddedCurveScalar::new(limbs[i][0], limbs[i][1]),
+                e: EmbeddedCurveScalar::new(limbs[i][2], limbs[i][3]),
+            }
+        });
+        let observed = timestamp(header, 146);
+        let issued = timestamp(header, 154);
+        let expiry = timestamp(header, 162);
+        let round = timestamp(header, 170);
+        // Check structural bounds at issuance. Inclusion time and the live replay
+        // cursor are constrained by the enqueued call, not by prover inputs.
+        assert(
+            verify_v2_quorum_header(
+                header,
+                operators,
+                signatures,
+                self.storage.commitment.read(),
+                unpack(self.storage.network.read()),
+                expected_feed,
+                schema,
+                self.storage.set_id.read(),
+                issued,
+                self.storage.ttl.read(),
+                self.storage.age.read(),
+                0,
+                false,
+                value,
+                value_len,
+                manifest,
+                manifest_len,
+            ),
+            "VDI invalid attestation",
         );
-        let s = EmbeddedCurveScalar::new(s_lo, s_hi);
-        let e = EmbeddedCurveScalar::new(e_lo, e_hi);
-
-        let attestation: Attestation = verify_attestation(
-            payload,
-            public_key,
-            s,
-            e,
-            self.storage.feed_id.read(),
-            self.storage.decimals.read(),
-            self.storage.operator_set_id.read(),
+        assert(header[184] == aggregation);
+        let result = decode(
+            value,
+            value_len,
+            kind,
+            scale,
         );
-
-        assert(attestation.round_id > 0);
-
-        self.enqueue_self._consume_round(
-            attestation.feed_id,
-            attestation.round_id,
-            attestation.observed_at,
-            attestation.valid_until,
-        );
+        self.enqueue_self.accept(slot, round, attestation_v2_digest(header), observed, issued, expiry);
+        result
     }
 
-    /// Public freshness + replay protection. Receives no price.
     #[external("public")]
     #[only_self]
-    fn _consume_round(feed_id: Field, round_id: u64, observed_at: u64, valid_until: u64) {
-        // Block timestamp lags the operator clock, so there is deliberately no
-        // `issued_at <= now` / `observed_at <= now` check.
+    fn accept(slot: Field, round: u64, digest: Field, observed: u64, issued: u64, expiry: u64) {
         let now = self.context.timestamp();
-
-        assert(now < valid_until, "attestation expired");
-        assert(now <= observed_at + self.storage.max_age.read(), "attestation too old");
-
-        let last_round_id = self.storage.last_round_ids.at(feed_id).read();
-        assert(round_id >= last_round_id, "stale round");
-
-        self.storage.last_round_ids.at(feed_id).write(round_id);
+        assert((issued <= now) & (now < expiry));
+        assert(now - observed <= self.storage.age.read());
+        if is_update(
+            round,
+            digest,
+            self.storage.last_round.at(slot).read(),
+            self.storage.last_digest.at(slot).read(),
+        ) {
+            self.storage.last_round.at(slot).write(round);
+            self.storage.last_digest.at(slot).write(digest);
+        }
     }
 
-    /// Last accepted round for this contract's feed (0 before the first consume).
     #[external("public")]
-    fn get_last_round_id() -> u64 {
-        self.storage.last_round_ids.at(self.storage.feed_id.read()).read()
+    #[view]
+    fn last_round(feed: [u8; 32]) -> u64 {
+        let (slot, _, _, _, _) = policy(feed);
+        self.storage.last_round.at(slot).read()
     }
 }

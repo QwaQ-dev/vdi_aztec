@@ -17,7 +17,8 @@ jobs:
         with:
           go-version-file: oracle/go.mod
       - run: go build ./...
-      - run: go test ./...
+      - run: go vet ./...
+      - run: go test -race ./...
 
   sdk:
     runs-on: ubuntu-latest
@@ -31,15 +32,10 @@ jobs:
           node-version: 24.15.0
           cache: npm
           cache-dependency-path: client/typescript/package-lock.json
-      - name: Install pinned Aztec 6.0.0 toolchain
-        shell: bash
-        run: |
-          VERSION=6.0.0 bash -i <(curl -sL https://install.aztec.network/6.0.0)
-          source ~/.bashrc
-          echo "$PATH" >> "$GITHUB_PATH"
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build
 
   noir-verifier:
     runs-on: ubuntu-latest
@@ -50,3 +46,19 @@ jobs:
           toolchain: 1.0.0
       - run: nargo test
         working-directory: contracts/vdi_verifier
+  explorer:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+          cache: npm
+          cache-dependency-path: website/frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: ./node_modules/.bin/vitest run tests/consumer.test.js
+      - run: npm run build
