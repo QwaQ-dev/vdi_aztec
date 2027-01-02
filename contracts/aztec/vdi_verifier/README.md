@@ -31,5 +31,5 @@ to trusted policy and use the exact committed bytes.
 
 Run `nargo test` here with Nargo 1.0.0. From the repository root run
 `bash scripts/test-v2-crosscheck.sh` for Go and both Noir suites.
-Compare changes against the [wire contract](../../spec/attestation-v2.md)
-and [frozen vectors](../../spec/v2-vectors.json).
+Compare changes against the [wire contract](../../../spec/attestation-v2.md)
+and [frozen vectors](../../../spec/v2-vectors.json).

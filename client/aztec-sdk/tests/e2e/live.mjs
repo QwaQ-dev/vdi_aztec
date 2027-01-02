@@ -26,7 +26,7 @@ const { loadContractArtifact } = await load("aztec.js/abi");
 const { Capsule } = await load("aztec.js/tx");
 const { Fr } = await load("aztec.js/fields");
 const { Contract } = await load("aztec.js/contracts");
-const artifact = loadContractArtifact(read("contracts/vdi_consumer/target/vdi_consumer_contract-VdiConsumer.json"));
+const artifact = loadContractArtifact(read("contracts/aztec/vdi_consumer/target/vdi_consumer_contract-VdiConsumer.json"));
 const altare = process.env.VDI_ALTARE === "1";
 const altareDir = resolve(root, process.env.VDI_ALTARE_DIR || "oracle/data/altare-15m-set200");
 const registryPath = altare ? resolve(altareDir, "operator_set.json") : "quorum/operator_set.json";
@@ -191,7 +191,7 @@ try {
     console.log("CAPSULE", config.feed);
   }
   if (btc && eth) {
-    const example = loadContractArtifact(read("contracts/vdi_consumer/target/vdi_example-VdiExample.json"));
+    const example = loadContractArtifact(read("contracts/aztec/vdi_consumer/target/vdi_example-VdiExample.json"));
     const {contract: app} = await Contract.deploy(wallet, example, []).send({from});
     const vdi = createCapsuleClient(explorer, trusted, {Fr, Capsule});
     const capsules = await Promise.all([btc, eth].map(({config,att}) =>

@@ -19,6 +19,6 @@ Binary fields use base64 in JSON. Decode once. CBOR is the underlying binary for
 
 For a numeric feed, the unit and decimal scale are part of the schema. The value commitment binds the encoded answer to that schema. The contract must check its expected schema and use the number it decoded from the committed bytes. A separate caller-supplied price is not authenticated by verifying a certificate.
 
-The current consumer pads the value to 384 bytes and the manifest to 256 bytes for fixed-size Noir arguments. Actual lengths travel separately. Padding is not part of the original CBOR. Use the [SDK](../../client/typescript/README.md) rather than constructing the arrays by hand.
+The current consumer pads the value to 384 bytes and the manifest to 256 bytes for fixed-size Noir arguments. Actual lengths travel separately. Padding is not part of the original CBOR. Use the [SDK](../../client/aztec-sdk/README.md) rather than constructing the arrays by hand.
 
 Next: [how operators sign](signatures.md) and the [wire specification](../../spec/attestation-v2.md).

@@ -14,6 +14,8 @@ the last accepted round for ETH/USD.
 Read the [security notes](docs/SECURITY.md)
 before deploying a contract or configuring keys.
 
+[Roadmap: VDI 0.4 — Multichain Core](docs/ROADMAP-0.4.md) · [Local EVM pilot](contracts/evm/README.md)
+
 ## VDI 0.3.0 · Attestation V2
 
 [What is VDI?](docs/project/overview.md) · [Architecture](docs/project/architecture.md) · [Use cases](docs/project/applications.md) · [Start here](docs/start.md) · [Use Explorer](docs/explorer.md) · [Run the BTC/USD example](docs/integration.md) · [Migrate and check testnet](docs/migration.md) · [Build the website](website/README.md)
@@ -22,7 +24,7 @@ before deploying a contract or configuring keys.
 
 - [Read prices, sessions and randomness at one address](docs/project/multi-feed.md).
 - [Inspect all 25 feed IDs and update the compiled registry](docs/project/registry.md).
-- [Build the Aztec workspace](contracts/README.md) and [check the ABI](contracts/vdi_consumer/README.md).
+- [Build the Aztec workspace](contracts/README.md) and [check the ABI](contracts/aztec/vdi_consumer/README.md).
 
 The SDK selects the feed with `forFeed(policy, name)`. A schema describes how to
 decode an answer, not which asset it belongs to. The calling application must
@@ -54,6 +56,6 @@ and shutdown. Local keys and the in-process signer are for testing only.
 | Data flow and verification | [Architecture](docs/feed-architecture.md), [Quorum](docs/QUORUM.md) |
 | Go services | [Oracle](oracle/README.md), [Explorer backend](oracle/cmd/backend/README.md) |
 | Add a feed or data source | [Feeds](oracle/FEEDS.md), [Providers](oracle/PROVIDERS.md), [Proposals](docs/feed-proposals.md) |
-| Integrate an application | [TypeScript SDK](client/typescript/README.md), [Aztec contracts](contracts/README.md) |
+| Integrate an application | [TypeScript SDK](client/aztec-sdk/README.md), [Aztec contracts](contracts/README.md) |
 | Protocol and API | [Wire specification](spec/attestation-v2.md), [Vectors](spec/v2-vectors.json), [HTTP API](docs/api/v2.md), [OpenAPI](spec/openapi-v2.yaml) |
 | Submit a change | [Contributing](CONTRIBUTING.md), [Tests and local E2E](docs/testing.md) |

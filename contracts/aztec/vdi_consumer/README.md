@@ -5,7 +5,7 @@ Build with `aztec compile` and run `aztec test` here. Run
 Noir verifier and consumer tests. The Aztec compiler reports Brillig constraint
 diagnostics inside aztec-nr 6.2.0; review before production use.
 
-[Read different feed types at one address](../../docs/project/multi-feed.md) · [Registry and upgrade guide](../../docs/project/registry.md)
+[Read different feed types at one address](../../../docs/project/multi-feed.md) · [Registry and upgrade guide](../../../docs/project/registry.md)
 
 ## Deployment policy
 
@@ -22,7 +22,7 @@ must select its expected ID from trusted application policy, not copy it
 from untrusted witnesses. A lending contract must hardcode or otherwise
 constrain the allowed ID for its collateral.
 
-The [generator](../../oracle/cmd/gen-consumer-feeds/main.go) reads the
+The [generator](../../../oracle/cmd/gen-consumer-feeds/main.go) reads the
 operator registry and uses its canonical schema encoders. After a registry
 change run `(cd oracle && go run ./cmd/gen-consumer-feeds)` from the root.
 Review both generated files, rebuild the SDK and deploy the new contract
@@ -48,8 +48,8 @@ to accommodate chained mainnet beacons. Wire bytes and hashes are unchanged.
 
 ## Consume an attestation
 
-Generate the [contract binding](../README.md) and use the
-[SDK](../../client/typescript/README.md) to derive the deployment arguments
+Generate the [contract binding](../../README.md) and use the
+[SDK](../../../client/aztec-sdk/README.md) to derive the deployment arguments
 and prepare the call. The only private read is `consume_from_capsule(expected_feed: [u8; 32])`.
 The feed ID is the big-endian capsule slot. Scope is the immediate caller:
 the account for direct calls, or the application contract for nested calls.
@@ -82,7 +82,7 @@ write the decoded value to public storage.
 
 Applications that permit only one payout or vote per user must enforce
 that rule in their own state. The oracle does not track who has read a round.
-Single-feed instances require [migration](../../docs/migration.md). Regenerate bindings; the previous eight-argument consume call is incompatible.
+Single-feed instances require [migration](../../../docs/migration.md). Regenerate bindings; the previous eight-argument consume call is incompatible.
 
 Use the private return in the same transaction. Simulation alone never
 updates the cursor. A revert rolls back consumption. Read `last_round(feed_id)`

@@ -3,10 +3,10 @@ oracle/.env
 oracle/cmd/storage/*.db*
 contracts/test
 *.bak
-client/typescript/node_modules
-client/typescript/dist
+client/aztec-sdk/node_modules
+client/aztec-sdk/dist
 oracle/.vscode
-client/typescript/.npmrc
+client/aztec-sdk/.npmrc
 *.db
 *.db-*
 oracle/operator_set.json
@@ -22,8 +22,8 @@ website/frontend/dist/*
 !/oracle/.env.example
 
 # Local builds and developer tooling
-/contracts/*/target/
+/contracts/aztec/*/target/
 /codegenCache.json
-/client/typescript/*.tgz
+/client/aztec-sdk/*.tgz
 *.sqlite
 *.sqlite-*

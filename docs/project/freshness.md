@@ -24,4 +24,4 @@ Suppose the consumer has accepted BTC/USD round 42 with digest A. This does not 
 - **41:** rejected even if its expiry is in the future.
 - **43:** accepted and advances the cursor. Round 42 can no longer be used.
 
-An SDK lastRound option is an inclusive local floor, not a reservation. Another transaction can advance the cursor before yours lands. Fetch a new certificate and simulate again. See [shared consumer state](../../contracts/vdi_consumer/README.md).
+An SDK lastRound option is an inclusive local floor, not a reservation. Another transaction can advance the cursor before yours lands. Fetch a new certificate and simulate again. See [shared consumer state](../../contracts/aztec/vdi_consumer/README.md).

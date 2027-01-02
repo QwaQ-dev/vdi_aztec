@@ -1,6 +1,6 @@
 # Go services
 
-VPS (Altare, 3/5, 15 minutes): [запуск и проверка](ALTARE-set200.md).
+[Operator setup and verification](typed-v2-runtime.md)
 
 Use Go 1.27.5 as declared in [go.mod](go.mod). Run these commands from
 this directory. Building and unit testing do not require a live quorum.

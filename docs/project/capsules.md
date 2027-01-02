@@ -10,7 +10,7 @@ The wallet supplies the certificate through PXE. The only private read on VdiCon
 - Operator set 200 · 3 of 5 · max TTL 2400 s · max observation age 1800 s
 - Commitment: `0x1882800b99fe37b401634230a8ed00810bab3358bbd023c554ef7a331205dfdf`
 
-Use the [SDK preset](../../client/typescript/src/testnet.ts) and [generated binding](../../contracts/README.md). Supply a connected wallet, the binding and an Explorer API base URL ending in /api that serves set 200. An HTTP endpoint is not a source of trusted keys. The descriptor in this deployment ends with a literal slash; do not normalize it.
+Use the [SDK preset](../../client/aztec-sdk/src/testnet.ts) and [generated binding](../../contracts/README.md). Supply a connected wallet, the binding and an Explorer API base URL ending in /api that serves set 200. An HTTP endpoint is not a source of trusted keys. The descriptor in this deployment ends with a literal slash; do not normalize it.
 
 ```js
 import { AztecAddress } from '@aztec-labs/aztec.js/addresses';
@@ -43,7 +43,7 @@ Simulation does not update state. To submit the read, call `await read.send({ fr
 
 ## Two prices inside one dApp
 
-The [example contract](../../contracts/vdi_consumer/vdi_example/src/main.nr) calls the consumer twice. Its BTC and ETH IDs are fixed. In a real application also pin the trusted consumer address instead of letting a borrower choose a verifier.
+The [example contract](../../contracts/aztec/vdi_consumer/vdi_example/src/main.nr) calls the consumer twice. Its BTC and ETH IDs are fixed. In a real application also pin the trusted consumer address instead of letting a borrower choose a verifier.
 
 Here `app` is the deployed VdiExample binding. The capsule target stays the **consumer**. The scope changes to **the immediate caller**, now the dApp. Include that scope when simulating and submitting with the embedded wallet.
 
@@ -63,7 +63,7 @@ console.log(receipt.txHash);
 
 The lookup key is the consumer address, the big-endian 32-byte feed ID as a Field, and the caller scope. Feed IDs have a zero prefix. BTC and ETH occupy different slots even when their schema hashes match. Two rounds of the same feed cannot share the same slot and scope in one request.
 
-The [SDK](../../client/typescript/src/capsule.ts) serializes 884 fields in [Noir order](../../contracts/vdi_consumer/vdi_consumer_contract/src/capsule.nr). PXE supplies untrusted witness data. The circuit verifies the signed header, quorum and artifacts; the public call checks block time and per-feed replay state. The decoded return stays private, but the public cursor and digest can link a read to a published round.
+The [SDK](../../client/aztec-sdk/src/capsule.ts) serializes 884 fields in [Noir order](../../contracts/aztec/vdi_consumer/vdi_consumer_contract/src/capsule.nr). PXE supplies untrusted witness data. The circuit verifies the signed header, quorum and artifacts; the public call checks block time and per-feed replay state. The decoded return stays private, but the public cursor and digest can link a read to a published round.
 
 | Failure | Check |
 | --- | --- |

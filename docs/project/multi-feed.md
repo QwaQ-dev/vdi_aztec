@@ -17,7 +17,7 @@ BTC/USD and ETH/USD use the same USD schema at scale 8. A schema explains how to
 From the repository root, build the SDK. This example uses the public local operator registry created by [local setup](../../README.md#run-a-local-quorum). No running operator or provider request is needed. It prints public metadata only.
 
 ```bash
-(cd client/typescript && npm ci && npm run build)
+(cd client/aztec-sdk && npm ci && npm run build)
 ```
 
 Save as `registry.mjs` at the repository root and run `node registry.mjs`.
@@ -27,7 +27,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import {
   supportedFeeds, forFeed, vdiV2FeedId, consumerConstructorArgs,
-} from './client/typescript/dist/index.js';
+} from './client/aztec-sdk/dist/index.js';
 
 const registry = JSON.parse(readFileSync('quorum/operator_set.json', 'utf8'));
 const report = execFileSync('go', [
@@ -116,4 +116,4 @@ On a fresh instance both return `0n`. Simulation does not change them. Here is w
 | BTC round 41 | 42 | 41 | Rejected as a rollback |
 | BTC certificate with ETH expected ID | 42 | 41 | Rejected before updating either feed |
 
-The [contract tests](../../contracts/vdi_consumer/vdi_consumer_test/src/lib.nr) exercise the two independent cursors and the substitution case. For the complete ABI see [Aztec consumer](../../contracts/vdi_consumer/README.md). For a new feed or schema see [registry changes](registry.md).
+The [contract tests](../../contracts/aztec/vdi_consumer/vdi_consumer_test/src/lib.nr) exercise the two independent cursors and the substitution case. For the complete ABI see [Aztec consumer](../../contracts/aztec/vdi_consumer/README.md). For a new feed or schema see [registry changes](registry.md).

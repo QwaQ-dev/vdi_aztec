@@ -17,7 +17,7 @@ Use integer arithmetic rather than a JavaScript number for the mantissa.
 Market values are `pre_market`, `open`, `post_market`, `closed`, `halted`
 or `unknown`. A missing FX response is not a signed unknown or closed
 status. For drand, peers independently select the scheduled beacon at the UTC slot boundary minus five seconds. Observed time is the beacon publication time, not HTTP retrieval time. The [Go client](internal/typedfeeds/drand.go)
-verifies BLS; the [consumer](../contracts/vdi_consumer/README.md) checks
+verifies BLS; the [consumer](../contracts/aztec/vdi_consumer/README.md) checks
 the signed metadata and randomness, not BLS itself.
 
 ## Add a numeric pair

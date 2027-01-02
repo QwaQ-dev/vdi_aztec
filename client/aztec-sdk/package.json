@@ -7,7 +7,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/QwaQ-dev/vdi_aztec.git",
-    "directory": "client/typescript"
+    "directory": "client/aztec-sdk"
   },
   "homepage": "https://github.com/QwaQ-dev/vdi_aztec#readme",
   "bugs": {

@@ -7,8 +7,8 @@
 | Encode | [Typed values](../oracle/internal/typedfeeds/v2.go) and [V2 codec](../oracle/internal/attestv2/) | Deterministic CBOR, value and manifest commitments, 217-byte header |
 | Sign | [Runtime](../oracle/internal/typedfeeds/runtime.go) and [store](../oracle/internal/store/) | A quorum certificate and its original artifacts on the proposer |
 | Index | [Explorer poller](../oracle/internal/explorer/poller.go) | Verified certificate history across operators |
-| Prepare | [TypeScript SDK](../client/typescript/README.md) | Typed preview and padded private witnesses |
-| Consume | [Aztec consumer](../contracts/vdi_consumer/README.md) | Private result, public timing checks and replay cursor |
+| Prepare | [TypeScript SDK](../client/aztec-sdk/README.md) | Typed preview and padded private witnesses |
+| Consume | [Aztec consumer](../contracts/aztec/vdi_consumer/README.md) | Private result, public timing checks and replay cursor |
 
 ## Diagnosing missing data
 

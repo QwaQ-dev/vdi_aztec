@@ -7,7 +7,7 @@ command -v nargo >/dev/null || { echo "ERROR: nargo is required; Noir suite not 
 echo "== Go V2 reference + shared vectors =="
 (cd "$ROOT/oracle" && go test ./internal/attestv2 ./internal/typedfeeds)
 echo "== Noir V2 verifier =="
-(cd "$ROOT/contracts/vdi_verifier" && nargo test)
+(cd "$ROOT/contracts/aztec/vdi_verifier" && nargo test)
 echo "== Aztec V2 consumer =="
-(cd "$ROOT/contracts/vdi_consumer" && aztec-nargo test)
+(cd "$ROOT/contracts/aztec/vdi_consumer" && aztec test)
 echo "== VDI V2 Go/Noir cross-check suites passed =="

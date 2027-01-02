@@ -33,7 +33,7 @@ console.table({ feed: a.feedId, round: a.roundId, observed: a.observedAt,
   expires: a.validUntil, digest: a.digest });
 ```
 
-Explorer display timestamps are ISO strings. The signed header uses Unix seconds. For application logic, pass the original object to the [SDK](../../client/typescript/README.md) and use bigint fields from its decoded header. JSON numbers can lose precision.
+Explorer display timestamps are ISO strings. The signed header uses Unix seconds. For application logic, pass the original object to the [SDK](../../client/aztec-sdk/README.md) and use bigint fields from its decoded header. JSON numbers can lose precision.
 
 ## Handle failures
 

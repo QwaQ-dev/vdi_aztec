@@ -19,4 +19,4 @@ The consumer enqueues a self-only public check. It enforces block time and the s
 | Feed slot, round, signed digest and observation, issue and expiry times | Decoded value as a separate public storage entry |
 | Matching Explorer record when the digest is known | The calling application's private balance or business inputs |
 
-An application can still reveal information through its own events, public writes or branching behavior. Review those separately. See the [consumer ABI](../../contracts/vdi_consumer/README.md) and [integration walkthrough](../integration.md).
+An application can still reveal information through its own events, public writes or branching behavior. Review those separately. See the [consumer ABI](../../contracts/aztec/vdi_consumer/README.md) and [integration walkthrough](../integration.md).

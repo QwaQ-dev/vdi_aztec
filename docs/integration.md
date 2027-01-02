@@ -5,7 +5,7 @@ This example prepares a BTC/USD read against the [local quorum](../README.md#run
 ## 1. Build the SDK and check the public keys
 
 ```bash
-(cd client/typescript && npm ci && npm run build)
+(cd client/aztec-sdk && npm ci && npm run build)
 (cd oracle && go run ./cmd/vdi-commitment ../quorum/operator_set.json)
 ```
 
@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import {
   VdiClient, forFeed, consumerConstructorArgs,
-} from './client/typescript/dist/index.js';
+} from './client/aztec-sdk/dist/index.js';
 
 const registry = JSON.parse(readFileSync('quorum/operator_set.json', 'utf8'));
 const summary = execFileSync('go', [
@@ -47,7 +47,7 @@ console.log('Unverified preview', header.roundId,
   digits.slice(0, -8) + '.' + digits.slice(-8), 'USD per BTC');
 ```
 
-Expect a round and a price with eight decimal places. The SDK checks policy, structure and commitments, **not Schnorr signatures**. Never settle against this output. In a browser app, ship the reviewed public policy instead of importing Node filesystem or process APIs. For package installation see the [SDK guide](../client/typescript/README.md).
+Expect a round and a price with eight decimal places. The SDK checks policy, structure and commitments, **not Schnorr signatures**. Never settle against this output. In a browser app, ship the reviewed public policy instead of importing Node filesystem or process APIs. For package installation see the [SDK guide](../client/aztec-sdk/README.md).
 
 ## 3. Connect your Aztec application
 
@@ -77,7 +77,7 @@ const { receipt } = await call.send({ from });
 console.log('Transaction', receipt.txHash);
 ```
 
-Simulation alone does not change state. For a price-gated action, enforce the comparison on the private result **inside your contract**, not in JavaScript. For example, a 60,000 USD threshold at scale 8 is 6,000,000,000,000. Prevent duplicate claims in application state; the [shared consumer](../contracts/vdi_consumer/README.md) permits repeat reads.
+Simulation alone does not change state. For a price-gated action, enforce the comparison on the private result **inside your contract**, not in JavaScript. For example, a 60,000 USD threshold at scale 8 is 6,000,000,000,000. Prevent duplicate claims in application state; the [shared consumer](../contracts/aztec/vdi_consumer/README.md) permits repeat reads.
 
 ## 4. Switch feeds without redeploying
 
@@ -100,4 +100,4 @@ const same = await client.prepare(config, {
 console.log(same.header.roundId === header.roundId);
 ```
 
-This should print true while the data remains fresh. A newer accepted round can still invalidate the transaction. Fetch again and re-simulate; never extend expiry to force acceptance. For a complete wallet setup and tests across all four profiles, run the [local E2E](testing.md) and inspect its [working code](../client/typescript/tests/e2e/live.mjs).
+This should print true while the data remains fresh. A newer accepted round can still invalidate the transaction. Fetch again and re-simulate; never extend expiry to force acceptance. For a complete wallet setup and tests across all four profiles, run the [local E2E](testing.md) and inspect its [working code](../client/aztec-sdk/tests/e2e/live.mjs).

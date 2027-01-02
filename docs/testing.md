@@ -7,10 +7,10 @@ SDK type checking and tests, and standalone Noir verifier tests.
 | Component | Toolchain | Command |
 | --- | --- | --- |
 | Go services | Go 1.27.5, CGO and a C compiler for race tests | `(cd oracle && go build ./... && go vet ./... && go test -race ./...)` |
-| SDK | Node >=24.15, npm | `(cd client/typescript && npm ci && npm run typecheck && npm test && npm run build)` |
+| SDK | Node >=24.15, npm | `(cd client/aztec-sdk && npm ci && npm run typecheck && npm test && npm run build)` |
 | Explorer UI and docs | Node ≥24.15, npm, Firefox | `(cd website/frontend && npm ci && npm test && npm run build && node e2e/docs.mjs)` |
-| Verifier | Nargo 1.0.0 | `(cd contracts/vdi_verifier && nargo test)` |
-| Consumer | Aztec 6.2.0 | `(cd contracts/vdi_consumer && aztec compile && aztec test)` |
+| Verifier | Nargo 1.0.0 | `(cd contracts/aztec/vdi_verifier && nargo test)` |
+| Consumer | Aztec 6.2.0 | `(cd contracts/aztec/vdi_consumer && aztec compile && aztec test)` |
 | Cross-check | Go and both Noir toolchains | `bash scripts/test-v2-crosscheck.sh` |
 
 The cross-check runs two Go packages and both Noir suites; run the SDK tests
@@ -38,7 +38,7 @@ setsid and the Aztec 6.2.0 CLI installed via aztec-up. Leave ports 14173,
 18090, 8880 and 8545 free.
 
 ```bash
-npm ci --prefix client/typescript
+npm ci --prefix client/aztec-sdk
 npm ci --prefix website/frontend
 ./scripts/test-e2e.sh
 ```
@@ -48,7 +48,7 @@ opens the production frontend against the live Explorer in [headless
 Firefox](../website/frontend/e2e/explorer.mjs), compiles VdiConsumer and starts
 a fresh local Aztec network. It stops only its own network on exit.
 
-The [chain test](../client/typescript/tests/e2e/live.mjs) checks all five feed
+The [chain test](../client/aztec-sdk/tests/e2e/live.mjs) checks all five feed
 registries and compares Explorer's latest attestation per enabled feed with
 the same round on the operators. The elected leader may be the only node
 serving the full certificate. The test derives the set commitment from the

@@ -32,6 +32,6 @@ are a design proposal; storage primitives alone do not enable failover.
 ```
 
 Use the set ID, commitment and ordered keys from trusted configuration.
-Use the [SDK](../client/typescript/README.md) to assemble the constructor arguments. Never run two signers
+Use the [SDK](../client/aztec-sdk/README.md) to assemble the constructor arguments. Never run two signers
 with the same key and independent databases. Preserve signing locks during
 upgrades; do not reset a volume to clear a signing error.

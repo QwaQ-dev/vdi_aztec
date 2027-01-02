@@ -8,9 +8,9 @@ for port in "${ports[@]}"; do
   curl -fsS --max-time 5 "http://127.0.0.1:$port/ready" >/dev/null
 done
 curl -fsS --max-time 15 'http://127.0.0.1:8080/api/v2/overview?refresh=1' >/dev/null
-(cd client/typescript && npm run typecheck && npm test && npm run build)
+(cd client/aztec-sdk && npm run typecheck && npm test && npm run build)
 (cd website/frontend && VITE_API_URL=http://127.0.0.1:8080 npm run build && node e2e/explorer.mjs && npm test && npm run test:live && ./node_modules/.bin/vitest run tests/consumer.test.js)
-(cd contracts/vdi_consumer && aztec compile)
+(cd contracts/aztec/vdi_consumer && aztec compile)
 
 # Use a fresh clock: Aztec local-network advances L1 time after each tx.
 TMPDIR="$(mktemp -d)"
@@ -30,7 +30,7 @@ for i in {1..120}; do
     exit 1
   fi
   if grep -q 'Server listening on port 18090' "$log" && curl -fsS --max-time 2 http://127.0.0.1:18090/status >/dev/null; then
-    LOG_LEVEL=error node client/typescript/tests/e2e/live.mjs
+    LOG_LEVEL=error node client/aztec-sdk/tests/e2e/live.mjs
     echo "VDI live E2E passed"
     exit 0
   fi

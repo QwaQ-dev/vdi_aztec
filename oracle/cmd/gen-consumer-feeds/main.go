@@ -61,8 +61,8 @@ func generate() ([]byte, []byte) {
 	return out.Bytes(), sdk.Bytes()
 }
 
-const noirPath = "../contracts/vdi_consumer/vdi_consumer_contract/src/feeds.nr"
-const sdkPath = "../client/typescript/src/feeds.ts"
+const noirPath = "../contracts/aztec/vdi_consumer/vdi_consumer_contract/src/feeds.nr"
+const sdkPath = "../client/aztec-sdk/src/feeds.ts"
 
 func main() {
 	noir, sdk := generate()

@@ -3,14 +3,14 @@
 No provider credentials, wallet, Go toolchain or live server required. Use Node ≥24.15 and npm from the repository root. After installing dependencies the example runs entirely offline.
 
 ```bash
-(cd client/typescript && npm ci && npm run build)
+(cd client/aztec-sdk && npm ci && npm run build)
 ```
 
 Save as `offline.mjs` in the repository root and run `node offline.mjs`. This reads a frozen AZTEC/USD test vector and turns the certificate into eight capsule components plus the expected feed ID.
 
 ```js
 import { readFileSync } from 'node:fs';
-import { prepareConsumption } from './client/typescript/dist/index.js';
+import { prepareConsumption } from './client/aztec-sdk/dist/index.js';
 
 const fixture = JSON.parse(readFileSync('spec/v2-vectors.json', 'utf8'));
 const v = fixture.vectors[0];

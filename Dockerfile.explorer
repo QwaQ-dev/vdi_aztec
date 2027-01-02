@@ -12,10 +12,10 @@ COPY oracle/README.md /workspace/oracle/README.md
 COPY docs/feed-architecture.md docs/QUORUM.md docs/SECURITY.md docs/testing.md docs/feed-proposals.md /workspace/docs/
 COPY oracle/FEEDS.md oracle/PROVIDERS.md oracle/typed-v2-runtime.md /workspace/oracle/
 COPY oracle/cmd/backend/README.md /workspace/oracle/cmd/backend/README.md
-COPY client/typescript/README.md client/typescript/package.json /workspace/client/typescript/
+COPY client/aztec-sdk/README.md client/aztec-sdk/package.json /workspace/client/aztec-sdk/
 COPY contracts/README.md /workspace/contracts/README.md
-COPY contracts/vdi_consumer/README.md /workspace/contracts/vdi_consumer/README.md
-COPY contracts/vdi_verifier/README.md /workspace/contracts/vdi_verifier/README.md
+COPY contracts/aztec/vdi_consumer/README.md /workspace/contracts/aztec/vdi_consumer/README.md
+COPY contracts/aztec/vdi_verifier/README.md /workspace/contracts/aztec/vdi_verifier/README.md
 ENV VITE_API_URL=/
 RUN npm run build
 

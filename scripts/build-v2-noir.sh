@@ -10,7 +10,7 @@ printf 'Nargo: '; nargo --version
 echo '== Go V2 reference vectors =='
 (cd "$ROOT/oracle" && go test ./internal/attestv2 ./internal/typedfeeds)
 echo '== Noir V2 unit tests =='
-(cd "$ROOT/contracts/vdi_verifier" && nargo test)
+(cd "$ROOT/contracts/aztec/vdi_verifier" && nargo test)
 echo '== Noir V2 compile =='
-(cd "$ROOT/contracts/vdi_verifier" && nargo compile)
+(cd "$ROOT/contracts/aztec/vdi_verifier" && nargo compile)
 echo '== Cross-check complete (tests + compile succeeded) =='

@@ -26,9 +26,9 @@ import http from '../../API_INTEGRATION.md?raw';
 import oracle from '../../../../oracle/README.md?raw';
 import protocol from '../../../../spec/attestation-v2.md?raw';
 import api from '../../../../docs/api/v2.md?raw';
-import sdk from '../../../../client/typescript/README.md?raw';
-import consumer from '../../../../contracts/vdi_consumer/README.md?raw';
-import verifier from '../../../../contracts/vdi_verifier/README.md?raw';
+import sdk from '../../../../client/aztec-sdk/README.md?raw';
+import consumer from '../../../../contracts/aztec/vdi_consumer/README.md?raw';
+import verifier from '../../../../contracts/aztec/vdi_verifier/README.md?raw';
 import contracts from '../../../../contracts/README.md?raw';
 import feeds from '../../../../oracle/FEEDS.md?raw';
 import providers from '../../../../oracle/PROVIDERS.md?raw';
@@ -78,7 +78,7 @@ export const DOCS_TREE = [
     guide('oracle/persistence', 'Persistence and recovery', 'persistence', persistenceGuide),
   ] },
   { section: 'SDK', pages: [
-    page('sdk/typescript', 'TypeScript SDK', 'client/typescript/README.md',
+    page('sdk/typescript', 'TypeScript SDK', 'client/aztec-sdk/README.md',
       '## ' + SDK_NAME + ' v' + SDK_VERSION + '\n\n' + sdk.replace(/^# .*\n+/, ''), 'v' + SDK_VERSION),
   ] },
   { section: 'Aztec integration', pages: [
@@ -86,8 +86,8 @@ export const DOCS_TREE = [
     guide('aztec/multi-feed', 'One consumer, 25 feeds', 'multi-feed', multiFeedGuide),
     guide('aztec/private-execution', 'Private execution', 'privacy', privacyGuide),
     page('contracts/build', 'Build and codegen', 'contracts/README.md', contracts),
-    page('contracts/consumer', 'Aztec consumer', 'contracts/vdi_consumer/README.md', consumer),
-    page('contracts/verifier', 'Noir verifier', 'contracts/vdi_verifier/README.md', verifier),
+    page('contracts/consumer', 'Aztec consumer', 'contracts/aztec/vdi_consumer/README.md', consumer),
+    page('contracts/verifier', 'Noir verifier', 'contracts/aztec/vdi_verifier/README.md', verifier),
   ] },
   { section: 'Security', pages: [
     guide('security/threat-model', 'Threat model and trust', 'trust', trustGuide),

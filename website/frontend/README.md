@@ -13,6 +13,6 @@ The dashboard loads on mount and every 15 seconds. Unreachable snapshots switch 
 
 ## Update the documentation
 
-Docs opens [What is VDI?](../../docs/project/overview.md); Developers opens the [SDK guide](../../client/typescript/README.md). Edit the Markdown source, not the generated bundle. Register new pages in [docsTree.js](src/constants/docsTree.js) with a stable slug and repository-relative path. Add external inputs to [the Docker build](../../Dockerfile.explorer) and check its [ignore rules](../../Dockerfile.explorer.dockerignore). Keep the repository layout when building; Vite imports Markdown outside the frontend directory.
+Docs opens [What is VDI?](../../docs/project/overview.md); Developers opens the [SDK guide](../../client/aztec-sdk/README.md). Edit the Markdown source, not the generated bundle. Register new pages in [docsTree.js](src/constants/docsTree.js) with a stable slug and repository-relative path. Add external inputs to [the Docker build](../../Dockerfile.explorer) and check its [ignore rules](../../Dockerfile.explorer.dockerignore). Keep the repository layout when building; Vite imports Markdown outside the frontend directory.
 
 Run `npm test` for offline navigation and fallback checks, then `npm run build`. Run `node e2e/docs.mjs` with Firefox installed to check every guide at desktop and mobile widths. With a running local quorum use `npm run test:live`; [full E2E](../../docs/testing.md) also checks Firefox and Aztec.

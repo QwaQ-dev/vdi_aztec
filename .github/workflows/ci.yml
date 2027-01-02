@@ -24,14 +24,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: client/typescript
+        working-directory: client/aztec-sdk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24.15.0
           cache: npm
-          cache-dependency-path: client/typescript/package-lock.json
+          cache-dependency-path: client/aztec-sdk/package-lock.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -45,7 +45,7 @@ jobs:
         with:
           toolchain: 1.0.0
       - run: nargo test
-        working-directory: contracts/vdi_verifier
+        working-directory: contracts/aztec/vdi_verifier
   explorer:
     runs-on: ubuntu-latest
     defaults:
@@ -62,3 +62,17 @@ jobs:
       - run: npm test
       - run: ./node_modules/.bin/vitest run tests/consumer.test.js
       - run: npm run build
+  evm:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/evm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+          cache: npm
+          cache-dependency-path: contracts/evm/package-lock.json
+      - run: npm ci
+      - run: npm test

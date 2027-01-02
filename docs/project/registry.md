@@ -27,13 +27,13 @@ There are 25 IDs and four decoder kinds. Crypto and FX share the numeric decoder
 
 1. Update the [numeric feed definitions](../../oracle/feeds.yaml) or [typed registry](../../oracle/internal/typedfeeds/registry.go). Confirm units, quote direction and source policy.
 2. From the repository root, run the commands below. The [generator](../../oracle/cmd/gen-consumer-feeds/main.go) uses local schema encoders. It does not download prices or require signing keys.
-3. Review [feeds.nr](../../contracts/vdi_consumer/vdi_consumer_contract/src/feeds.nr) and [feeds.ts](../../client/typescript/src/feeds.ts) together. Confirm the IDs, schema hashes, decoder kinds, scales and aggregation IDs. Update feed-count assertions and the catalog above when adding or removing IDs.
+3. Review [feeds.nr](../../contracts/aztec/vdi_consumer/vdi_consumer_contract/src/feeds.nr) and [feeds.ts](../../client/aztec-sdk/src/feeds.ts) together. Confirm the IDs, schema hashes, decoder kinds, scales and aggregation IDs. Update feed-count assertions and the catalog above when adding or removing IDs.
 
 ```bash
 (cd oracle && go run ./cmd/gen-consumer-feeds && go test ./cmd/gen-consumer-feeds)
-(cd client/typescript && npm ci && npm run typecheck && npm test && npm run build)
-(cd contracts/vdi_consumer && aztec compile && aztec test)
-aztec codegen contracts/vdi_consumer/target/vdi_consumer_contract-VdiConsumer.json -o contracts/vdi_consumer/target/bindings
+(cd client/aztec-sdk && npm ci && npm run typecheck && npm test && npm run build)
+(cd contracts/aztec/vdi_consumer && aztec compile && aztec test)
+aztec codegen contracts/aztec/vdi_consumer/target/vdi_consumer_contract-VdiConsumer.json -o contracts/aztec/vdi_consumer/target/bindings
 ```
 
 The consistency test fails if either generated file differs from the operator definitions. It does not check an already deployed address. Run [integration tests](../testing.md) against the intended operator configuration before switching clients.

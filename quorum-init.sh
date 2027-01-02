@@ -8,7 +8,7 @@ if [ -e quorum/operator_set.json ]; then
   exit 1
 fi
 
-# Автоопределение доступа к Docker: обычный сокет -> rootless/podman -> sudo
+# Try the default Docker socket, rootless Docker or Podman, then sudo.
 DOCKER=(docker)
 if ! docker info >/dev/null 2>&1; then
   if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -S "$XDG_RUNTIME_DIR/docker.sock" ] && \
@@ -79,7 +79,7 @@ fi
 chmod 644 "$tmp_set"
 mv "$tmp_set" quorum/operator_set.json
 
-# Если ключи создавались через sudo docker, возвращаем владение текущему пользователю
+# Restore ownership if Docker created keys via sudo.
 if [ "${DOCKER[0]}" = "sudo" ] && [ -n "${SUDO_USER:-}" ]; then
   chown -R "$SUDO_USER:$SUDO_USER" quorum
 elif [ "${DOCKER[0]}" = "sudo" ]; then

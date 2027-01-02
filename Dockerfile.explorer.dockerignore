@@ -9,8 +9,8 @@ quorum
 client
 contracts
 
-!client/typescript/README.md
-!client/typescript/package.json
+!client/aztec-sdk/README.md
+!client/aztec-sdk/package.json
 !contracts/README.md
-!contracts/vdi_consumer/README.md
-!contracts/vdi_verifier/README.md
+!contracts/aztec/vdi_consumer/README.md
+!contracts/aztec/vdi_verifier/README.md
