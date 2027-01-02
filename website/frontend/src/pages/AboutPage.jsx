@@ -19,7 +19,7 @@ export function AboutPage({ navigate }) {
     ['Go operator', 'Collects observations, validates proposals and persists signing decisions in SQLite.'],
     ['Attestation V2', 'Commits to typed CBOR in a 217-byte header. Operators sign its Poseidon2 digest using Grumpkin Schnorr.'],
     ['Explorer', 'Polls the operators and verifies certificates before adding them to the history.'],
-    ['TypeScript SDK', 'Checks commitments, decodes previews and builds the arguments for VdiConsumer.'],
+    ['TypeScript SDK', 'Checks commitments, decodes previews and builds PXE capsules for VdiConsumer.'],
     ['Noir verifier', 'Checks the signed header, operator membership, signatures and value and manifest commitments.'],
     ['Aztec consumer', 'Anyone can reuse the current signed round while it is fresh. One address serves 25 feeds, each with its own round and digest.'],
   ];
@@ -28,7 +28,7 @@ export function AboutPage({ navigate }) {
     <div className="space-y-[2.618rem] max-w-4xl">
       <div className="space-y-[0.786rem]">
         <h1 className="font-sora phi-text-h2 font-bold text-[#F4F0E9]">About VDI</h1>
-        <p className="phi-text-body text-[#F4F0E9]/70">
+        <p className="phi-text-lead text-[#F4F0E9]/75">
           Aztec applications use VDI to check prices, market sessions and drand randomness
           without trusting the server that delivered the data.
         </p>
@@ -44,9 +44,9 @@ export function AboutPage({ navigate }) {
           <div className="flex items-center gap-[0.618rem] text-[#D6A66A] font-sora font-semibold phi-text-body">
             <span>VDI · Attestation V2</span>
           </div>
-          <p className="phi-text-sm text-[#F4F0E9]/80">
+          <p className="phi-text-body text-[#F4F0E9]/80">
             Repository:{' '}
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className="underline font-mono">
+            <a href={REPO_URL} target="_blank" rel="noreferrer" className="underline font-mono break-all">
               {REPO_URL}
             </a>{' '}
             License: MIT. Aztec {AZTEC_VERSION}. SDK {SDK_VERSION}.
@@ -59,7 +59,7 @@ export function AboutPage({ navigate }) {
           Known limitations
         </h2>
         <div className="rounded-lg border border-white/10 bg-[#292929]/50 p-[1.618rem]">
-          <ul className="space-y-[0.618rem] phi-text-sm text-[#F4F0E9]/70 list-disc pl-[1rem]">
+          <ul className="space-y-[0.618rem] phi-text-body text-[#F4F0E9]/70 list-disc pl-[1rem]">
             {limitations.map((item) => (
               <li key={item}>{item}</li>
             ))}
@@ -72,19 +72,19 @@ export function AboutPage({ navigate }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-[1rem]">
           {components.map(([phase, desc]) => (
             <div key={phase} className="rounded-lg border border-white/10 bg-[#292929]/50 p-[1rem]">
-              <span className="font-mono phi-text-sm text-[#D6A66A] font-medium">{phase}</span>
-              <p className="phi-text-sm text-[#F4F0E9]/75 mt-[0.382rem] leading-[1.618]">{desc}</p>
+              <span className="font-mono phi-text-body text-[#D6A66A] font-medium">{phase}</span>
+              <p className="phi-text-body text-[#F4F0E9]/75 mt-[0.382rem] leading-[1.618]">{desc}</p>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="flex gap-[1rem]">
+      <div className="flex flex-wrap gap-[1rem]">
         <a
           href={REPO_URL}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-[0.618rem] rounded-md bg-[#292929] border border-white/15 px-[1rem] py-[0.618rem] phi-text-sm font-medium text-[#F4F0E9] hover:border-[#D6A66A]/40"
+          className="inline-flex items-center gap-[0.618rem] rounded-md bg-[#292929] border border-white/15 px-[1rem] py-[0.618rem] phi-text-body font-medium text-[#F4F0E9] hover:border-[#D6A66A]/40"
         >
           <GitBranch className="w-4 h-4" /> QwaQ-dev/vdi_aztec
         </a>
@@ -92,14 +92,14 @@ export function AboutPage({ navigate }) {
           href={SDK_SOURCE}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-[0.618rem] rounded-md border border-white/10 px-[1rem] py-[0.618rem] phi-text-sm font-medium text-[#F4F0E9]/75 hover:text-[#F4F0E9]"
+          className="inline-flex items-center gap-[0.618rem] rounded-md border border-white/10 px-[1rem] py-[0.618rem] phi-text-body font-medium text-[#F4F0E9]/75 hover:text-[#F4F0E9]"
         >
           SDK source
         </a>
         <button
           type="button"
           onClick={() => navigate('docs')}
-          className="inline-flex items-center gap-[0.618rem] rounded-md border border-white/10 px-[1rem] py-[0.618rem] phi-text-sm font-medium text-[#F4F0E9]/75 hover:text-[#F4F0E9]"
+          className="inline-flex items-center gap-[0.618rem] rounded-md border border-white/10 px-[1rem] py-[0.618rem] phi-text-body font-medium text-[#F4F0E9]/75 hover:text-[#F4F0E9]"
         >
           Explore Docs <ArrowRight className="w-3.5 h-3.5" />
         </button>

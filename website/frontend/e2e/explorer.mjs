@@ -34,7 +34,9 @@ try {
   await page.click('tbody tr');
   await visible('Certificate (base64)');
   await visible(feed);
-  await click("Developers");
+  assert.equal(await page.$$eval('button', buttons => buttons.some(b => b.textContent.trim() === 'Developers')), false);
+  await click("API & SDK");
+  assert.equal(new URL(page.url()).hash, '#/docs/sdk/typescript');
   await visible("@vdi-protocol/aztec-sdk");
   await visible("Reusing a round");
   await click("Aztec integration");
