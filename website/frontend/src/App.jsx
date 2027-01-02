@@ -22,6 +22,9 @@ const DocsPage = React.lazy(() => import("./pages/DocsPage").then(module => ({ d
 // ---------------------------------------------------------------------------
 function readRoute() {
   const prefix = '#/docs/';
+  if (!window.location.hash && window.history.state?.vdiRoute?.page === 'developers') {
+    return { page: 'docs', id: 'sdk/typescript' };
+  }
   return window.location.hash.startsWith(prefix)
     ? { page: 'docs', id: window.location.hash.slice(prefix.length) || 'introduction/overview' }
     : window.history.state?.vdiRoute || { page: 'overview', id: null };
@@ -105,7 +108,6 @@ export default function App() {
     { key: 'operators', label: 'Operators' },
     { key: 'feeds', label: 'Feeds' },
     { key: 'attestations', label: 'Attestations' },
-    { key: 'developers', label: 'Developers' },
     { key: 'docs', label: 'Docs' },
     { key: 'about', label: 'About' },
   ];
@@ -234,9 +236,9 @@ export default function App() {
         {route.page === 'attestations' && route.id && (
           <AttestationDetailPage attestationId={route.id} navigate={navigate} data={data} />
         )}
-        {['developers', 'docs'].includes(route.page) && (
+        {route.page === 'docs' && (
           <React.Suspense fallback={<p>Loading documentation...</p>}>
-            <DocsPage key={route.page + ':' + route.id} initialSlug={route.page === 'developers' ? 'sdk/typescript' : route.id || 'introduction/overview'} />
+            <DocsPage key={route.page + ':' + route.id} initialSlug={route.id || 'introduction/overview'} />
           </React.Suspense>
         )}
         {route.page === 'about' && <AboutPage navigate={navigate} />}
@@ -271,7 +273,7 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={() => navigate('developers')}
+                onClick={() => navigate('docs', 'sdk/typescript')}
                 className="hover:text-[#D6A66A]"
               >
                 API &amp; SDK
